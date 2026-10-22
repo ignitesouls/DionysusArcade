@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 publish/
 
 !src/Dionysus.App/Resources/me3-v0.8.0/bin/
+*.prev
+
+*.prev

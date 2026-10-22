@@ -15,6 +15,9 @@ public sealed class AppSettings
 
     public string BattleshipToken { get; set; } = "";
 
+    public bool BossHpOverlay { get; set; } = true;
+    public bool BattleshipTheme { get; set; } = true;
+
     public Dictionary<string, string> LastBuildOutputs { get; set; } = new();
 }
 

@@ -41,6 +41,14 @@
                                    Text="Connects the in-game overlay to the Battleship website. Takes effect the next time you launch Elden Ring."/>
                         <TextBlock x:Name="TokenStatusText" Margin="0,6,0,0" TextWrapping="Wrap"/>
 
+                        <TextBlock Text="Game files" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                        <CheckBox x:Name="BossHpOverlayBox" Content="Boss HP bar overlay"
+                              	Checked="GameFileOption_Changed" Unchecked="GameFileOption_Changed"/>
+                        <CheckBox x:Name="BattleshipThemeBox" Content="Battleship theme music"
+                              	Checked="GameFileOption_Changed" Unchecked="GameFileOption_Changed"/>
+                        <TextBlock Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0"
+                               	Text="Changes apply the next time you assemble."/>
+
                         <!-- Torrent skins will go here in the next release -->
 
                     </StackPanel>

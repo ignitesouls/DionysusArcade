@@ -159,7 +159,7 @@ public static class BuildPipeline
         foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
         {
             string relativePath = Path.GetRelativePath(source, file);
-            if (excludedFiles.Contains(NormalizeGamePath(relativePath)))
+            if (IsExcluded(NormalizeGamePath(relativePath), excludedFiles))
             {
                 continue;
             }
@@ -169,6 +169,11 @@ public static class BuildPipeline
             File.Copy(file, destination, overwrite: true);
         }
     }
+
+    // An entry ending in "/" excludes a whole folder; anything else excludes one file
+    private static bool IsExcluded(string gamePath, IReadOnlySet<string> excluded) =>
+        excluded.Contains(gamePath)
+        || excluded.Any(entry => entry.EndsWith('/') && gamePath.StartsWith(entry, StringComparison.OrdinalIgnoreCase));
 
     // "map\MapStudio\x.msb.dcx" and "map/mapstudio/x.msb.dcx" should count as the same file
     private static string NormalizeGamePath(string path) => path.Replace('\\', '/').TrimStart('/');

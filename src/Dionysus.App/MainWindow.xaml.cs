@@ -356,6 +356,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private void SettingsButton_Click(object sender, RoutedEventArgs e)
     {
         new SettingsWindow(_settings, this) { Owner = this }.ShowDialog();
+
+        UpdateButtons();
     }
 
     // ---------- Build state ----------
@@ -372,10 +374,19 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private bool IsBuilt(string seedText, IReadOnlyDictionary<string, object?> options) =>
         _lastBuildFingerprint != null
         && int.TryParse(seedText.Trim(), out int seed)
-        && Fingerprint(seed, options) == _lastBuildFingerprint;
+        && Fingerprint(seed, WithPreferences(options)) == _lastBuildFingerprint;
 
     private static bool UsesRandomizer(IReadOnlyDictionary<string, object?> options) =>
         new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options).GetBool("randomizer.enabled");
+
+    // Every build uses the player's preferences from the Settings window, whatever the mode says
+    private Dictionary<string, object?> WithPreferences(IReadOnlyDictionary<string, object?> options)
+    {
+        var values = options.ToDictionary(kv => kv.Key, kv => kv.Value);
+        values["preferences.boss_hp_overlay"] = _settings.BossHpOverlay;
+        values["preferences.battleship_theme"] = _settings.BattleshipTheme;
+        return values;
+    }
 
     private void MarkChanged() => UpdateButtons();
 
@@ -446,6 +457,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     // Runs a build in the background. Returns the result, or null if it failed (the error appears in statusText).
     private async Task<BuildResult?> RunBuild(string seedText, IReadOnlyDictionary<string, object?> options, TextBlock statusText)
     {
+        options = WithPreferences(options);
+
         int? seed = null;
         if (seedText.Trim().Length > 0)
         {

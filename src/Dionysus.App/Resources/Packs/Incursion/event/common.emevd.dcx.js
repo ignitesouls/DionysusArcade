@@ -4,7 +4,7 @@
 // @game    Sekiro
 // @string    ""
 // @linked    []
-// @version    3.6.1
+// @version    3.6.3
 // ==/EMEVD==
 
 $Event(0, Default, function() {
@@ -477,16 +477,16 @@ $Event(0, Default, function() {
     InitializeEvent(10, 11120000, 12040800, 16000800, 11050800);    //Astel Rykard    || Hoarah Loux
  
     // Remembrance pairs for PCR unlock
-    InitializeEvent(0, 11120001, 2046460800, 2048440800); // Dancing Lion + Rellana
-    InitializeEvent(1, 11120001, 2046460800, 22000800); // Dancing Lion + Putrescent Knight
-    InitializeEvent(2, 11120001, 2046460800, 2049480800); // Dancing Lion + Commander Gaius
-    InitializeEvent(3, 11120001, 2046460800, 2050480800); // Dancing Lion + Scadutree Avatar
-    InitializeEvent(4, 11120001, 2046460800, 21010800); // Dancing Lion + Messmer
-    InitializeEvent(5, 11120001, 2046460800, 2044450800); // Dancing Lion + Romina
-    InitializeEvent(6, 11120001, 2046460800, 25000800); // Dancing Lion + Metyr
-    InitializeEvent(7, 11120001, 2046460800, 28000800); // Dancing Lion + Midra
-    InitializeEvent(8, 11120001, 2046460800, 2054390800); // Dancing Lion + Bayle
-    InitializeEvent(9, 11120001, 2046460800, 20010800); // Dancing Lion + Consort Radahn
+    InitializeEvent(0, 11120001, 20000800, 2048440800); // Dancing Lion + Rellana
+    InitializeEvent(1, 11120001, 20000800, 22000800); // Dancing Lion + Putrescent Knight
+    InitializeEvent(2, 11120001, 20000800, 2049480800); // Dancing Lion + Commander Gaius
+    InitializeEvent(3, 11120001, 20000800, 2050480800); // Dancing Lion + Scadutree Avatar
+    InitializeEvent(4, 11120001, 20000800, 21010800); // Dancing Lion + Messmer
+    InitializeEvent(5, 11120001, 20000800, 2044450800); // Dancing Lion + Romina
+    InitializeEvent(6, 11120001, 20000800, 25000800); // Dancing Lion + Metyr
+    InitializeEvent(7, 11120001, 20000800, 28000800); // Dancing Lion + Midra
+    InitializeEvent(8, 11120001, 20000800, 2054390800); // Dancing Lion + Bayle
+    InitializeEvent(9, 11120001, 20000800, 20010800); // Dancing Lion + Consort Radahn
     InitializeEvent(10, 11120001, 2048440800, 22000800); // Rellana + Putrescent Knight
     InitializeEvent(11, 11120001, 2048440800, 2049480800); // Rellana + Commander Gaius
     InitializeEvent(12, 11120001, 2048440800, 2050480800); // Rellana + Scadutree Avatar
@@ -1115,7 +1115,7 @@ $Event(11120001, Default, function(firstMembie, secondMembie) {
     SetEventFlagID(72016, ON);
     
     // The sealing tree is burned
-    SetEventFlagID(330, ON);
+    //SetEventFlagID(330, ON);
     
     // The Divine Gate Front Staircase grace was unlocked
     DisplayBlinkingMessageWithPriority(30075, 1, false);

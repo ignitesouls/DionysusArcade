@@ -19,6 +19,7 @@ public static class ModuleRegistry
         new AbsolootPowersModule(),
         new ModEngineModule(),
         new RandomizerModule(),
+        new PreferencesModule(),
 
     };
 }

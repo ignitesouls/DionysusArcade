@@ -16,7 +16,7 @@ public sealed class PreferencesModule : IModule
     {
         new BoolOption("preferences.boss_hp_overlay", "Boss HP bar overlay", true,
             "Include the boss HP bar overlay (menu/01_000_fe.gfx) from packs."),
-        new BoolOption("preferences.battleship_theme", "Battleship theme", true,
+        new BoolOption("preferences.battleship_theme", "Battleship theme", false,
             "Include the Battleship theme music (the sd folder) from packs."),
     };
 

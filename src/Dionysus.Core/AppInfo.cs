@@ -5,5 +5,5 @@ public static class AppInfo
 {
     // The one place to change the version for a release.
     // It's used for the window title, the About page and the seed prefix.
-    public const string Version = "0.3";
+    public const string Version = "0.4";
 }

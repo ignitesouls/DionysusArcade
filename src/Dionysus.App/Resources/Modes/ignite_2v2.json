@@ -1,0 +1,11 @@
+{
+  "name": "Ignite 2v2 DLC Race",
+  "description": "The Ignite 2v2 DLC randomizer race format, built on an imported randomizer seed.",
+  "order": 40,
+  "options": {
+    "me3.stutter_fix": true,
+    "me3.crash_fix": true,
+    "rando_seed.enabled": true,
+    "patch_sets.ignite_2v2": true
+  }
+}

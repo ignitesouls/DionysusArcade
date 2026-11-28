@@ -9,6 +9,7 @@ public static class ModuleRegistry
     public static IReadOnlyList<IModule> All { get; } = new List<IModule>
     {
         new PatchModule(),
+        new PatchSetModule(),
         new StartingGracesModule(),
         new StartingClassesModule(),
         new ItemShuffleModule(),

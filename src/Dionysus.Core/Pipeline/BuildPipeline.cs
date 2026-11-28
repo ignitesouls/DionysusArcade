@@ -96,6 +96,13 @@ public static class BuildPipeline
         }
         context.Files.WriteAll(packageDir);
 
+        // Patch sets: text and events applied to the finished package
+        foreach (string set in active.SelectMany(m => m.PatchSets(options)))
+        {
+            context.Report[$"Patch set {set}"] = PackagePatcher.Apply(packageDir,
+                Path.Combine(resourcesRoot, "Vanilla"), Path.Combine(resourcesRoot, "PatchSets", set));
+        }
+
         WriteMe3Profile(me3Dir, natives);
 
         // Paths the randomizer panel shows: the mod folder, and the overlay DLL if this build loads one

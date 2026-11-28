@@ -34,6 +34,10 @@ public interface IModule
     IEnumerable<string> ExcludedFiles(OptionSet options) => Array.Empty<string>();
 
 
+    // Folders in Resources/PatchSets whose text and events are applied to the finished package
+    IEnumerable<string> PatchSets(OptionSet options) => Array.Empty<string>();
+
+
     // Whether the Custom tab offers this module's options. Hidden modules still work:
     // their values come from the chosen mode or profile.
     bool ShowInCustom => true;

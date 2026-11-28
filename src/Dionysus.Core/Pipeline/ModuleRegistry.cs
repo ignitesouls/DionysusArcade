@@ -18,6 +18,7 @@ public static class ModuleRegistry
         new PackModule(),
         new AbsolootPowersModule(),
         new ModEngineModule(),
+        new RandomizerSeedModule(),
         new RandomizerModule(),
 
     };

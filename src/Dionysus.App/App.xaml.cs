@@ -23,6 +23,7 @@ public partial class App : Application
         Directory.SetCurrentDirectory(AppPaths.AppFolder);
         RandomizerTemplates.BuiltInFolder = Path.Combine(AppPaths.ResourcesRoot, "RandomizerTemplates");
         RandomizerTemplates.UserFolder = Path.Combine(AppPaths.DataFolder, "RandomizerTemplates");
+        RandomizerSeeds.Folder = Path.Combine(AppPaths.DataFolder, "Seeds");
         base.OnStartup(e);
     }
 }

@@ -226,6 +226,38 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         StatusText.Text = $"Imported template \"{name}\".";
     }
 
+    private async void ImportSeedButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Pick the randomizer's folder (where EldenRingRandomizer.exe is), after randomizing"
+        };
+        if (dialog.ShowDialog() != true) return;
+
+        StatusText.Text = "Importing...";
+        RandomizerSeeds.ImportResult result;
+        try
+        {
+            // Thousands of files: copied in the background so the window stays responsive
+            result = await Task.Run(() => RandomizerSeeds.Import(dialog.FolderName));
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Import failed: {ex.Message}";
+            return;
+        }
+
+        Dictionary<string, object?> values = CurrentCustomOptions();
+        values["rando_seed.enabled"] = true;
+        values["rando_seed.name"] = result.Name;
+        RebuildOptionsPanel(values);
+
+        StatusText.Text = $"Imported seed \"{result.Name}\" ({result.FileCount} game files"
+            + (result.HelperFound ? "" : "; no RandomizerHelper found, so Dionysus's own copy will be used")
+            + (result.SpoilerFound ? "" : "; no spoiler log found") + ").";
+        ReportText.Text = "Not imported (randomizer program files): " + string.Join(", ", result.Skipped);
+    }
+
     // ---------- Modes and profiles ----------
 
     private void LoadPresetList()

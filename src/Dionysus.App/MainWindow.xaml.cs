@@ -445,6 +445,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         ShowRandomizerPanel(CustomRandomizerPanel, customReady && customRandomizer && haveRandomizerOutput);
         ShowRandomizerPanel(ModeRandomizerPanel, modeReady && modeRandomizer && haveRandomizerOutput);
 
+        // Only a finished build that Dionysus itself launches can be exported
+        ExportButton.IsEnabled = customReady && !customRandomizer;
+        ModeExportButton.IsEnabled = modeReady && !modeRandomizer;
+
         bool haveLinks = LinksPanel.HasLinks(_lastOutputs);
         ShowLinksPanel(CustomLinksPanel, customReady && haveLinks);
         ShowLinksPanel(ModeLinksPanel, modeReady && haveLinks);
@@ -578,5 +582,51 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             status.Text = $"Launch failed: {ex.Message}";
         }
+    }
+
+    private async void ExportButton_Click(object sender, RoutedEventArgs e)
+    {
+        bool fromModes = ReferenceEquals(sender, ModeExportButton);
+        TextBlock status = fromModes ? ModeStatusText : StatusText;
+        if (!int.TryParse((fromModes ? ModeSeedBox.Text : SeedBox.Text).Trim(), out int seed)) return;
+
+        // Name: the mode, the seed, and the imported randomizer seed if there is one
+        Preset? preset = fromModes ? ModeList.SelectedItem as Preset : PresetBox.SelectedItem as Preset;
+        IReadOnlyDictionary<string, object?> options = fromModes && preset != null ? preset.Options : CurrentCustomOptions();
+        var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
+        string randoSeed = resolved.GetBool("rando_seed.enabled") ? resolved.GetChoice("rando_seed.name") : "";
+        string details = $"{preset?.Name ?? "Custom"}, seed {seed}" + (randoSeed.Length > 0 ? $", randomizer seed {randoSeed}" : "");
+        string label = string.Concat($"{preset?.Name ?? "Custom"}_{seed}{(randoSeed.Length > 0 ? "_" + randoSeed : "")}"
+            .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
+        var dialog = new SaveFileDialog
+        {
+            FileName = label + ".zip",
+            Filter = "Zip archive (*.zip)|*.zip",
+            DefaultExt = ".zip"
+        };
+        if (dialog.ShowDialog() != true) return;
+
+        _busy = true;
+        UpdateButtons();
+        status.Text = "Exporting...";
+
+        string message;
+        try
+        {
+            ExportResult result = await Task.Run(() => PackageExporter.Export(
+                Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder), dialog.FileName, label, details));
+            try { Clipboard.SetText(result.PackageHash); } catch (Exception) { }
+            message = $"Exported {result.FileCount} files to {Path.GetFileName(result.ZipPath)}. "
+                + $"Package hash: {result.PackageHash} (copied to the clipboard).";
+        }
+        catch (Exception ex)
+        {
+            message = $"Export failed: {ex.Message}";
+        }
+
+        _busy = false;
+        UpdateButtons();
+        status.Text = message;
     }
 }

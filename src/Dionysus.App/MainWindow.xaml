@@ -48,6 +48,8 @@
                                            Margin="12,0,0,0" Click="ModeRandomizeButton_Click"/>
                                 <ui:Button x:Name="ModeLaunchButton" Content="Launch Elden Ring"
                                            Margin="8,0,0,0" Click="LaunchButton_Click"/>
+                                <ui:Button x:Name="ModeExportButton" Content="Export for players..."
+                                           Margin="8,0,0,0" Click="ExportButton_Click"/>
                             </StackPanel>
 
                             <TextBlock x:Name="ModeStatusText" TextWrapping="Wrap" Margin="0,0,0,8"/>
@@ -98,6 +100,8 @@
                                    Margin="12,0,0,0" Click="RandomizeButton_Click"/>
                         <ui:Button x:Name="LaunchButton" Content="Launch Elden Ring"
                                    Margin="8,0,0,0" Click="LaunchButton_Click"/>
+                        <ui:Button x:Name="ExportButton" Content="Export for players..."
+                                   Margin="8,0,0,0" Click="ExportButton_Click"/>
                     </StackPanel>
 
                     <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"/>

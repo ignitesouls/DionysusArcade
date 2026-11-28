@@ -86,7 +86,10 @@
                         <ui:TextBox x:Name="ProfileNameBox" Width="260" PlaceholderText="Profile name"/>
                         <ui:Button Content="Save" Margin="8,0,0,0" Click="SaveProfileButton_Click"/>
                         <ui:Button Content="Import randomizer template..." Margin="24,0,0,0" Click="ImportTemplateButton_Click"/>
+                        <ui:Button Content="Import randomizer output..." Margin="8,0,0,0" Click="ImportSeedButton_Click"/>
                     </StackPanel>
+
+            
 
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="Seed:" VerticalAlignment="Center" Margin="0,0,8,0"/>

@@ -5,7 +5,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-	<AssemblyName>Dionysus Arcade v0.3</AssemblyName>
+	<AssemblyName>Dionysus Arcade v0.4</AssemblyName>
 	<RootNamespace>Dionysus.App</RootNamespace>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>

@@ -11,6 +11,9 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     private readonly AppSettings _settings;
     private readonly Window _mainWindow;
 
+    // True while the checkboxes are being filled in, so that doesn't count as a change
+    private bool _loading;
+
     // Receives the main window's settings object, so changes here are saved and seen everywhere
     public SettingsWindow(AppSettings settings, Window mainWindow)
     {
@@ -27,6 +30,11 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         };
 
         TokenBox.Text = _settings.BattleshipToken;
+
+        _loading = true;
+        BossHpOverlayBox.IsChecked = _settings.BossHpOverlay;
+        BattleshipThemeBox.IsChecked = _settings.BattleshipTheme;
+        _loading = false;
     }
 
     private void SaveTokenButton_Click(object sender, RoutedEventArgs e)
@@ -44,5 +52,13 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         {
             TokenStatusText.Text = $"Token saved, but the overlay's config file couldn't be updated: {ex.Message}";
         }
+    }
+
+    private void GameFileOption_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.BossHpOverlay = BossHpOverlayBox.IsChecked == true;
+        _settings.BattleshipTheme = BattleshipThemeBox.IsChecked == true;
+        SettingsService.Save(_settings);
     }
 }

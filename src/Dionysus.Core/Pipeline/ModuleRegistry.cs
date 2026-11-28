@@ -20,6 +20,7 @@ public static class ModuleRegistry
         new ModEngineModule(),
         new RandomizerSeedModule(),
         new RandomizerModule(),
+        new PreferencesModule(),
 
     };
 }

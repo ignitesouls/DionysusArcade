@@ -18,13 +18,20 @@ public sealed class RandomizerSeedModule : IModule
 
     public IReadOnlyList<OptionDefinition> Options { get; } = new List<OptionDefinition>
     {
-        new BoolOption("rando_seed.enabled", "Build on a randomizer seed", false,
-            "Uses an imported output of Matt's Item and Enemy Randomizer as the base game instead of vanilla."),
-        new ChoiceOption("rando_seed.name", "Seed", "", new[] { "" },
-            "A seed imported with \"Import randomizer output...\".", RandomizerSeeds.Names),
+        new BoolOption("rando_seed.enabled", "Use an imported seed", false,
+            "Builds on a seed imported with \"Import randomizer output...\". Not needed when generating."),
+        new ChoiceOption("rando_seed.name", "Imported seed", "", new[] { "" },
+            "Ignored when generating.", RandomizerSeeds.Names),
+        new BoolOption("rando_seed.generate", "Generate a new seed with Matt's randomizer", false,
+            "On Assemble, runs BAR and Matt's randomizer for the seed number above, then builds on the result. Needs Matt's randomizer and eldenring.exe in Settings."),
+        new ChoiceOption("rando_seed.template", "Randomizer template", "Battleship_Boss_Shuffle_Mode",
+            new[] { "Battleship_Boss_Shuffle_Mode" }, "", RandomizerTemplates.Names),
+        new ChoiceOption("rando_seed.bar_config", "BAR configuration", "Battleship_Boss_Shuffle",
+            new[] { "Battleship_Boss_Shuffle" }, "", RandomizerSeeds.BarConfigNames),
     };
 
-    public bool IsActive(OptionSet options) => options.GetBool("rando_seed.enabled");
+    public bool IsActive(OptionSet options) =>
+    options.GetBool("rando_seed.enabled") || options.GetBool("rando_seed.generate");
 
     // An absolute path: Path.Combine keeps it as it is, so the seed works like a pack
     public IEnumerable<string> Packs(OptionSet options) =>
@@ -51,5 +58,7 @@ public sealed class RandomizerSeedModule : IModule
         }
 
         context.Report["Randomizer seed"] = new List<string> { name };
+
+        context.Outputs["rando_seed"] = name;
     }
 }

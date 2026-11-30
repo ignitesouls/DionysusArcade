@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Dionysus.App.Services;
+using Microsoft.Win32;
 
 namespace Dionysus.App;
 
@@ -35,6 +36,37 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         BossHpOverlayBox.IsChecked = _settings.BossHpOverlay;
         BattleshipThemeBox.IsChecked = _settings.BattleshipTheme;
         _loading = false;
+
+        MattRandomizerBox.Text = _settings.MattRandomizerPath;
+        GameExeBox.Text = _settings.GameExePath;
+    }
+
+    private void BrowseMattZip_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Title = "Matt's randomizer zip, as downloaded", Filter = "Zip archive (*.zip)|*.zip" };
+        if (dialog.ShowDialog() == true) SetMattRandomizer(dialog.FileName);
+    }
+
+    private void BrowseMattFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = "Matt's randomizer folder (where EldenRingRandomizer.exe is)" };
+        if (dialog.ShowDialog() == true) SetMattRandomizer(dialog.FolderName);
+    }
+
+    private void SetMattRandomizer(string path)
+    {
+        _settings.MattRandomizerPath = path;
+        MattRandomizerBox.Text = path;
+        SettingsService.Save(_settings);
+    }
+
+    private void BrowseGameExe_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Title = "eldenring.exe", Filter = "eldenring.exe|eldenring.exe" };
+        if (dialog.ShowDialog() != true) return;
+        _settings.GameExePath = dialog.FileName;
+        GameExeBox.Text = dialog.FileName;
+        SettingsService.Save(_settings);
     }
 
     private void SaveTokenButton_Click(object sender, RoutedEventArgs e)

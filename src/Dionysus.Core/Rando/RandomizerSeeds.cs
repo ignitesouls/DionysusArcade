@@ -24,7 +24,15 @@ public static class RandomizerSeeds
     public static string GameFiles(string name) => Path.Combine(Folder, name, "game");
     public static string HelperFiles(string name) => Path.Combine(Folder, name, "helper");
 
-    public static ImportResult Import(string randomizerDir)
+    // Set by the app at startup: Resources/BAR/Configurations
+    public static string BarConfigFolder { get; set; } = "";
+
+    public static IReadOnlyList<string> BarConfigNames() =>
+        Directory.Exists(BarConfigFolder)
+            ? Directory.GetFiles(BarConfigFolder, "*.json").Select(f => Path.GetFileNameWithoutExtension(f)).Order().ToList()
+            : new List<string>();
+
+    public static ImportResult Import(string randomizerDir, string? name = null)
     {
         // Accept the randomizer's own folder, or the folder that contains it
         if (!File.Exists(Path.Combine(randomizerDir, "regulation.bin"))
@@ -38,7 +46,8 @@ public static class RandomizerSeeds
                 "No regulation.bin found. Pick the randomizer's folder (where EldenRingRandomizer.exe is) after randomizing a seed.");
         }
 
-        string name = DateTime.Now.ToString("yyyy-MM-dd_HHmmss");
+        name ??= DateTime.Now.ToString("yyyy-MM-dd_HHmmss");
+        if (Directory.Exists(Path.Combine(Folder, name))) name += DateTime.Now.ToString("_fff");
         string seedDir = Path.Combine(Folder, name);
         string gameDir = Path.Combine(seedDir, "game");
         Directory.CreateDirectory(gameDir);

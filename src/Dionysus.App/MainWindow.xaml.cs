@@ -399,6 +399,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
         var sorted = resolved.Values.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        // A generated seed is identified by its seed number, not by the name it got on import
+        if (resolved.GetBool("rando_seed.generate")) sorted.Remove("rando_seed.name");
+
         return seed + "|" + JsonSerializer.Serialize(sorted);
     }
 
@@ -514,7 +518,23 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         string? error = null;
         try
         {
-            result = await Task.Run(() => BuildPipeline.Run(ResourcesRoot, seed, options));
+            result = await Task.Run(() =>
+            {
+                IReadOnlyDictionary<string, object?> buildOptions = options;
+                var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
+                if (resolved.GetBool("rando_seed.generate"))
+                {
+                    // Matt's randomizer needs the seed number up front, so pick one now if the box is empty
+                    seed ??= Random.Shared.Next(1, int.MaxValue);
+                    string name = SeedFactory.Generate(ResourcesRoot, _settings.MattRandomizerPath, _settings.GameExePath,
+                        resolved.GetChoice("rando_seed.template"), resolved.GetChoice("rando_seed.bar_config"), seed.Value,
+                        message => Dispatcher.Invoke(() => statusText.Text = message));
+                    var withName = options.ToDictionary(kv => kv.Key, kv => kv.Value);
+                    withName["rando_seed.name"] = name;
+                    buildOptions = withName;
+                }
+                return BuildPipeline.Run(ResourcesRoot, seed, buildOptions);
+            });
             _lastOutputs = result.Outputs;
             _settings.LastBuiltSeed = result.Seed;
             _settings.LastBuiltOptions = options.ToDictionary(kv => kv.Key, kv => kv.Value);
@@ -593,8 +613,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         // Name: the mode, the seed, and the imported randomizer seed if there is one
         Preset? preset = fromModes ? ModeList.SelectedItem as Preset : PresetBox.SelectedItem as Preset;
         IReadOnlyDictionary<string, object?> options = fromModes && preset != null ? preset.Options : CurrentCustomOptions();
-        var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
-        string randoSeed = resolved.GetBool("rando_seed.enabled") ? resolved.GetChoice("rando_seed.name") : "";
+        string randoSeed = _lastOutputs.GetValueOrDefault("rando_seed", "");
         string details = $"{preset?.Name ?? "Custom"}, seed {seed}" + (randoSeed.Length > 0 ? $", randomizer seed {randoSeed}" : "");
         string label = string.Concat($"{preset?.Name ?? "Custom"}_{seed}{(randoSeed.Length > 0 ? "_" + randoSeed : "")}"
             .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));

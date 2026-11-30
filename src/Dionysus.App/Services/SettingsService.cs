@@ -18,6 +18,9 @@ public sealed class AppSettings
     public bool BossHpOverlay { get; set; } = true;
     public bool BattleshipTheme { get; set; } = false;
 
+    public string MattRandomizerPath { get; set; } = "";
+    public string GameExePath { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\ELDEN RING\Game\eldenring.exe";
+
     public Dictionary<string, string> LastBuildOutputs { get; set; } = new();
 }
 

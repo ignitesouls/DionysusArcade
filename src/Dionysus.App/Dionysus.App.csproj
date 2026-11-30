@@ -773,4 +773,18 @@
 		<None Include="..\..\THIRD_PARTY_NOTICES.md" Link="Resources\Licenses\THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
 	</ItemGroup>
 
+	<!-- The randomizer runner is its own small program; it's built into a RandoRunner folder next to the app -->
+	<PropertyGroup>
+		<RandoRunnerProject>..\Dionysus.RandoRunner\Dionysus.RandoRunner.csproj</RandoRunnerProject>
+	</PropertyGroup>
+	<Target Name="BuildRandoRunner" AfterTargets="Build">
+		<MSBuild Projects="$(RandoRunnerProject)" Targets="Restore" Properties="Configuration=$(Configuration);RunnerRestore=true" />
+		<MSBuild Projects="$(RandoRunnerProject)" Targets="Build"
+				 Properties="Configuration=$(Configuration);OutDir=$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(OutDir)))RandoRunner\" />
+	</Target>
+	<Target Name="PublishRandoRunner" AfterTargets="Publish">
+		<MSBuild Projects="$(RandoRunnerProject)" Targets="Restore" Properties="Configuration=$(Configuration);RunnerRestore=true" />
+		<MSBuild Projects="$(RandoRunnerProject)" Targets="Build"
+				 Properties="Configuration=$(Configuration);OutDir=$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(PublishDir)))RandoRunner\" />
+	</Target>
 </Project>

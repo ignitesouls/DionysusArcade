@@ -5,7 +5,9 @@
   "options": {
     "me3.stutter_fix": true,
     "me3.crash_fix": true,
-    "rando_seed.enabled": true,
-    "patch_sets.ignite_2v2": true
+    "patch_sets.ignite_2v2": true,
+    "rando_seed.generate": true,
+    "rando_seed.template": "Battleship_Boss_Shuffle_Mode",
+    "rando_seed.bar_config": "Battleship_Boss_Shuffle"
   }
 }

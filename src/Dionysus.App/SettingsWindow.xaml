@@ -49,6 +49,19 @@
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0"
                                	Text="Changes apply the next time you assemble."/>
 
+                        <TextBlock Text="Seed generation" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                        <TextBlock Text="Matt's randomizer (.zip or folder)"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                            <ui:TextBox x:Name="MattRandomizerBox" Width="380" IsReadOnly="True"/>
+                            <ui:Button Content="Zip..." Margin="8,0,0,0" Click="BrowseMattZip_Click"/>
+                            <ui:Button Content="Folder..." Margin="8,0,0,0" Click="BrowseMattFolder_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="eldenring.exe"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <ui:TextBox x:Name="GameExeBox" Width="380" IsReadOnly="True"/>
+                            <ui:Button Content="Browse..." Margin="8,0,0,0" Click="BrowseGameExe_Click"/>
+                        </StackPanel>
+
                         <!-- Torrent skins will go here in the next release -->
 
                     </StackPanel>

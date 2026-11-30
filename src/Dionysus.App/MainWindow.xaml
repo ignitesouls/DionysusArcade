@@ -104,6 +104,13 @@
                                    Margin="8,0,0,0" Click="ExportButton_Click"/>
                     </StackPanel>
 
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Batch:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ui:TextBox x:Name="BatchCountBox" Width="80" Text="10"/>
+                        <TextBlock Text="seeds, starting from the seed above" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        <ui:Button x:Name="BatchButton" Content="Batch export..." Margin="12,0,0,0" Click="BatchButton_Click"/>
+                    </StackPanel>
+
                     <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"/>
                     <local:RandomizerPanel x:Name="CustomRandomizerPanel" DockPanel.Dock="Top" Visibility="Collapsed"/>
                     <local:LinksPanel x:Name="CustomLinksPanel" DockPanel.Dock="Top" Visibility="Collapsed"/>

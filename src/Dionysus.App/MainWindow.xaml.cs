@@ -36,6 +36,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private Dictionary<string, string> _lastOutputs = new();
 
     private bool _busy;
+    // Set while a batch is running
+    private CancellationTokenSource? _batchCancel;
 
     public MainWindow()
     {
@@ -224,6 +226,116 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         values["randomizer.template"] = name;
         RebuildOptionsPanel(values);
         StatusText.Text = $"Imported template \"{name}\".";
+    }
+
+    private async void BatchButton_Click(object sender, RoutedEventArgs e)
+    {
+        // While a batch runs, the same button stops it after the current seed
+        if (_batchCancel != null)
+        {
+            _batchCancel.Cancel();
+            BatchButton.Content = "Stopping after this seed...";
+            return;
+        }
+
+        if (!int.TryParse(BatchCountBox.Text.Trim(), out int count) || count < 1)
+        {
+            StatusText.Text = "Enter how many seeds to export.";
+            return;
+        }
+        int start = int.TryParse(SeedBox.Text.Trim(), out int typed) && typed > 0
+            ? typed
+            : Random.Shared.Next(1, int.MaxValue - count);
+        if (start > int.MaxValue - count)
+        {
+            StatusText.Text = "That starting seed is too large for this many seeds.";
+            return;
+        }
+
+        var dialog = new OpenFolderDialog { Title = "Folder for the exported zips" };
+        if (dialog.ShowDialog() != true) return;
+        string folder = dialog.FolderName;
+
+        Dictionary<string, object?> options = WithPreferences(CurrentCustomOptions());
+        bool generating = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options).GetBool("rando_seed.generate");
+        string modeName = (PresetBox.SelectedItem as Preset)?.Name ?? "Custom";
+        string me3Dir = Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder);
+        string csvPath = Path.Combine(folder, $"batch_{DateTime.Now:yyyy-MM-dd_HHmmss}.csv");
+
+        _batchCancel = new CancellationTokenSource();
+        CancellationToken token = _batchCancel.Token;
+        _busy = true;
+        UpdateButtons();
+        BatchButton.Content = "Stop batch";
+
+        var rows = new List<string> { "Seed,PackageHash,Zip,Result" };
+        int done = 0, failed = 0;
+        await Task.Run(() =>
+        {
+            for (int i = 0; i < count && !token.IsCancellationRequested; i++)
+            {
+                int seed = start + i;
+                int number = i + 1;
+                void Progress(string message) =>
+                    Dispatcher.Invoke(() => StatusText.Text = $"Seed {number} of {count} ({seed}): {message}");
+                try
+                {
+                    BuildResult result = BuildWithSeedGeneration(seed, options, Progress);
+                    string randoSeed = result.Outputs.GetValueOrDefault("rando_seed", "");
+                    string label = string.Concat($"{modeName}_{seed}"
+                        .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
+                    Progress("exporting...");
+                    ExportResult export = PackageExporter.Export(me3Dir, Path.Combine(folder, label + ".zip"), label,
+                        $"{modeName}, seed {seed}");
+                    if (randoSeed.Length > 0)
+                    {
+                        KeepSeedRecords(randoSeed, folder, label, deleteSeed: generating);
+                    }
+                    rows.Add($"{seed},{export.PackageHash},{label}.zip,ok");
+                    done++;
+                }
+                catch (Exception ex)
+                {
+                    rows.Add($"{seed},,,\"failed: {ex.Message.Replace("\"", "\"\"")}\"");
+                    failed++;
+                }
+                // Saved after every seed, so a long batch never loses its record
+                File.WriteAllLines(csvPath, rows);
+            }
+        });
+
+        bool stopped = token.IsCancellationRequested;
+        _batchCancel.Dispose();
+        _batchCancel = null;
+
+        // The package on disk is now the last batch seed's, so Launch needs a fresh Assemble
+        _lastBuildFingerprint = null;
+        _lastOutputs = new();
+        _busy = false;
+        BatchButton.Content = "Batch export...";
+        UpdateButtons();
+        StatusText.Text = $"Batch finished: {done} exported, {failed} failed{(stopped ? ", stopped early" : "")}. "
+            + $"See {Path.GetFileName(csvPath)} in the folder.";
+    }
+
+    // The seed's spoiler log and options file go next to the zips, never inside them.
+    // Generated seeds are then deleted: the zip and the options file are all that's needed.
+    private static void KeepSeedRecords(string randoSeed, string folder, string label, bool deleteSeed)
+    {
+        string seedDir = Path.Combine(RandomizerSeeds.Folder, randoSeed);
+        foreach (var (from, to, extension) in new[] { ("spoiler", "spoilers", ".txt"), ("options", "options", ".randomizeopt") })
+        {
+            string source = Path.Combine(seedDir, from);
+            string? file = Directory.Exists(source) ? Directory.GetFiles(source).FirstOrDefault() : null;
+            if (file == null) continue;
+            Directory.CreateDirectory(Path.Combine(folder, to));
+            File.Copy(file, Path.Combine(folder, to, label + extension), overwrite: true);
+        }
+        if (deleteSeed)
+        {
+            Directory.Delete(seedDir, recursive: true);
+        }
     }
 
     private async void ImportSeedButton_Click(object sender, RoutedEventArgs e)
@@ -453,6 +565,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         ExportButton.IsEnabled = customReady && !customRandomizer;
         ModeExportButton.IsEnabled = modeReady && !modeRandomizer;
 
+        // While a batch runs, its button stays usable so it can stop the batch
+        BatchButton.IsEnabled = !_busy || _batchCancel != null;
+        BatchCountBox.IsEnabled = !_busy;
+
         bool haveLinks = LinksPanel.HasLinks(_lastOutputs);
         ShowLinksPanel(CustomLinksPanel, customReady && haveLinks);
         ShowLinksPanel(ModeLinksPanel, modeReady && haveLinks);
@@ -511,6 +627,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
 
         _busy = true;
+        
+
         UpdateButtons();
         statusText.Text = "Assembling...";
 
@@ -518,23 +636,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         string? error = null;
         try
         {
-            result = await Task.Run(() =>
-            {
-                IReadOnlyDictionary<string, object?> buildOptions = options;
-                var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
-                if (resolved.GetBool("rando_seed.generate"))
-                {
-                    // Matt's randomizer needs the seed number up front, so pick one now if the box is empty
-                    seed ??= Random.Shared.Next(1, int.MaxValue);
-                    string name = SeedFactory.Generate(ResourcesRoot, _settings.MattRandomizerPath, _settings.GameExePath,
-                        resolved.GetChoice("rando_seed.template"), resolved.GetChoice("rando_seed.bar_config"), seed.Value,
-                        message => Dispatcher.Invoke(() => statusText.Text = message));
-                    var withName = options.ToDictionary(kv => kv.Key, kv => kv.Value);
-                    withName["rando_seed.name"] = name;
-                    buildOptions = withName;
-                }
-                return BuildPipeline.Run(ResourcesRoot, seed, buildOptions);
-            });
+            result = await Task.Run(() => BuildWithSeedGeneration(seed, options,
+                message => Dispatcher.Invoke(() => statusText.Text = message)));
             _lastOutputs = result.Outputs;
             _settings.LastBuiltSeed = result.Seed;
             _settings.LastBuiltOptions = options.ToDictionary(kv => kv.Key, kv => kv.Value);
@@ -558,6 +661,24 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         return result;
     }
 
+
+    // Generates the seed first if the options ask for it, then builds. Runs on a background thread.
+    private BuildResult BuildWithSeedGeneration(int? seed, IReadOnlyDictionary<string, object?> options, Action<string> progress)
+    {
+        IReadOnlyDictionary<string, object?> buildOptions = options;
+        var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
+        if (resolved.GetBool("rando_seed.generate"))
+        {
+            // Matt's randomizer needs the seed number up front, so pick one now if none was given
+            seed ??= Random.Shared.Next(1, int.MaxValue);
+            string name = SeedFactory.Generate(ResourcesRoot, _settings.MattRandomizerPath, _settings.GameExePath,
+                resolved.GetChoice("rando_seed.template"), resolved.GetChoice("rando_seed.bar_config"), seed.Value, progress);
+            var withName = options.ToDictionary(kv => kv.Key, kv => kv.Value);
+            withName["rando_seed.name"] = name;
+            buildOptions = withName;
+        }
+        return BuildPipeline.Run(ResourcesRoot, seed, buildOptions);
+    }
     private static string FormatReport(BuildResult result) =>
         string.Join("\n", result.Report.Select(r => $"{r.Key}: {string.Join(" | ", r.Value)}"));
 

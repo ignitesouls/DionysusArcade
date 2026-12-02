@@ -8,10 +8,24 @@
 // ==/EMEVD==
 
 $Event(0, Default, function() {
-    $InitializeEvent(0, 11107950);
+    //$InitializeEvent(0, 11107950);
+    $InitializeEvent(0, 11107961);
+    $InitializeEvent(0, 11107960);
 });
 
 $Event(11107950, Default, function() {
     WaitFixedTimeSeconds(5);
     DisplayBanner(TextBannerType.Commence);
+});
+
+$Event(11107961, Default, function() {
+    WaitFor(EventFlag(400660));          // the Hole-Laden Necklace location was looted
+    SetEventFlagID(2050400600, ON);      // the two flags common event 9440 waits for
+    SetEventFlagID(2053460600, ON);
+});
+
+$Event(11107960, Default, function() {
+    EndIf(EventFlag(72801));
+    WaitFor(EventFlag(2052430800));
+    SetEventFlagID(72801, ON);
 });

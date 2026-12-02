@@ -1,11 +1,15 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using Dionysus.Core.Data;
 using SoulsFormats;
+using System.Reflection;
 
 namespace Dionysus.Core.FormatEditors;
 
 // One row of a patch set's text.csv: which text file, which entry, and its new text
 public sealed record PackageTextRow(string File, int Id, string Value);
+
+// One row of a patch set's map_patches.csv. Name "*" means every part of that type in the map.
+public sealed record MapPatchRow(string Map, string PartType, string Name, string Field, string Value);
 
 // Applies a patch set's text and events to a finished package
 public static class PackagePatcher
@@ -28,6 +32,14 @@ public static class PackagePatcher
             foreach (string donor in Directory.GetFiles(eventDir, "*.emevd.dcx"))
             {
                 report.Add(MergeEvents(packageDir, donor));
+            }
+        }
+        string mapCsv = Path.Combine(setDir, "map_patches.csv");
+        if (File.Exists(mapCsv))
+        {
+            foreach (var map in CsvReaderUtils.Read<MapPatchRow>(mapCsv).GroupBy(r => r.Map, StringComparer.OrdinalIgnoreCase))
+            {
+                report.Add(PatchMap(packageDir, vanillaDir, map.Key, map.ToList()));
             }
         }
         return report;
@@ -133,4 +145,45 @@ public static class PackagePatcher
         File.WriteAllBytes(target, emevd.Write());
         return $"{name}: {added} new events, {replaced} replaced, {initialized} lines added to event 0";
     }
+
+    // Changes fields of parts in a map, editing the package's copy (so the randomizer's changes survive)
+    private static string PatchMap(string packageDir, string vanillaDir, string map, List<MapPatchRow> rows)
+    {
+        string fileName = map + ".msb.dcx";
+        string target = Path.Combine(packageDir, "map", "MapStudio", fileName);
+        string vanilla = Path.Combine(vanillaDir, "map", "MapStudio", fileName);
+        string source = File.Exists(target) ? target
+            : File.Exists(vanilla) ? vanilla
+            : throw new FileNotFoundException($"{fileName} is in neither the package nor Resources/Vanilla/map/MapStudio.");
+
+        MSBE msb = MSBE.Read(File.ReadAllBytes(source));
+        int changed = 0;
+        foreach (MapPatchRow row in rows)
+        {
+            List<MSBE.Part> parts = msb.Parts.GetEntries()
+                .Where(p => p.GetType().Name.Equals(row.PartType, StringComparison.OrdinalIgnoreCase)
+                    && (row.Name == "*" || p.Name.Equals(row.Name, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+            if (parts.Count == 0)
+            {
+                throw new InvalidDataException($"{map}: no {row.PartType} part named '{row.Name}'.");
+            }
+            foreach (MSBE.Part part in parts)
+            {
+                PropertyInfo field = part.GetType().GetProperty(row.Field)
+                    ?? throw new InvalidDataException($"{map}: {row.PartType} parts have no field '{row.Field}'.");
+                field.SetValue(part, ConvertValue(row.Value, field.PropertyType));
+                changed++;
+            }
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.WriteAllBytes(target, msb.Write());
+        return $"{fileName}: {changed} part fields set";
+    }
+
+    private static object ConvertValue(string value, Type type) =>
+        type.IsEnum
+            ? Enum.Parse(type, value, ignoreCase: true)
+            : Convert.ChangeType(value, type, System.Globalization.CultureInfo.InvariantCulture);
 }

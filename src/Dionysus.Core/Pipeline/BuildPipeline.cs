@@ -166,7 +166,7 @@ public static class BuildPipeline
         foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
         {
             string relativePath = Path.GetRelativePath(source, file);
-            if (IsExcluded(NormalizeGamePath(relativePath), excludedFiles))
+            if (IsEditorFile(relativePath) || IsExcluded(NormalizeGamePath(relativePath), excludedFiles))
             {
                 continue;
             }
@@ -175,6 +175,19 @@ public static class BuildPipeline
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             File.Copy(file, destination, overwrite: true);
         }
+    }
+
+    // Editor leftovers in a pack never go into the package: Smithbox's .smithbox, recovery and project.json,
+    // backups (.bak, .prev) and DarkScript sources (.js)
+    private static readonly string[] EditorTopLevel = { "recovery", "project.json" };
+    private static readonly string[] EditorExtensions = { ".bak", ".prev", ".js" };
+
+    private static bool IsEditorFile(string relativePath)
+    {
+        string[] parts = relativePath.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return parts.Any(part => part.StartsWith('.'))
+            || EditorTopLevel.Contains(parts[0], StringComparer.OrdinalIgnoreCase)
+            || EditorExtensions.Contains(Path.GetExtension(relativePath), StringComparer.OrdinalIgnoreCase);
     }
 
     // An entry ending in "/" excludes a whole folder; anything else excludes one file

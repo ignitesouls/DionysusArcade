@@ -1,10 +1,12 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using Dionysus.Core.Options;
+using Dionysus.Core.Randomization;
 
 namespace Dionysus.Core.Modules;
 
 // A format's changes as one set: params in Resources/ParamPatches/<name>.csv,
 // text and events in Resources/PatchSets/<name>/. Add a line here and an option for each new set.
+// A set with a shuffle_checks.csv also deals out the race's special items (SpecialItemShuffle).
 public sealed class PatchSetModule : IModule
 {
     private static readonly (string Key, string Name)[] Sets =
@@ -24,7 +26,17 @@ public sealed class PatchSetModule : IModule
 
     public bool IsActive(OptionSet options) => Sets.Any(s => options.GetBool(s.Key));
 
-    public void Apply(BuildContext context) { }
+    public void Apply(BuildContext context)
+    {
+        foreach (var (key, name) in Sets)
+        {
+            string setDir = context.Resource("PatchSets", name);
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, SpecialItemShuffle.ChecksFile)))
+            {
+                context.Report[$"Special items ({name})"] = SpecialItemShuffle.Apply(context, setDir, name);
+            }
+        }
+    }
 
     public IEnumerable<string> ParamPatches(OptionSet options) =>
         Sets.Where(s => options.GetBool(s.Key)).Select(s => s.Name + ".csv");

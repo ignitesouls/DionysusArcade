@@ -324,7 +324,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private static void KeepSeedRecords(string randoSeed, string folder, string label, bool deleteSeed)
     {
         string seedDir = Path.Combine(RandomizerSeeds.Folder, randoSeed);
-        foreach (var (from, to, extension) in new[] { ("spoiler", "spoilers", ".txt"), ("options", "options", ".randomizeopt") })
+        foreach (var (from, to, extension) in new[] { ("spoiler", "spoilers", ".txt"), ("dionysus", "spoilers", "_dionysus.txt"), ("options", "options", ".randomizeopt") })
         {
             string source = Path.Combine(seedDir, from);
             string? file = Directory.Exists(source) ? Directory.GetFiles(source).FirstOrDefault() : null;

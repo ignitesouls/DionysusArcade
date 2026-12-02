@@ -11,6 +11,7 @@ $Event(0, Default, function() {
     //$InitializeEvent(0, 11107950);
     $InitializeEvent(0, 11107961);
     $InitializeEvent(0, 11107960);
+    //$InitializeEvent(0, 11107970);
 });
 
 $Event(11107950, Default, function() {
@@ -22,10 +23,20 @@ $Event(11107961, Default, function() {
     WaitFor(EventFlag(400660));          // the Hole-Laden Necklace location was looted
     SetEventFlagID(2050400600, ON);      // the two flags common event 9440 waits for
     SetEventFlagID(2053460600, ON);
+    SetEventFlagID(2051459230, ON);      // with both ruins, common event 4859 keeps 2051459217 on at every load
+    SetEventFlagID(2051459217, ON);      // Ymir leaves the chair right away (map event 2051450713)
 });
 
 $Event(11107960, Default, function() {
     EndIf(EventFlag(72801));
     WaitFor(EventFlag(2052430800));
     SetEventFlagID(72801, ON);
+});
+
+// Ignite 2v2 special items: awards one check's items once, 2 seconds after the check's flag is set.
+$Event(11107970, Default, function(checkFlag, itemLotId, lotFlag) {
+    EndIf(!PlayerIsInOwnWorld());
+    EndIf(EventFlag(lotFlag));
+    WaitFor(EventFlag(checkFlag));
+    AwardItemsIncludingClients(itemLotId);
 });

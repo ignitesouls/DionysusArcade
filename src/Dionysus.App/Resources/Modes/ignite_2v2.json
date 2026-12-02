@@ -7,7 +7,7 @@
     "me3.crash_fix": true,
     "patch_sets.ignite_2v2": true,
     "rando_seed.generate": true,
-    "rando_seed.template": "Battleship_Boss_Shuffle_Mode",
-    "rando_seed.bar_config": "Battleship_Boss_Shuffle"
+    "rando_seed.template": "HFaM2v2",
+    "rando_seed.bar_config": "Ignite_2v2"
   }
 }

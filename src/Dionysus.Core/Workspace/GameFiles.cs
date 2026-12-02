@@ -11,6 +11,7 @@ public sealed class GameFiles
 {
     public const string RegulationPath = "regulation.bin";
     public const string MenuTextPath = "msg/engus/menu_dlc02.msgbnd.dcx";
+    public const string CommonEventsPath = "event/common.emevd.dcx";
 
     private readonly IReadOnlyList<string> _sources;
     private readonly IReadOnlyList<string> _paramPatches;
@@ -41,6 +42,11 @@ public sealed class GameFiles
             return ParamsEditor.FromRegulationBnd(regulation);
         },
         (editor, path) => editor.WriteToRegulationPath(path));
+
+    // The common event file. Modules add lines to it; patch sets merge into the written copy afterwards.
+    public EMEVD CommonEvents => Open<EMEVD>(CommonEventsPath,
+        path => EMEVD.Read(File.ReadAllBytes(path)),
+        (emevd, path) => File.WriteAllBytes(path, emevd.Write()));
 
     // The menu text is patched first, then handed to the menu editor
     public MenuBndEditorService MenuText => Open<MenuBndEditorService>(MenuTextPath,

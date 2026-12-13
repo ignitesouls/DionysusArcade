@@ -26,6 +26,12 @@ public static class PackagePatcher
     {
         var report = new List<string>();
 
+        string packFolders = Path.Combine(setDir, "pack_folders.txt");
+        if (File.Exists(packFolders))
+        {
+            report.AddRange(CopyPackFolders(packageDir, setDir, packFolders));
+        }
+
         string textCsv = Path.Combine(setDir, "text.csv");
         if (File.Exists(textCsv))
         {
@@ -62,6 +68,39 @@ public static class PackagePatcher
         if (File.Exists(leashCsv))
         {
             report.AddRange(ApplyLeash(packageDir, vanillaDir, CsvReaderUtils.Read<ArenaLeashRow>(leashCsv)));
+        }
+        return report;
+    }
+
+    // pack_folders.txt: one "Pack/folder" per line (# starts a comment). Each folder is copied from Resources/Packs
+    // into the same place in the package, e.g. Incursion/chr goes to chr, over any file already there.
+    private static List<string> CopyPackFolders(string packageDir, string setDir, string listPath)
+    {
+        var report = new List<string>();
+        string packsRoot = Path.GetFullPath(Path.Combine(setDir, "..", "..", "Packs"));
+        foreach (string line in File.ReadAllLines(listPath).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith('#')))
+        {
+            int slash = line.IndexOfAny(new[] { '/', '\\' });
+            if (slash < 0)
+            {
+                throw new InvalidDataException($"pack_folders.txt: write '{line}' as Pack/folder, e.g. Incursion/chr.");
+            }
+            string source = Path.Combine(packsRoot, line);
+            if (!Directory.Exists(source))
+            {
+                throw new DirectoryNotFoundException($"pack_folders.txt: {line} isn't in Resources/Packs.");
+            }
+
+            string relative = line[(slash + 1)..];
+            int copied = 0;
+            foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                string target = Path.Combine(packageDir, relative, Path.GetRelativePath(source, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target, overwrite: true);
+                copied++;
+            }
+            report.Add($"{line}: {copied} files copied");
         }
         return report;
     }

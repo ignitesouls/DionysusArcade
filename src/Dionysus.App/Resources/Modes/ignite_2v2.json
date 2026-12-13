@@ -8,6 +8,7 @@
     "patch_sets.ignite_2v2": true,
     "rando_seed.generate": true,
     "rando_seed.template": "HFaM2v2",
-    "rando_seed.bar_config": "Ignite_2v2"
+    "rando_seed.bar_config": "Ignite_2v2",
+    "me3.overlay": false
   }
 }

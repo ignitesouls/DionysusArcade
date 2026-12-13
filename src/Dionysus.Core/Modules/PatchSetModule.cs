@@ -38,6 +38,12 @@ public sealed class PatchSetModule : IModule
         }
     }
 
+    // Native DLLs, relative to the Mod Engine 3 folder, that come with each set
+    public IEnumerable<string> Natives(OptionSet options)
+    {
+        if (options.GetBool("patch_sets.ignite_2v2")) yield return "HfamOverlay/hfam_overlay.dll";
+    }
+
     public IEnumerable<string> ParamPatches(OptionSet options) =>
         Sets.Where(s => options.GetBool(s.Key)).Select(s => s.Name + ".csv");
 

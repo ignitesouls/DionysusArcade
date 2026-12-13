@@ -487,3 +487,5 @@ publish/
 *.prev
 
 *.prev
+
+barstats_*/

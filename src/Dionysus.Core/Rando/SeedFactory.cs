@@ -18,7 +18,9 @@ public static class SeedFactory
         {
             // BAR writes this seed into the options file, so Matt's randomizer uses the same number
             progress("Shuffling boss arenas (BAR)...");
-            string optionsFile = BarRunner.Run(resourcesRoot, barConfig, templatePath, work, seed);
+            var barNotes = new List<string>();
+            string optionsFile = BarRunner.Run(resourcesRoot, barConfig, templatePath, work, seed, barNotes);
+            barNotes.ForEach(note => progress($"BAR: {note}"));
 
             string output = Path.Combine(work, "output");
             MattRandomizer.Run(randomizerDir, libDir, optionsFile, output, gameExe, progress);
@@ -30,6 +32,12 @@ public static class SeedFactory
             string optionsCopy = Path.Combine(RandomizerSeeds.Folder, name, "options");
             Directory.CreateDirectory(optionsCopy);
             File.Copy(optionsFile, Path.Combine(optionsCopy, Path.GetFileName(optionsFile)));
+            if (barNotes.Count > 0)
+            {
+                string barFolder = Path.Combine(RandomizerSeeds.Folder, name, "bar");
+                Directory.CreateDirectory(barFolder);
+                File.WriteAllLines(Path.Combine(barFolder, "bar_notes.txt"), barNotes);
+            }
             return name;
         }
         finally

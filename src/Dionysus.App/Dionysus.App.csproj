@@ -759,12 +759,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Folder Include="Resources\BAR\Moods\" />
 	  <Folder Include="Resources\Packs\AcademyKeyed\.smithbox\Assets\Scripts\" />
 	  <Folder Include="Resources\Packs\AcademyKeyed\.smithbox\ER\prefabs\" />
 	  <Folder Include="Resources\Packs\LeonineLocked\.smithbox\Assets\Scripts\" />
 	  <Folder Include="Resources\Packs\LeonineLocked\.smithbox\ER\prefabs\" />
 	  <Folder Include="Resources\Packs\Stormvault\.smithbox\Assets\Scripts\" />
 	  <Folder Include="Resources\Packs\Stormvault\.smithbox\ER\prefabs\" />
+	  <Folder Include="Resources\PatchSets\ignite_2v2\map\" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -779,12 +781,10 @@
 	</PropertyGroup>
 	<Target Name="BuildRandoRunner" AfterTargets="Build">
 		<MSBuild Projects="$(RandoRunnerProject)" Targets="Restore" Properties="Configuration=$(Configuration);RunnerRestore=true" />
-		<MSBuild Projects="$(RandoRunnerProject)" Targets="Build"
-				 Properties="Configuration=$(Configuration);OutDir=$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(OutDir)))RandoRunner\" />
+		<MSBuild Projects="$(RandoRunnerProject)" Targets="Build" Properties="Configuration=$(Configuration);OutDir=$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(OutDir)))RandoRunner\" />
 	</Target>
 	<Target Name="PublishRandoRunner" AfterTargets="Publish">
 		<MSBuild Projects="$(RandoRunnerProject)" Targets="Restore" Properties="Configuration=$(Configuration);RunnerRestore=true" />
-		<MSBuild Projects="$(RandoRunnerProject)" Targets="Build"
-				 Properties="Configuration=$(Configuration);OutDir=$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(PublishDir)))RandoRunner\" />
+		<MSBuild Projects="$(RandoRunnerProject)" Targets="Build" Properties="Configuration=$(Configuration);OutDir=$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(PublishDir)))RandoRunner\" />
 	</Target>
 </Project>

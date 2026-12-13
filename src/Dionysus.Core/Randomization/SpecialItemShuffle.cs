@@ -12,24 +12,28 @@ namespace Dionysus.Core.Randomization;
 public sealed record ShuffleCheck(string Id, string Check, string Region, uint Flag, int? Scaling,
     bool KeyItem, bool OMother, bool Kindling, string? Note);
 
-// The race's special items. Every O Mother, Kindling Shard, Scadutree Fragment and Golden Seed is taken out of
-// the randomizer's lots and shops (each one becomes a Golden Rune [1]), then the same numbers are dealt to the checks:
+// The race's special items. Every Ymir's Bell Bearing, O Mother, Kindling Shard, Scadutree Fragment and Golden Seed is
+// taken out of the randomizer's lots (the slot is left empty) and shops (the row is hidden), then dealt to the checks:
+//   Ymir's Bell Bearing: always one, at the Hole-Laden Necklace check
 //   a. one O Mother, at a check that may hold it
 //   b. Kindling Shards: at most one per check, never at the O Mother check
 //   c. Scadutree Fragments: one at every check, the rest leaning toward key items and early checks, at most 3 per check
 //   d. Golden Seeds: leaning toward key items and early checks, at most 3 per check
-// Each check's items become a new lot chain. Event 11107970 (in the patch set's common.emevd) awards the chain once,
+// A check that is itself a pickup (Well-Depths Key, O Mother, Imbued Sword Key, Ymir's necklace gift) gets its items
+// in the slots that were emptied there, so the pickup is never empty and they arrive with it.
+// Everything else becomes a new lot chain per check. Event 11107970 (in the patch set's common.emevd) awards it once,
 // two seconds after the check's own flag is set. This class adds one $InitializeEvent line per check for it.
 public static class SpecialItemShuffle
 {
     public const string ChecksFile = "shuffle_checks.csv";
     public const uint AwardEventId = 11107970;
 
+    private const int YmirsBellBearing = 2008901;
+    private const string BellBearingCheck = "L13";  // Ymir (Key): looting the Hole-Laden Necklace location
     private const int OMother = 2009004;
     private const int KindlingShard = 2008021;      // Matt's shards reuse Messmer's Kindling's ID
     private const int ScadutreeFragment = 2010000;
     private const int GoldenSeed = 10010;
-    private const int Filler = 2900;                // Golden Rune [1]
 
     private const int GoodsCategory = 1;            // ItemLotParam lotItemCategory for goods
     private const int GoodsEquipType = 3;           // ShopLineupParam equipType for goods
@@ -37,16 +41,18 @@ public static class SpecialItemShuffle
     private const int FirstLotId = 2100000000;      // above every existing lot, so the param stays in ID order
     private const int LotIdStep = 10;               // each check's chain has room to itself, so chains never touch
     private const uint FirstLotFlag = 1056458000;
+    private const uint NeverSetFlag = 1056458999;   // a shop row released by this flag never shows
 
     private const int KeyItemScaling = 20;          // key-item checks count as the earliest checks
     private const int MaxFragments = 3;
     private const int MaxSeeds = 3;
 
     // Also the order each check's chain lists them in
-    private static readonly int[] Items = { OMother, KindlingShard, ScadutreeFragment, GoldenSeed };
+    private static readonly int[] Items = { YmirsBellBearing, OMother, KindlingShard, ScadutreeFragment, GoldenSeed };
 
     private static string NameOf(int item) => item switch
     {
+        YmirsBellBearing => "Ymir's Bell Bearing",
         OMother => "O Mother",
         KindlingShard => "Kindling Shard",
         ScadutreeFragment => "Scadutree Fragment",
@@ -65,9 +71,13 @@ public static class SpecialItemShuffle
         // 1. Take the special items out of the randomizer's lots and shops, counting them
         var taken = Items.ToDictionary(item => item, item => 0);
         Param map = context.Params.ItemLotMap;
-        Param.Row template = RemoveFromLots(map, taken)
-            ?? throw new InvalidDataException(
+        List<(Param.Row Row, int Slot)> emptied = RemoveFromLots(map, taken);
+        if (emptied.Count == 0)
+        {
+            throw new InvalidDataException(
                 "The map item lots hold none of the special items. Is this build using a randomizer seed?");
+        }
+        Param.Row template = emptied[0].Row;
         RemoveFromLots(context.Params.ItemLotEnemy, taken);
         RemoveFromShops(context.Params.ShopLineup, taken);
 
@@ -75,6 +85,14 @@ public static class SpecialItemShuffle
         Random rng = context.Rng(setName + "_special_items");
         List<Dictionary<int, int>> counts = checks.Select(check => Items.ToDictionary(item => item, item => 0)).ToList();
         List<int> all = Enumerable.Range(0, checks.Count).ToList();
+
+        // Ymir's Bell Bearing: exactly one, at a fixed check
+        int bellBearing = checks.FindIndex(c => c.Id == BellBearingCheck);
+        if (bellBearing < 0)
+        {
+            throw new InvalidDataException($"{ChecksFile} has no {BellBearingCheck}, where Ymir's Bell Bearing goes.");
+        }
+        counts[bellBearing][YmirsBellBearing] = 1;
 
         // a. O Mother: exactly one, however many copies the seed had
         List<int> oMotherChecks = all.Where(i => checks[i].OMother).ToList();
@@ -121,6 +139,7 @@ public static class SpecialItemShuffle
         EMEVD.Event zero = context.Files.CommonEvents.Events.Find(e => e.ID == 0)
             ?? throw new InvalidDataException("common.emevd.dcx has no event 0.");
 
+        Param.Column lotFlagColumn = Column(map, "getItemFlagId");
         var placements = new List<string>();
         for (int i = 0; i < checks.Count; i++)
         {
@@ -129,28 +148,42 @@ public static class SpecialItemShuffle
             {
                 continue;
             }
+            placements.Add($"{checks[i].Id} {checks[i].Check} ({checks[i].Region}): "
+                + string.Join(", ", items.Select(item => $"{NameOf(item)} x{counts[i][item]}")));
+
+            // A pickup check refills the slots emptied in its own lot first
+            List<(Param.Row Row, int Slot)> pickup = emptied
+                .Where(e => Convert.ToUInt32(lotFlagColumn.GetValue(e.Row)) == checks[i].Flag)
+                .OrderBy(e => e.Row.ID).ThenBy(e => e.Slot).ToList();
+            int filled = Math.Min(pickup.Count, items.Count);
+            for (int k = 0; k < filled; k++)
+            {
+                SetSlot(map, pickup[k].Row, pickup[k].Slot, items[k], counts[i][items[k]]);
+            }
+            List<int> rest = items.Skip(filled).ToList();
+            if (rest.Count == 0)
+            {
+                continue;
+            }
 
             int lotId = FirstLotId + i * LotIdStep;
             uint lotFlag = FirstLotFlag + (uint)i;
-            for (int k = 0; k < items.Count; k++)
+            for (int k = 0; k < rest.Count; k++)
             {
-                AddLot(map, template, lotId + k, lotFlag, items[k], counts[i][items[k]],
-                    $"[{setName}] {checks[i].Id} {checks[i].Check}: {NameOf(items[k])}");
+                AddLot(map, template, lotId + k, lotFlag, rest[k], counts[i][rest[k]],
+                    $"[{setName}] {checks[i].Id} {checks[i].Check}: {NameOf(rest[k])}");
             }
 
             // $InitializeEvent(slot, 11107970, checkFlag, lotId, lotFlag)
             zero.Instructions.Add(new EMEVD.Instruction(2000, 0,
                 new object[] { i, AwardEventId, checks[i].Flag, lotId, lotFlag }));
-
-            placements.Add($"{checks[i].Id} {checks[i].Check} ({checks[i].Region}): "
-                + string.Join(", ", items.Select(item => $"{NameOf(item)} x{counts[i][item]}")));
         }
 
         string summary = string.Join(", ", Items.Select(item => $"{NameOf(item)} x{taken[item]}"));
         var spoiler = new List<string>
         {
             $"{setName} special items, build seed {context.Randomizer.GetBaseSeed()}",
-            $"Taken out of the randomizer's lots and shops (each left a Golden Rune [1]): {summary}",
+            $"Taken out of the randomizer's lots and shops: {summary}",
             "",
         };
         spoiler.AddRange(placements);
@@ -195,10 +228,11 @@ public static class SpecialItemShuffle
             : check.Scaling ?? throw new InvalidDataException(
                 $"{ChecksFile}: {check.Id} {check.Check} needs a Scaling value, or KeyItem set to true.")));
 
-    // Swaps every special item in a lot param for the filler and counts it. Returns the first row it changed.
-    private static Param.Row? RemoveFromLots(Param lots, Dictionary<int, int> taken)
+    // Empties every slot holding a special item and counts it. The slot's base point stays, so in an
+    // enemy lot the item's drop chance becomes a chance of nothing. Returns the slots it emptied.
+    private static List<(Param.Row Row, int Slot)> RemoveFromLots(Param lots, Dictionary<int, int> taken)
     {
-        Param.Row? first = null;
+        var emptied = new List<(Param.Row Row, int Slot)>();
         for (int slot = 1; slot <= 8; slot++)
         {
             Param.Column id = Column(lots, $"lotItemId0{slot}");
@@ -213,20 +247,22 @@ public static class SpecialItemShuffle
                 }
 
                 taken[item] += Math.Max(1, Convert.ToInt32(num.GetValue(row)));
-                Set(id, row, Filler);
-                Set(num, row, 1);
-                first ??= row;
+                Set(id, row, 0);
+                Set(category, row, 0);
+                Set(num, row, 0);
+                emptied.Add((row, slot));
             }
         }
-        return first;
+        return emptied;
     }
 
-    // Same for shops. A row that sells without limit counts as one.
+    // Same for shops: the row is hidden behind a flag that's never set. A row that sells without limit counts as one.
     private static void RemoveFromShops(Param shops, Dictionary<int, int> taken)
     {
         Param.Column id = Column(shops, "equipId");
         Param.Column type = Column(shops, "equipType");
         Param.Column quantity = Column(shops, "sellQuantity");
+        Param.Column release = Column(shops, "eventFlag_forRelease");
         foreach (Param.Row row in shops.Rows)
         {
             int item = Convert.ToInt32(id.GetValue(row));
@@ -236,8 +272,16 @@ public static class SpecialItemShuffle
             }
 
             taken[item] += Math.Max(1, Convert.ToInt32(quantity.GetValue(row)));
-            Set(id, row, Filler);
+            Set(release, row, NeverSetFlag);
         }
+    }
+
+    // Puts an item back into a slot RemoveFromLots emptied
+    private static void SetSlot(Param map, Param.Row row, int slot, int item, int count)
+    {
+        Set(Column(map, $"lotItemId0{slot}"), row, item);
+        Set(Column(map, $"lotItemCategory0{slot}"), row, GoodsCategory);
+        Set(Column(map, $"lotItemNum0{slot}"), row, count);
     }
 
     // A one-item lot row, copied from one of the randomizer's rows so every other field is a known-good value

@@ -11,7 +11,8 @@ $Event(0, Default, function() {
     //$InitializeEvent(0, 11107950);
     $InitializeEvent(0, 11107961);
     $InitializeEvent(0, 11107960);
-    //$InitializeEvent(0, 11107970);
+    $InitializeEvent(0, 11107971);
+    // 11107970 is started by Dionysus, once per check, from shuffle_checks.csv
 });
 
 $Event(11107950, Default, function() {
@@ -19,6 +20,7 @@ $Event(11107950, Default, function() {
     DisplayBanner(TextBannerType.Commence);
 });
 
+// Ignite 2v2: looting the Hole-Laden Necklace location opens Metyr and sends Ymir away from his chair
 $Event(11107961, Default, function() {
     WaitFor(EventFlag(400660));          // the Hole-Laden Necklace location was looted
     SetEventFlagID(2050400600, ON);      // the two flags common event 9440 waits for
@@ -27,16 +29,48 @@ $Event(11107961, Default, function() {
     SetEventFlagID(2051459217, ON);      // Ymir leaves the chair right away (map event 2051450713)
 });
 
+// Ignite 2v2: the Manse Hall grace unlocks when the boss in Jori's arena dies
 $Event(11107960, Default, function() {
     EndIf(EventFlag(72801));
     WaitFor(EventFlag(2052430800));
     SetEventFlagID(72801, ON);
 });
 
-// Ignite 2v2 special items: awards one check's items once, 2 seconds after the check's flag is set.
+// Ignite 2v2 special items: awards one check's items once, after the check's flag is set
 $Event(11107970, Default, function(checkFlag, itemLotId, lotFlag) {
     EndIf(!PlayerIsInOwnWorld());
     EndIf(EventFlag(lotFlag));
     WaitFor(EventFlag(checkFlag));
     AwardItemsIncludingClients(itemLotId);
+});
+
+// Ignite 2v2: flag 1056458990 is on while the player is where the mod lets Torrent in, for the overlay's icon.
+// Whole maps: Stone Coffin Fissure (m22), Metyr's cathedral (m25).
+// Regions: Scadutree Avatar 2050482990 (DIO_AvatarTorrent), Romina 2044452990 (DIO_Romina_Arena_Override),
+// Bayle's approach 2054392990 and arena 2054392991 (vanilla regions, IDs set in map_patches.csv)
+$Event(11107971, Default, function() {
+    SetEventFlagID(1056458990, OFF);
+    WaitFor(PlayerInMap(22, 0, 0, 0) || PlayerInMap(25, 0, 0, 0)
+        || InArea(10000, 2050482990)
+        || InArea(10000, 2044452990)
+        || InArea(10000, 2054392990) || InArea(10000, 2054392991));
+    SetEventFlagID(1056458990, ON);
+    WaitFor(!PlayerInMap(22, 0, 0, 0) && !PlayerInMap(25, 0, 0, 0)
+        && !InArea(10000, 2050482990)
+        && !InArea(10000, 2044452990)
+        && !InArea(10000, 2054392990) && !InArea(10000, 2054392991));
+    RestartEvent();
+});
+
+// Keeps a boss in its arena: if it leaves the leash region mid-fight, it is put back at the centre
+$Event(11107972, Default, function(bossId, leashRegionId, centerRegionId) {
+    EndIf(CharacterDead(bossId));
+    WaitFor(CharacterAIState(bossId, AIStateType.Combat) && !InArea(bossId, leashRegionId));
+    ForceAnimationPlayback(bossId, 0, false, false, false);   // cancels the attack
+    DisableCharacterAI(bossId);
+    WarpCharacterAndCopyFloor(bossId, TargetEntityType.Area, centerRegionId, -1, 10000);
+    WaitFixedTimeSeconds(1);
+    EnableCharacterAI(bossId);
+    WaitFixedTimeSeconds(1);                                   // short grace before checking again
+    RestartEvent();
 });

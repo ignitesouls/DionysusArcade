@@ -21,6 +21,8 @@
     <Project Path="src/Dionysus.RandoRunner/Dionysus.RandoRunner.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/Dionysus.BarStats/Dionysus.BarStats.csproj" />
+    <Project Path="tools/Dionysus.LeashSetup/Dionysus.LeashSetup.csproj" />
     <Project Path="tools/Dionysus.ParityCheck/Dionysus.ParityCheck.csproj" />
   </Folder>
 </Solution>

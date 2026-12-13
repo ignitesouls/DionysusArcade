@@ -1,8 +1,22 @@
 {
   "RandoOptionsPreset": "HFaM2v2",
-  "ArenaPreset": "Battleship_Boss_Shuffle_Arenas.json",
-  "BossPreset": "HooZ 2v2 Bosses.json",
-  "PairingPreset": "Arena Size Restrictions.json",
+  "ArenaPreset": "HFaM-2v2.json",
+  "BossPreset": "HFaM_2v2.json",
+  "PairingPreset": "HFaM 2v2 BAR Restrictions.json",
   "ClearArenasEnabled": true,
-  "ClearArenaReplacementId": "2822374"
+  "ClearArenaReplacementId": "2822374",
+  "Engine": "Dionysus",
+  "WalkSteps": 50000,
+  "ScoreStrength": 0.0,
+  "TypeSpreadWeight": 0.0,
+  "RegionVarietyWeight": 0.0,
+  "EarlyScalingWeight": 0.0,
+  "ScalingTolerance": 40,
+  "DlcMixWeight": 1.0,
+  "Moods": [
+
+  ],
+  "MoodWeight": 1.5,
+  "MajorBosses": [],
+  "MajorInsertPercent": 20
 }

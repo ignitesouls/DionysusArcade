@@ -1,2 +1,10 @@
-Map,PartType,Name,Field,Value
+﻿Map,PartType,Name,Field,Value
 m22_00_00_00,Collision,*,DisableTorrent,false
+m25_00_00_00,Collision,*,DisableTorrent,false
+m61_50_48_00,Collision,*,DisableTorrent,false
+m61_54_39_00,HorseRideOverride,領域　騎乗禁止　暴竜ベール戦手前,OverrideType,2
+m61_54_39_00,HorseRideOverride,領域　騎乗禁止　暴竜ベール戦,OverrideType,2
+m61_54_39_00,HorseRideOverride,領域　騎乗禁止　暴竜ベール戦手前,EntityID,2054392990
+m61_54_39_00,HorseRideOverride,領域　騎乗禁止　暴竜ベール戦,EntityID,2054392991
+m61_44_45_00,HorseRideOverride,*,Remove,
+m61_44_45_10,HorseRideOverride,*,Remove,

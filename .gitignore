@@ -489,3 +489,6 @@ publish/
 *.prev
 
 barstats_*/
+
+# Smithbox files
+.smithbox/

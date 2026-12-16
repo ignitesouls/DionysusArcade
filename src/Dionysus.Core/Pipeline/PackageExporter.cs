@@ -22,9 +22,9 @@ public static class PackageExporter
 
         // The folders the profile refers to: the package, and each DLL's folder
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "bin" };
-        foreach (Match match in Regex.Matches(File.ReadAllText(profilePath), @"path\s*=\s*""([^""]+)"""))
+        foreach (Match match in Regex.Matches(File.ReadAllText(profilePath), @"path\s*=\s*(?:""([^""]+)""|'([^']+)')"))
         {
-            string path = match.Groups[1].Value.Replace('\\', '/');
+            string path = (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).Replace('\\', '/');
             if (Path.IsPathRooted(path))
             {
                 throw new InvalidDataException(

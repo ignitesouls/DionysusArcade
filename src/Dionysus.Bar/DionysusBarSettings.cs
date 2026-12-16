@@ -31,6 +31,19 @@ public sealed class DionysusBarSettings
 
     // After the walk, this percentage of the majors left unplaced are swapped in
     public int MajorInsertPercent { get; set; } = 0;
+
+    // Regular enemies put in extra spots, such as where an NPC stands. Each group's targets get enemies from its pool.
+    public List<EnemyPlacement> EnemyPlacements { get; set; } = new();
+}
+
+// One group of extra spots. Targets are the entity IDs of the spots (the NPCs to replace); Pool is the entity IDs
+// of the enemies that may go there. Unique keeps any enemy from appearing twice in the group.
+public sealed class EnemyPlacement
+{
+    public string Name { get; set; } = "";
+    public List<string> Targets { get; set; } = new();
+    public List<string> Pool { get; set; } = new();
+    public bool Unique { get; set; }
 }
 
 // A mood file. A boss fits the mood if its ID is in Ids, or if it matches every filter that's set.

@@ -1,1 +1,9 @@
 Param,RowId,RowName,Field,Value
+ShopLineupParam,101882,[Ignite 2v2] Ancient Dragon Smithing Stone,(new row),
+ShopLineupParam,101882,,equipId,10140
+ShopLineupParam,101882,,equipType,3
+ShopLineupParam,101882,,value,30000
+ShopLineupParam,101883,[Ignite 2v2] Somber Ancient Dragon Smithing Stone,(new row),
+ShopLineupParam,101883,,equipId,10168
+ShopLineupParam,101883,,equipType,3
+ShopLineupParam,101883,,value,30000

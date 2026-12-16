@@ -47,6 +47,9 @@ public static class SpecialItemShuffle
     private const int MaxFragments = 3;
     private const int MaxSeeds = 3;
 
+    public const uint OMotherEventId = 11107973;        // in the patch set's common.emevd
+    private const uint FirstOMotherLocationFlag = 1056458100;
+
     // Also the order each check's chain lists them in
     private static readonly int[] Items = { YmirsBellBearing, OMother, KindlingShard, ScadutreeFragment, GoldenSeed };
 
@@ -67,6 +70,8 @@ public static class SpecialItemShuffle
             _ = Weight(check); // a check with no Scaling and no KeyItem fails here, whatever the seed
         }
         RequireAwardEvent(setDir);
+
+
 
         // 1. Take the special items out of the randomizer's lots and shops, counting them
         var taken = Items.ToDictionary(item => item, item => 0);
@@ -177,6 +182,10 @@ public static class SpecialItemShuffle
             // $InitializeEvent(slot, 11107970, checkFlag, lotId, lotFlag)
             zero.Instructions.Add(new EMEVD.Instruction(2000, 0,
                 new object[] { i, AwardEventId, checks[i].Flag, lotId, lotFlag }));
+
+            // For the overlay: 1056458100 + the check's row marks where O Mother is; event 11107973 sets 1056458991 once it drops
+            zero.Instructions.Add(new EMEVD.Instruction(2000, 0,
+                new object[] { 0, OMotherEventId, FirstOMotherLocationFlag + (uint)oMother, checks[oMother].Flag }));
         }
 
         string summary = string.Join(", ", Items.Select(item => $"{NameOf(item)} x{taken[item]}"));
@@ -299,6 +308,8 @@ public static class SpecialItemShuffle
         }
         Set(Column(map, "getItemFlagId"), row, flag);
         map.AddRow(row);
+
+
     }
 
     // The patch set's own common.emevd must define the award event, or the lines added here would start nothing

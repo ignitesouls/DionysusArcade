@@ -9,10 +9,12 @@
 
 $Event(0, Default, function() {
     //$InitializeEvent(0, 11107950);
+    // 11107970 is started by Dionysus, once per check, from shuffle_checks.csv
     $InitializeEvent(0, 11107961);
     $InitializeEvent(0, 11107960);
     $InitializeEvent(0, 11107971);
-    // 11107970 is started by Dionysus, once per check, from shuffle_checks.csv
+    $InitializeEvent(0, 11107974);
+    $InitializeEvent(0, 11107975);
 });
 
 $Event(11107950, Default, function() {
@@ -29,11 +31,12 @@ $Event(11107961, Default, function() {
     SetEventFlagID(2051459217, ON);      // Ymir leaves the chair right away (map event 2051450713)
 });
 
-// Ignite 2v2: the Manse Hall grace unlocks when the boss in Jori's arena dies
+// Ignite 2v2: Jori's arena unlocks the Manse Hall grace, and says so
 $Event(11107960, Default, function() {
     EndIf(EventFlag(72801));
     WaitFor(EventFlag(2052430800));
     SetEventFlagID(72801, ON);
+    DisplayBlinkingMessageWithPriority(30200, 1, false);
 });
 
 // Ignite 2v2 special items: awards one check's items once, after the check's flag is set
@@ -73,4 +76,42 @@ $Event(11107972, Default, function(bossId, leashRegionId, centerRegionId) {
     EnableCharacterAI(bossId);
     WaitFixedTimeSeconds(1);                                   // short grace before checking again
     RestartEvent();
+});
+
+// Ignite 2v2: marks O Mother's check for the overlay, then flags 1056458991 once that check is done
+$Event(11107973, Default, function(locationFlag, checkFlag) {
+    SetEventFlagID(locationFlag, ON);
+    WaitFor(EventFlag(checkFlag));
+    SetEventFlagID(1056458991, ON);
+});
+
+// Ignite 2v2: Opening Doors
+$Event(11107974, Default, function() {
+    SetEventFlagID(20000542, ON);   // Belurat Front Door
+    SetEventFlagID(2051458560, ON); // Ymir Front Door
+    SetEventFlagID(2051438540, ON); // Darklight Catacombs Door
+    SetEventFlagID(21028560, ON); // West Rampart
+    SetEventFlagID(28008540, ON); // Midra's Manse
+    SetEventFlagID(21018540, ON); // Behind Fire Knight Kuud
+    SetEventFlagID(21008542, ON); // Church District after Drain
+});
+
+// Ignite 2v2: Ancient Dragon-Man's boss room door opens as soon as the fight is won
+$Event(11107975, Default, function() {
+    EndIf(EventFlag(43018540));      // already opened: the game shows it open on every load
+    WaitFor(EventFlag(43010800));    // the fight is won
+    SetEventFlagID(43018540, ON);    // the door's own "opened" flag, so later loads show it open
+    DisableAsset(43011540);          // and right now, the door is out of the way at once
+});
+
+// Change The DLC Great Rune Breaking: both messages blink, no waiting on a dialog
+$Event(4852, Restart, function() {
+    EndIf(!PlayerIsInOwnWorld());
+    EndIf(EventFlag(4927) && EventFlag(4903));
+    WaitFor(EventFlag(4927));
+    WaitFixedTimeSeconds(6);
+    DisplayBlinkingMessageWithPriority(1030040, 1, false);
+    WaitFixedTimeSeconds(5.0);
+    SetNetworkconnectedEventFlagID(4903, ON);
+    DisplayBlinkingMessageWithPriority(1030041, 1, false);
 });

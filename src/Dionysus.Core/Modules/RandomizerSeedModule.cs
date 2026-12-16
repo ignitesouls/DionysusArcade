@@ -28,6 +28,8 @@ public sealed class RandomizerSeedModule : IModule
             new[] { "Battleship_Boss_Shuffle_Mode" }, "", RandomizerTemplates.Names),
         new ChoiceOption("rando_seed.bar_config", "BAR configuration", "Battleship_Boss_Shuffle",
             new[] { "Battleship_Boss_Shuffle" }, "", RandomizerSeeds.BarConfigNames),
+        new BoolOption("rando_seed.helper", "Load RandomizerHelper", false,
+            "Loads Matt's RandomizerHelper.dll with the seed. Off unless a format needs it; Cluedo loads its own."),
     };
 
     public bool IsActive(OptionSet options) =>
@@ -37,7 +39,8 @@ public sealed class RandomizerSeedModule : IModule
     public IEnumerable<string> Packs(OptionSet options) =>
         new[] { RandomizerSeeds.GameFiles(options.GetChoice("rando_seed.name")) };
 
-    public IEnumerable<string> Natives(OptionSet options) => new[] { $"{HelperFolder}/RandomizerHelper.dll" };
+    public IEnumerable<string> Natives(OptionSet options) =>
+    options.GetBool("rando_seed.helper") ? new[] { $"{HelperFolder}/RandomizerHelper.dll" } : Array.Empty<string>();
 
     public void Apply(BuildContext context)
     {
@@ -48,13 +51,16 @@ public sealed class RandomizerSeedModule : IModule
         }
 
         // RandomizerHelper exactly as this seed's randomizer had it, or Dionysus's bundled copy if the seed has none
-        string target = context.Resource(BuildPipeline.Me3Folder, HelperFolder);
-        Directory.CreateDirectory(target);
-        foreach (string file in new[] { "RandomizerHelper.dll", "RandomizerHelper_config.ini" })
+        if (context.Options.GetBool("rando_seed.helper"))
         {
-            string fromSeed = Path.Combine(RandomizerSeeds.HelperFiles(name), file);
-            string bundled = context.Resource(BuildPipeline.Me3Folder, "RandomizerHelper", file);
-            File.Copy(File.Exists(fromSeed) ? fromSeed : bundled, Path.Combine(target, file), overwrite: true);
+            string target = context.Resource(BuildPipeline.Me3Folder, HelperFolder);
+            Directory.CreateDirectory(target);
+            foreach (string file in new[] { "RandomizerHelper.dll", "RandomizerHelper_config.ini" })
+            {
+                string fromSeed = Path.Combine(RandomizerSeeds.HelperFiles(name), file);
+                string bundled = context.Resource(BuildPipeline.Me3Folder, "RandomizerHelper", file);
+                File.Copy(File.Exists(fromSeed) ? fromSeed : bundled, Path.Combine(target, file), overwrite: true);
+            }
         }
 
         context.Report["Randomizer seed"] = new List<string> { name };

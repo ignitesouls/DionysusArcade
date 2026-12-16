@@ -21,6 +21,9 @@ public sealed class AppSettings
     public string MattRandomizerPath { get; set; } = "";
     public string GameExePath { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\common\ELDEN RING\Game\eldenring.exe";
 
+    public int KeepSeeds { get; set; } = 5;
+    public bool AutoCleanup { get; set; } = true;
+
     public Dictionary<string, string> LastBuildOutputs { get; set; } = new();
 }
 

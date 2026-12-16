@@ -100,7 +100,8 @@ public static class BuildPipeline
         foreach (string set in active.SelectMany(m => m.PatchSets(options)))
         {
             context.Report[$"Patch set {set}"] = PackagePatcher.Apply(packageDir,
-                Path.Combine(resourcesRoot, "Vanilla"), Path.Combine(resourcesRoot, "PatchSets", set));
+                Path.Combine(resourcesRoot, "Vanilla"), Path.Combine(resourcesRoot, "PatchSets", set),
+                gamePath => IsExcluded(NormalizeGamePath(gamePath), excludedFiles));
         }
 
         WriteMe3Profile(me3Dir, natives);

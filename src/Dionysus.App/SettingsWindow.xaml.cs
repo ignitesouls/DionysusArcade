@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using Dionysus.App.Services;
 using Microsoft.Win32;
+using Dionysus.Core.Rando;
+using System.Threading.Tasks;
 
 namespace Dionysus.App;
 
@@ -35,6 +37,8 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         _loading = true;
         BossHpOverlayBox.IsChecked = _settings.BossHpOverlay;
         BattleshipThemeBox.IsChecked = _settings.BattleshipTheme;
+        KeepSeedsBox.SelectedIndex = Math.Max(0, Array.IndexOf(KeepChoices, _settings.KeepSeeds));
+        AutoCleanupBox.IsChecked = _settings.AutoCleanup;
         _loading = false;
 
         MattRandomizerBox.Text = _settings.MattRandomizerPath;
@@ -46,7 +50,6 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         var dialog = new OpenFileDialog { Title = "Matt's randomizer zip, as downloaded", Filter = "Zip archive (*.zip)|*.zip" };
         if (dialog.ShowDialog() == true) SetMattRandomizer(dialog.FileName);
     }
-
     private void BrowseMattFolder_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog { Title = "Matt's randomizer folder (where EldenRingRandomizer.exe is)" };
@@ -92,5 +95,30 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         _settings.BossHpOverlay = BossHpOverlayBox.IsChecked == true;
         _settings.BattleshipTheme = BattleshipThemeBox.IsChecked == true;
         SettingsService.Save(_settings);
+    }
+
+    private static readonly int[] KeepChoices = { 1, 5, 10, 20, 50 };
+
+    private void KeepSeedsBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => SaveStorage();
+
+    private void AutoCleanupBox_Changed(object sender, RoutedEventArgs e) => SaveStorage();
+
+    private void SaveStorage()
+    {
+        if (_loading) return;
+        _settings.KeepSeeds = KeepChoices[Math.Max(0, KeepSeedsBox.SelectedIndex)];
+        _settings.AutoCleanup = AutoCleanupBox.IsChecked == true;
+        SettingsService.Save(_settings);
+    }
+
+    private async void CleanupButton_Click(object sender, RoutedEventArgs e)
+    {
+        CleanupStatusText.Text = "Cleaning up...";
+        string? lastSeed = _settings.LastBuildOutputs.GetValueOrDefault("rando_seed");
+        CleanupResult result = await Task.Run(() =>
+            AppDataCleanup.Run(_settings.KeepSeeds, new[] { lastSeed }, _settings.MattRandomizerPath));
+        long left = await Task.Run(AppDataCleanup.SeedsSize);
+        CleanupStatusText.Text =
+            $"Removed {result.SeedsRemoved} seeds and freed {result.BytesFreed / 1048576.0:0} MB. Seeds now take {left / 1048576.0:0} MB.";
     }
 }

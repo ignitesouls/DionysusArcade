@@ -663,21 +663,38 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
 
     // Generates the seed first if the options ask for it, then builds. Runs on a background thread.
+    // Generates the seed first if the options ask for it, then builds. Runs on a background thread.
     private BuildResult BuildWithSeedGeneration(int? seed, IReadOnlyDictionary<string, object?> options, Action<string> progress)
     {
         IReadOnlyDictionary<string, object?> buildOptions = options;
         var resolved = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options);
+        string? generated = null;
         if (resolved.GetBool("rando_seed.generate"))
         {
             // Matt's randomizer needs the seed number up front, so pick one now if none was given
             seed ??= Random.Shared.Next(1, int.MaxValue);
-            string name = SeedFactory.Generate(ResourcesRoot, _settings.MattRandomizerPath, _settings.GameExePath,
+            generated = SeedFactory.Generate(ResourcesRoot, _settings.MattRandomizerPath, _settings.GameExePath,
                 resolved.GetChoice("rando_seed.template"), resolved.GetChoice("rando_seed.bar_config"), seed.Value, progress);
             var withName = options.ToDictionary(kv => kv.Key, kv => kv.Value);
-            withName["rando_seed.name"] = name;
+            withName["rando_seed.name"] = generated;
             buildOptions = withName;
         }
-        return BuildPipeline.Run(ResourcesRoot, seed, buildOptions);
+
+        BuildResult result = BuildPipeline.Run(ResourcesRoot, seed, buildOptions);
+
+        // Old seeds go once a new one is built; the new one is always kept
+        if (generated != null && _settings.AutoCleanup)
+        {
+            try
+            {
+                AppDataCleanup.Run(_settings.KeepSeeds, new[] { generated }, _settings.MattRandomizerPath);
+            }
+            catch (Exception)
+            {
+                // Cleaning up never fails a build
+            }
+        }
+        return result;
     }
     private static string FormatReport(BuildResult result) =>
         string.Join("\n", result.Report.Select(r => $"{r.Key}: {string.Join(" | ", r.Value)}"));

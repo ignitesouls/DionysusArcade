@@ -22,14 +22,15 @@ public static class PackagePatcher
 
     private static readonly string[] TextArchives = { "menu_dlc02.msgbnd.dcx", "item_dlc02.msgbnd.dcx" };
 
-    public static List<string> Apply(string packageDir, string vanillaDir, string setDir)
+    // isExcluded says whether a game path is left out of this build (the player's preferences, for example)
+    public static List<string> Apply(string packageDir, string vanillaDir, string setDir, Func<string, bool>? isExcluded = null)
     {
         var report = new List<string>();
 
         string packFolders = Path.Combine(setDir, "pack_folders.txt");
         if (File.Exists(packFolders))
         {
-            report.AddRange(CopyPackFolders(packageDir, setDir, packFolders));
+            report.AddRange(CopyPackFolders(packageDir, setDir, packFolders, isExcluded ?? (_ => false)));
         }
 
         string textCsv = Path.Combine(setDir, "text.csv");
@@ -69,12 +70,95 @@ public static class PackagePatcher
         {
             report.AddRange(ApplyLeash(packageDir, vanillaDir, CsvReaderUtils.Read<ArenaLeashRow>(leashCsv)));
         }
+
+        // Last, so the set's own events and the lines added above are converted too
+        if (File.Exists(Path.Combine(setDir, "blinking_messages.txt")))
+        {
+            report.Add(ConvertMessageBoxes(packageDir, vanillaDir));
+        }
         return report;
     }
 
-    // pack_folders.txt: one "Pack/folder" per line (# starts a comment). Each folder is copied from Resources/Packs
-    // into the same place in the package, e.g. Incursion/chr goes to chr, over any file already there.
-    private static List<string> CopyPackFolders(string packageDir, string setDir, string listPath)
+    // blinking_messages.txt (its contents don't matter): every plain message box (DisplayGenericDialog, OK/Cancel
+    // with one or no buttons) in the package's event files and common_func becomes a blinking message, which
+    // needs no button. Dialogs that set flags for the answer are left alone, since their events wait for those flags.
+    // Each instruction is swapped in place, so no other instruction moves and no other file needs changing.
+    private static string ConvertMessageBoxes(string packageDir, string vanillaDir)
+    {
+        string eventDir = Path.Combine(packageDir, "event");
+        string commonFunc = Path.Combine(eventDir, "common_func.emevd.dcx");
+        if (!File.Exists(commonFunc))
+        {
+            string vanilla = Path.Combine(vanillaDir, "event", "common_func.emevd.dcx");
+            if (!File.Exists(vanilla))
+            {
+                throw new FileNotFoundException("common_func.emevd.dcx is in neither the package nor Resources/Vanilla/event.");
+            }
+            Directory.CreateDirectory(eventDir);
+            File.Copy(vanilla, commonFunc);
+        }
+
+        int converted = 0, files = 0;
+        foreach (string path in Directory.GetFiles(eventDir, "*.emevd.dcx"))
+        {
+            EMEVD emevd = EMEVD.Read(File.ReadAllBytes(path));
+            int before = converted;
+            foreach (EMEVD.Event ev in emevd.Events)
+            {
+                for (int i = 0; i < ev.Instructions.Count; i++)
+                {
+                    if (ToBlinkingMessage(ev, i))
+                    {
+                        converted++;
+                    }
+                }
+            }
+            if (converted > before)
+            {
+                File.WriteAllBytes(path, emevd.Write());
+                files++;
+            }
+        }
+        return $"Message boxes: {converted} made blinking messages, in {files} event files";
+    }
+
+    // DisplayGenericDialog (2007[01]: message, prompt type, buttons, entity, distance) becomes
+    // DisplayBlinkingMessageWithPriority (2007[12]: message, priority 1, don't interrupt)
+    private static bool ToBlinkingMessage(EMEVD.Event ev, int index)
+    {
+        EMEVD.Instruction instruction = ev.Instructions[index];
+        if (instruction.Bank != 2007 || instruction.ID != 1 || instruction.ArgData.Length < 8)
+        {
+            return false;
+        }
+
+        // The prompt type and button count have to be written in the instruction, not passed in by a caller
+        if (ev.Parameters.Any(p => p.InstructionIndex == index && p.TargetStartByte < 8 && p.TargetStartByte + p.ByteCount > 4))
+        {
+            return false;
+        }
+        short promptType = BitConverter.ToInt16(instruction.ArgData, 4);
+        short buttons = BitConverter.ToInt16(instruction.ArgData, 6);
+        if (promptType != 1 || (buttons != 1 && buttons != 6))   // OKCANCEL; OneButton or NoButtons
+        {
+            return false;
+        }
+
+        var data = new byte[8];
+        Array.Copy(instruction.ArgData, 0, data, 0, 4);       // message ID
+        BitConverter.GetBytes((short)1).CopyTo(data, 4);       // priority 1; byte 6 (shouldInterrupt) stays false
+        instruction.ID = 12;
+        instruction.ArgData = data;
+
+        // A message ID passed in by a caller still lands at byte 0; parameters for the removed fields go
+        ev.Parameters.RemoveAll(p => p.InstructionIndex == index && p.TargetStartByte >= 4);
+        return true;
+    }
+
+    // pack_folders.txt: one "Pack/folder" or "Pack/file" per line (# starts a comment). Each is copied from
+    // Resources/Packs into the same place in the package, over any file already there: Incursion/chr goes to chr,
+    // Incursion/menu/01_000_fe.gfx to menu/01_000_fe.gfx. Files the build leaves out are skipped.
+    private static List<string> CopyPackFolders(string packageDir, string setDir, string listPath, Func<string, bool> isExcluded)
     {
         var report = new List<string>();
         string packsRoot = Path.GetFullPath(Path.Combine(setDir, "..", "..", "Packs"));
@@ -86,21 +170,27 @@ public static class PackagePatcher
                 throw new InvalidDataException($"pack_folders.txt: write '{line}' as Pack/folder, e.g. Incursion/chr.");
             }
             string source = Path.Combine(packsRoot, line);
-            if (!Directory.Exists(source))
-            {
-                throw new DirectoryNotFoundException($"pack_folders.txt: {line} isn't in Resources/Packs.");
-            }
-
             string relative = line[(slash + 1)..];
-            int copied = 0;
-            foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            IEnumerable<(string File, string GamePath)> files =
+                File.Exists(source) ? new[] { (source, relative) }
+                : Directory.Exists(source) ? Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
+                    .Select(file => (file, Path.Combine(relative, Path.GetRelativePath(source, file))))
+                : throw new FileNotFoundException($"pack_folders.txt: {line} isn't in Resources/Packs.");
+
+            int copied = 0, skipped = 0;
+            foreach ((string file, string gamePath) in files)
             {
-                string target = Path.Combine(packageDir, relative, Path.GetRelativePath(source, file));
+                if (isExcluded(gamePath))
+                {
+                    skipped++;
+                    continue;
+                }
+                string target = Path.Combine(packageDir, gamePath);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 File.Copy(file, target, overwrite: true);
                 copied++;
             }
-            report.Add($"{line}: {copied} files copied");
+            report.Add($"{line}: {copied} files copied" + (skipped > 0 ? $", {skipped} left out" : ""));
         }
         return report;
     }

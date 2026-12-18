@@ -259,6 +259,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         Dictionary<string, object?> options = WithPreferences(CurrentCustomOptions());
         bool generating = new OptionSet(ModuleRegistry.All.SelectMany(m => m.Options), options).GetBool("rando_seed.generate");
         string modeName = (PresetBox.SelectedItem as Preset)?.Name ?? "Custom";
+        string launcher = (PresetBox.SelectedItem as Preset)?.Launcher ?? PackageExporter.DefaultLauncher;
         string me3Dir = Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder);
         string csvPath = Path.Combine(folder, $"batch_{DateTime.Now:yyyy-MM-dd_HHmmss}.csv");
 
@@ -286,7 +287,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                         .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
                     Progress("exporting...");
-                    ExportResult export = PackageExporter.Export(me3Dir, Path.Combine(folder, label + ".zip"));
+                    ExportResult export = PackageExporter.Export(me3Dir, Path.Combine(folder, label + ".zip"), launcher);
                     if (randoSeed.Length > 0)
                     {
                         KeepSeedRecords(randoSeed, folder, label, deleteSeed: generating);
@@ -770,7 +771,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         try
         {
             ExportResult result = await Task.Run(() => PackageExporter.Export(
-                Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder), dialog.FileName));
+                Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder), dialog.FileName,
+                preset?.Launcher ?? PackageExporter.DefaultLauncher));
             try { Clipboard.SetText(result.PackageHash); } catch (Exception) { }
             message = $"Exported {result.FileCount} files to {Path.GetFileName(result.ZipPath)}. "
                 + $"Package hash: {result.PackageHash} (copied to the clipboard).";

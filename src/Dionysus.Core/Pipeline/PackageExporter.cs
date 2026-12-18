@@ -16,8 +16,17 @@ public static class PackageExporter
     // The game languages that get text files (package/msg/<language>); the rest of the game uses vanilla text
     private static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "rusru", "frafr" };
 
-    public static ExportResult Export(string me3Dir, string zipPath)
+    public const string DefaultLauncher = "launch-dionysus.bat";
+
+    // launcher: the launcher's name in the zip (a mode's "launcher"); Dionysus's own copy keeps its name
+    public static ExportResult Export(string me3Dir, string zipPath, string launcher = DefaultLauncher)
     {
+        if (!launcher.EndsWith(".bat", StringComparison.OrdinalIgnoreCase)
+            || launcher.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            throw new InvalidDataException($"The launcher name '{launcher}' should be a plain .bat file name.");
+        }
+
         string profilePath = Path.Combine(me3Dir, BuildPipeline.ProfileFile);
         if (!File.Exists(profilePath))
         {
@@ -40,7 +49,7 @@ public static class PackageExporter
         // Every file to include, by its path inside the zip
         var files = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         // At the top: only the launcher and the profile
-        files["launch-dionysus.bat"] = Path.Combine(me3Dir, "launch-dionysus.bat");
+        files[launcher] = Path.Combine(me3Dir, DefaultLauncher);
         files[BuildPipeline.ProfileFile] = profilePath;
         // Mod Engine 3 is MIT or Apache-2.0; shipping me3.exe means shipping one of its licenses, so MIT goes in bin
         files["bin/LICENSE-MIT"] = Path.Combine(me3Dir, "LICENSE-MIT");

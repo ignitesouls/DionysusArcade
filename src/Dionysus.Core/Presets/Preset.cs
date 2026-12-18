@@ -1,5 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using System.Text.Json.Serialization;
+using Dionysus.Core.Pipeline;
 
 namespace Dionysus.Core.Presets;
 
@@ -10,6 +11,9 @@ public sealed class Preset
     public string Description { get; set; } = "";
     public int Order { get; set; } = 100;
     public Dictionary<string, object?> Options { get; set; } = new();
+
+    // What the launcher is called in zips exported for players
+    public string Launcher { get; set; } = PackageExporter.DefaultLauncher;
 
     // Not saved in the file; filled in when loading
     [JsonIgnore] public bool IsBuiltIn { get; set; }

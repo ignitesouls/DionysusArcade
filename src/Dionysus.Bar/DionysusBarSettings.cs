@@ -35,9 +35,6 @@ public sealed class DionysusBarSettings
     // Exclusion files in Resources/BAR/Exclusions (names without .json): boss-arena pairs that are never made.
     // These apply to BAR's own engine too.
     public List<string> Exclusions { get; set; } = new();
-
-    // Regular enemies put in extra spots, such as where an NPC stands. Each group's targets get enemies from its pool.
-    public List<EnemyPlacement> EnemyPlacements { get; set; } = new();
 }
 
 // An exclusion file: none of these bosses goes in any of these arenas. Entries are entity IDs or names from
@@ -47,16 +44,6 @@ public sealed class BarExclusion
     public string Name { get; set; } = "";
     public List<string> Arenas { get; set; } = new();
     public List<string> Bosses { get; set; } = new();
-}
-
-// One group of extra spots. Targets are the entity IDs of the spots (the NPCs to replace); Pool is the entity IDs
-// of the enemies that may go there. Unique keeps any enemy from appearing twice in the group.
-public sealed class EnemyPlacement
-{
-    public string Name { get; set; } = "";
-    public List<string> Targets { get; set; } = new();
-    public List<string> Pool { get; set; } = new();
-    public bool Unique { get; set; }
 }
 
 // A mood file. A boss fits the mood if its ID is in Ids, or if it matches every filter that's set.

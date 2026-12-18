@@ -14,11 +14,14 @@ public static class DionysusBarGenerator
         List<string> arenaIds, List<string> bossIds,
         string pairingPresetPath, string templatePath, string outputPath, int seed,
         bool clearArenas, string clearArenaReplacementId,
-        DionysusBarSettings settings, IReadOnlyList<BarMood> moods, List<string> notes)
+        bool npcFights, DionysusBarSettings settings, IReadOnlyList<BarMood> moods, List<string> notes)
     {
         SelectedPairingGraph graph = BuildGraph(arenas, bosses, arenaIds, bossIds, pairingPresetPath);
         List<AssignmentPair> pairs = Assign(graph, arenas, bosses, seed, settings, moods, notes, useBarEngine: false);
-        pairs.AddRange(PlaceEnemies(settings, seed, pairs, clearArenas, notes));
+        if (npcFights)
+        {
+            pairs.AddRange(PlaceNpcFights(seed, arenaIds, clearArenas, notes));
+        }
         new RandomizeOptionsAssignmentWriter().Write(pairs, outputPath, templatePath, seed, clearArenas, clearArenaReplacementId);
         return outputPath;
     }
@@ -41,57 +44,27 @@ public static class DionysusBarGenerator
         return graph;
     }
 
-    // The configuration's enemy placements, as more "target: source" lines in the options file's Enemies block.
-    // They use their own random numbers, so adding or changing them never changes which boss goes where.
-    public static List<AssignmentPair> PlaceEnemies(DionysusBarSettings settings, int seed,
-        IReadOnlyCollection<AssignmentPair> bosses, bool clearArenas, List<string> notes)
+    // BAR's "Randomize Regular Enemies to certain NPC fights", from BAR's Data\NpcFightEnemies.json. BAR gives
+    // these their own random numbers, so turning it on never changes which boss goes where.
+    public static List<AssignmentPair> PlaceNpcFights(int seed, IEnumerable<string> arenaIds, bool clearArenas,
+        List<string> notes)
     {
-        var placed = new List<AssignmentPair>();
-        if (settings.EnemyPlacements.Count == 0)
-        {
-            return placed;
-        }
-
-        var rng = new Random(unchecked(seed * 31 + 17));
-        var taken = bosses.Select(p => p.ArenaId.Value).ToHashSet();
+        NpcFightEnemies npcFights = NpcFightEnemies.Load();
+        var taken = arenaIds.ToList();
         if (clearArenas)
         {
-            taken.UnionWith(ClearArenaIds.Load());
+            taken.AddRange(ClearArenaIds.Load());
         }
 
-        foreach (EnemyPlacement group in settings.EnemyPlacements)
+        string error = npcFights.Check(taken);
+        if (error.Length > 0)
         {
-            if (group.Pool.Count == 0 || (group.Unique && group.Pool.Count < group.Targets.Count))
-            {
-                throw new InvalidDataException(
-                    $"Enemy placement '{group.Name}' needs {(group.Unique ? "at least as many enemies as targets" : "an enemy pool")}.");
-            }
-
-            var pool = group.Pool.ToList();
-            foreach (string target in group.Targets)
-            {
-                if (!taken.Add(target))
-                {
-                    throw new InvalidDataException($"Enemy placement '{group.Name}': {target} is already replaced by something else.");
-                }
-                int pick = rng.Next(pool.Count);
-                string source = pool[pick];
-                if (group.Unique)
-                {
-                    pool.RemoveAt(pick);
-                }
-                placed.Add(new AssignmentPair
-                {
-                    ArenaId = new ArenaId(target),
-                    ArenaName = group.Name,
-                    ArenaRegion = 0,
-                    BossId = new BossId(source),
-                    BossName = source,
-                });
-            }
-            notes.Add($"Enemy placements ({group.Name}): {group.Targets.Count}");
+            throw new InvalidDataException(error);
         }
-        return placed;
+
+        List<AssignmentPair> pairs = npcFights.Place(seed);
+        notes.AddRange(pairs.Select(p => "NPC fight: " + NpcFightEnemies.DisplayLine(p)));
+        return pairs;
     }
 
     // One seed's boss for every arena. useBarEngine runs BAR's own algorithm instead, for comparing the two.

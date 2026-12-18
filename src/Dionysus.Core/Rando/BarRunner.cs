@@ -109,7 +109,7 @@ public static class BarRunner
             return DionysusBarGenerator.Generate(arenas, bosses, arenaIds, bossIds, setup.PairingPresetPath, templatePath,
                 Path.Combine(outputFolder, $"{Path.GetFileNameWithoutExtension(templatePath)}_BAR_{seed}.randomizeopt"), seed,
                 config.ClearArenasEnabled ?? false, config.ClearArenaReplacementId,
-                setup.Settings, setup.Moods, notes ?? new List<string>());
+                config.RandomizeRegularEnemiesToNpcFights, setup.Settings, setup.Moods, notes ?? new List<string>());
         }
 
         var service = new GenerationService(
@@ -131,6 +131,7 @@ public static class BarRunner
             SelectedPairingPreset = Path.GetFileName(setup.PairingPresetPath),
             ClearArenasEnabled = config.ClearArenasEnabled ?? false,
             ClearArenaReplacementId = config.ClearArenaReplacementId,
+            RandomizeRegularEnemiesToNpcFights = config.RandomizeRegularEnemiesToNpcFights,
             SeedCount = 1,
             ReplaySeed = seed
         });

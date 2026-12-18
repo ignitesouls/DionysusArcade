@@ -1,10 +1,11 @@
 {
   "RandoOptionsPreset": "HFaM2v2",
   "ArenaPreset": "HFaM-2v2.json",
-  "BossPreset": "HFaM_2v2.json",
+  "BossPreset": "Ignite_2v2.json",
   "PairingPreset": "HFaM 2v2 BAR Restrictions.json",
   "ClearArenasEnabled": true,
   "ClearArenaReplacementId": "2822374",
+  "RandomizeRegularEnemiesToNpcFights": true,
   "Engine": "Dionysus",
   "WalkSteps": 50000,
   "ScoreStrength": 0.0,

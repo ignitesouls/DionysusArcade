@@ -1,6 +1,7 @@
 [submodule "dependencies/BossArenaRandomizer"]
 	path = dependencies/BossArenaRandomizer
 	url = https://github.com/ignitesouls/BossArenaRandomizer
+	branch = dionysus
 [submodule "dependencies/EldenRingParamsEditor"]
 	path = dependencies/EldenRingParamsEditor
 	url = https://github.com/ignitesouls/EldenRingParamsEditor

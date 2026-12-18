@@ -51,9 +51,49 @@ public static class BarRunner
         List<string> bossIds = ReadIdList(Path.Combine(barFiles, "Presets", "Bosses", config.BossPreset))
             .Where(bossIdsInDatabase.Contains).ToList();
 
-        return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds,
-            Path.Combine(barRoot, "Data", "Pairings", config.PairingPreset));
+        string pairingPath = Path.Combine(barRoot, "Data", "Pairings", config.PairingPreset);
+        if (settings.Exclusions.Count > 0)
+        {
+            pairingPath = WithExclusions(pairingPath, barFiles, settings.Exclusions, arenas, bosses);
+        }
+
+        return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds, pairingPath);
     }
+
+    // A copy of the pairing preset without the pairs the configuration's exclusion files forbid, so both engines
+    // (and BAR's own preset check) simply see fewer legal bosses in those arenas
+    private static string WithExclusions(string pairingPath, string barFiles, List<string> names,
+        Dictionary<string, ArenaInfo> arenas, Dictionary<string, BossInfo> bosses)
+    {
+        var allowed = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(pairingPath))
+            ?? throw new InvalidDataException($"The pairing preset {pairingPath} is empty.");
+        foreach (string name in names)
+        {
+            BarExclusion exclusion = JsonSerializer.Deserialize<BarExclusion>(
+                File.ReadAllText(Path.Combine(barFiles, "Exclusions", name + ".json")), JsonOptions)
+                ?? throw new InvalidDataException($"BAR exclusion '{name}' is empty.");
+            var excluded = exclusion.Bosses.Select(b => ToId(b, bosses.ToDictionary(kv => kv.Key, kv => kv.Value.id), name)).ToHashSet();
+            foreach (string arena in exclusion.Arenas.Select(a => ToId(a, arenas.ToDictionary(kv => kv.Key, kv => kv.Value.id), name)))
+            {
+                if (allowed.TryGetValue(arena, out List<string>? list))
+                {
+                    list.RemoveAll(excluded.Contains);
+                }
+            }
+        }
+
+        string folder = Path.Combine(Path.GetTempPath(), "DionysusArcade", "Pairings");
+        Directory.CreateDirectory(folder);
+        string path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(pairingPath)} - {string.Join(", ", names)}.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(allowed));
+        return path;
+    }
+
+    // An exclusion lists arenas and bosses by entity ID or by their name in BAR's database
+    private static string ToId(string entry, Dictionary<string, string> idsByName, string file) =>
+        entry.All(char.IsDigit) ? entry
+        : idsByName.FirstOrDefault(kv => kv.Key.Equals(entry, StringComparison.OrdinalIgnoreCase)).Value
+            ?? throw new InvalidDataException($"BAR exclusion '{file}': '{entry}' isn't a name in BAR's database.");
 
     // Returns the path of the new .randomizeopt. Notes (the seed's mood and so on) are added to `notes` if given.
     public static string Run(string resourcesRoot, string configName, string templatePath, string outputFolder, int seed,
@@ -73,7 +113,7 @@ public static class BarRunner
         }
 
         var service = new GenerationService(
-            _ => new DionysusBarPaths(templatePath, Path.Combine(barRoot, "Data", "Pairings")),
+            _ => new DionysusBarPaths(templatePath, Path.GetDirectoryName(setup.PairingPresetPath)!),
             new PairingPresetFileLoader(),
             new RandomizeOptionsAssignmentWriter(),
             new UniformityReporter(),
@@ -88,7 +128,7 @@ public static class BarRunner
             BasePath = barRoot,
             OutputFolderPath = outputFolder,
             SelectedOptionsPreset = Path.GetFileNameWithoutExtension(templatePath),
-            SelectedPairingPreset = config.PairingPreset,
+            SelectedPairingPreset = Path.GetFileName(setup.PairingPresetPath),
             ClearArenasEnabled = config.ClearArenasEnabled ?? false,
             ClearArenaReplacementId = config.ClearArenaReplacementId,
             SeedCount = 1,

@@ -32,8 +32,21 @@ public sealed class DionysusBarSettings
     // After the walk, this percentage of the majors left unplaced are swapped in
     public int MajorInsertPercent { get; set; } = 0;
 
+    // Exclusion files in Resources/BAR/Exclusions (names without .json): boss-arena pairs that are never made.
+    // These apply to BAR's own engine too.
+    public List<string> Exclusions { get; set; } = new();
+
     // Regular enemies put in extra spots, such as where an NPC stands. Each group's targets get enemies from its pool.
     public List<EnemyPlacement> EnemyPlacements { get; set; } = new();
+}
+
+// An exclusion file: none of these bosses goes in any of these arenas. Entries are entity IDs or names from
+// BAR's database (AllArenaBossesDatabase.json).
+public sealed class BarExclusion
+{
+    public string Name { get; set; } = "";
+    public List<string> Arenas { get; set; } = new();
+    public List<string> Bosses { get; set; } = new();
 }
 
 // One group of extra spots. Targets are the entity IDs of the spots (the NPCs to replace); Pool is the entity IDs

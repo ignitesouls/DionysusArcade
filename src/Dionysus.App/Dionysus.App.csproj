@@ -760,6 +760,7 @@
 
 	<ItemGroup>
 	  <Folder Include="Resources\BAR\Moods\" />
+	  <Folder Include="Resources\BAR\Exclusions\" />
 	  <Folder Include="Resources\Packs\AcademyKeyed\.smithbox\Assets\Scripts\" />
 	  <Folder Include="Resources\Packs\AcademyKeyed\.smithbox\ER\prefabs\" />
 	  <Folder Include="Resources\Packs\LeonineLocked\.smithbox\Assets\Scripts\" />

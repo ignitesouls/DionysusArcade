@@ -286,8 +286,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                         .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
                     Progress("exporting...");
-                    ExportResult export = PackageExporter.Export(me3Dir, Path.Combine(folder, label + ".zip"), label,
-                        $"{modeName}, seed {seed}");
+                    ExportResult export = PackageExporter.Export(me3Dir, Path.Combine(folder, label + ".zip"));
                     if (randoSeed.Length > 0)
                     {
                         KeepSeedRecords(randoSeed, folder, label, deleteSeed: generating);
@@ -752,7 +751,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         Preset? preset = fromModes ? ModeList.SelectedItem as Preset : PresetBox.SelectedItem as Preset;
         IReadOnlyDictionary<string, object?> options = fromModes && preset != null ? preset.Options : CurrentCustomOptions();
         string randoSeed = _lastOutputs.GetValueOrDefault("rando_seed", "");
-        string details = $"{preset?.Name ?? "Custom"}, seed {seed}" + (randoSeed.Length > 0 ? $", randomizer seed {randoSeed}" : "");
         string label = string.Concat($"{preset?.Name ?? "Custom"}_{seed}{(randoSeed.Length > 0 ? "_" + randoSeed : "")}"
             .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
@@ -772,7 +770,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         try
         {
             ExportResult result = await Task.Run(() => PackageExporter.Export(
-                Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder), dialog.FileName, label, details));
+                Path.Combine(ResourcesRoot, BuildPipeline.Me3Folder), dialog.FileName));
             try { Clipboard.SetText(result.PackageHash); } catch (Exception) { }
             message = $"Exported {result.FileCount} files to {Path.GetFileName(result.ZipPath)}. "
                 + $"Package hash: {result.PackageHash} (copied to the clipboard).";

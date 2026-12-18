@@ -9,10 +9,14 @@ namespace Dionysus.Core.Pipeline;
 public sealed record ExportResult(string ZipPath, string PackageHash, int FileCount);
 
 // Zips the current build so it can be played without Dionysus: Mod Engine 3, the package,
-// and the folders of the DLLs the profile loads. Tokens are blanked and logs left out.
+// and the folders of the DLLs the profile loads. Tokens are blanked; logs and other files players don't need are
+// left out. Everything sits at the top of the zip, so "Extract All" gives one folder named after the zip.
 public static class PackageExporter
 {
-    public static ExportResult Export(string me3Dir, string zipPath, string label, string details)
+    // The game languages that get text files (package/msg/<language>); the rest of the game uses vanilla text
+    private static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "rusru", "frafr" };
+
+    public static ExportResult Export(string me3Dir, string zipPath)
     {
         string profilePath = Path.Combine(me3Dir, BuildPipeline.ProfileFile);
         if (!File.Exists(profilePath))
@@ -35,10 +39,11 @@ public static class PackageExporter
 
         // Every file to include, by its path inside the zip
         var files = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string file in Directory.GetFiles(me3Dir)) // the launcher, the profile, Mod Engine's licenses
-        {
-            files[Path.GetFileName(file)] = file;
-        }
+        // At the top: only the launcher and the profile
+        files["launch-dionysus.bat"] = Path.Combine(me3Dir, "launch-dionysus.bat");
+        files[BuildPipeline.ProfileFile] = profilePath;
+        // Mod Engine 3 is MIT or Apache-2.0; shipping me3.exe means shipping one of its licenses, so MIT goes in bin
+        files["bin/LICENSE-MIT"] = Path.Combine(me3Dir, "LICENSE-MIT");
         foreach (string folder in folders)
         {
             string dir = Path.Combine(me3Dir, folder);
@@ -49,7 +54,6 @@ public static class PackageExporter
             }
         }
 
-        string root = label + "/";
         if (File.Exists(zipPath)) File.Delete(zipPath);
         using var packageHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int count = 0;
@@ -59,8 +63,7 @@ public static class PackageExporter
             foreach (var (entryName, fullPath) in files)
             {
                 string fileName = Path.GetFileName(entryName);
-                if (fileName.EndsWith("_log.txt", StringComparison.OrdinalIgnoreCase)
-                    || fileName.EndsWith(".log", StringComparison.OrdinalIgnoreCase))
+                if (!File.Exists(fullPath) || LeftOut(entryName))
                 {
                     continue;
                 }
@@ -75,7 +78,7 @@ public static class PackageExporter
                 string fileHash = Convert.ToHexString(SHA256.HashData(bytes));
                 packageHash.AppendData(Encoding.UTF8.GetBytes(entryName.ToLowerInvariant() + "\n" + fileHash + "\n"));
 
-                ZipArchiveEntry entry = zip.CreateEntry(root + entryName, CompressionLevel.Fastest);
+                ZipArchiveEntry entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
                 using (Stream stream = entry.Open())
                 {
                     stream.Write(bytes);
@@ -85,20 +88,30 @@ public static class PackageExporter
 
             string hex = Convert.ToHexString(packageHash.GetHashAndReset());
             string hash = $"{hex[..4]}-{hex[4..8]}-{hex[8..12]}";
-
-            // A readable label for players; not part of the hash
-            ZipArchiveEntry info = zip.CreateEntry(root + "build_info.txt");
-            using (var writer = new StreamWriter(info.Open()))
-            {
-                writer.WriteLine($"Dionysus Arcade v{AppInfo.Version}");
-                writer.WriteLine(details);
-                writer.WriteLine($"Package hash: {hash}");
-                writer.WriteLine($"Exported: {DateTime.Now:yyyy-MM-dd HH:mm}");
-                writer.WriteLine();
-                writer.WriteLine("To play: make sure Steam is running and ELDEN RING is up to date, then run launch-dionysus.bat.");
-            }
-
             return new ExportResult(zipPath, hash, count);
         }
+    }
+
+    // Files players don't need: logs, backups, examples, editor leftovers, and text for other languages
+    private static bool LeftOut(string entryName)
+    {
+        string[] parts = entryName.Split('/');
+        string fileName = parts[^1];
+
+        if (parts.Any(part => part.StartsWith('.'))) // .smithbox, .git and other hidden folders and files
+        {
+            return true;
+        }
+        if (parts.Length >= 3 && parts[0].Equals("package", StringComparison.OrdinalIgnoreCase)
+            && parts[1].Equals("msg", StringComparison.OrdinalIgnoreCase) && !MsgLanguages.Contains(parts[2]))
+        {
+            return true;
+        }
+
+        string[] leftOutEndings = { "_log.txt", ".log", ".bak", ".prev", ".pdb", ".tmp" };
+        return leftOutEndings.Any(ending => fileName.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+            || fileName.Contains(".example.", StringComparison.OrdinalIgnoreCase)
+            || fileName.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase)
+            || fileName.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase);
     }
 }

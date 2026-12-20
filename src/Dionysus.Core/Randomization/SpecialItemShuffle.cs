@@ -9,6 +9,10 @@ using System.Globalization;
 namespace Dionysus.Core.Randomization;
 
 // One row of a patch set's shuffle_checks.csv. Scaling is the check's [n] value; key-item checks leave it empty.
+// What the shuffle did: its report lines, and the flags of the checks holding a Kindling Shard and O Mother
+// (for the overlay's seed_data.bin)
+public sealed record SpecialItemResult(List<string> Report, List<uint> ShardCheckFlags, uint OMotherCheckFlag);
+
 public sealed record ShuffleCheck(string Id, string Check, string Region, uint Flag, int? Scaling,
     bool KeyItem, bool OMother, bool Kindling, string? Note);
 
@@ -62,7 +66,7 @@ public static class SpecialItemShuffle
         _ => "Golden Seed",
     };
 
-    public static List<string> Apply(BuildContext context, string setDir, string setName)
+    public static SpecialItemResult Apply(BuildContext context, string setDir, string setName)
     {
         List<ShuffleCheck> checks = CsvReaderUtils.Read<ShuffleCheck>(Path.Combine(setDir, ChecksFile));
         foreach (ShuffleCheck check in checks)
@@ -182,11 +186,11 @@ public static class SpecialItemShuffle
             // $InitializeEvent(slot, 11107970, checkFlag, lotId, lotFlag)
             zero.Instructions.Add(new EMEVD.Instruction(2000, 0,
                 new object[] { i, AwardEventId, checks[i].Flag, lotId, lotFlag }));
-
-            // For the overlay: 1056458100 + the check's row marks where O Mother is; event 11107973 sets 1056458991 once it drops
-            zero.Instructions.Add(new EMEVD.Instruction(2000, 0,
-                new object[] { 0, OMotherEventId, FirstOMotherLocationFlag + (uint)oMother, checks[oMother].Flag }));
         }
+
+        // For the overlay: 1056458100 + the check's row marks where O Mother is; event 11107973 sets 1056458991 once it drops
+        zero.Instructions.Add(new EMEVD.Instruction(2000, 0,
+            new object[] { 0, OMotherEventId, FirstOMotherLocationFlag + (uint)oMother, checks[oMother].Flag }));
 
         string summary = string.Join(", ", Items.Select(item => $"{NameOf(item)} x{taken[item]}"));
         var spoiler = new List<string>
@@ -198,12 +202,14 @@ public static class SpecialItemShuffle
         spoiler.AddRange(placements);
         string? spoilerPath = WriteSpoiler(context, setName, spoiler);
 
-        return new List<string>
+        var report = new List<string>
         {
             $"Took {summary}",
             $"Dealt them to {placements.Count} checks",
             spoilerPath != null ? $"Spoiler: {spoilerPath}" : "Spoiler not saved: this build isn't on a randomizer seed",
         };
+        List<uint> shardFlags = all.Where(i => counts[i][KindlingShard] > 0).Select(i => checks[i].Flag).ToList();
+        return new SpecialItemResult(report, shardFlags, checks[oMother].Flag);
 
         // Adds `count` of an item one at a time, each to a check picked by weight among those with fewer than `max`
         void Deal(int item, int count, int max)

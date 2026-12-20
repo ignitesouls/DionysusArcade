@@ -21,6 +21,8 @@ EnemyPreset: >+
     Scarab:
       NoRandom: true
   Options: bosshp regularhp v4
+  DontRandomize: Withered Astel
+  RemoveSource: Withered Astel
 
   Enemies:
     2812691: 2832488

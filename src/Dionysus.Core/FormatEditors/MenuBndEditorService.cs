@@ -19,6 +19,10 @@ public class MenuBndEditorService
         lineHelp = FMG.Read(file.Bytes);
     }
 
+    // The line under class i on the character creation screen, or null if there isn't one
+    public string? GetClassDescription(int i) =>
+        i >= 0 && i < LineHelpClassDescriptionIDs.Length ? lineHelp[LineHelpClassDescriptionIDs[i]] : null;
+
     public void SetClassDescription(int i, string classDescription)
     {
         int lineHelpFmgIndex = LineHelpClassDescriptionIDs[i];

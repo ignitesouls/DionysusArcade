@@ -1,2 +1,4 @@
-Rykard's lava waves: when the randomizer moves Rykard, Dionysus puts back the four lava bullets his phase-two
-lava attack fires (map event 16002830), fired from Rykard instead of Volcano Manor's emitter. See RykardLava.cs.
+Rykard's lava: when the randomizer moves Rykard or the God-Devouring Serpent, Dionysus keeps the lava pool around
+him (SpEffects 11943 and 11948, which the randomizer clears when the moved fight starts) and puts back the four lava
+bullets his phase-two lava attack fires (map event 16002830), fired from Rykard instead of Volcano Manor's emitter.
+See RykardLava.cs. Delete this file to turn both off.

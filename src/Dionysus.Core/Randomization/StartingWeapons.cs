@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using Andre.Formats;
 using Dionysus.Core.Data;
+using Dionysus.Core.Modules;
+using EldenRingParamsEditor;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -13,7 +15,8 @@ public sealed record StartingWeaponRow(int Id, string Name, string List);
 // Matt's randomizer picks every starting class's weapons. This swaps out the ones the format keeps out of a race's
 // opening (the "replace" list) for random weapons from the "pool" list, after the randomizer has run.
 // The upgrade level stays the same, capped at +10 for a somber weapon; the affinity goes back to standard.
-// The class's line on the character creation screen (English) gets the new weapon's name too.
+// The class's line on the character creation screen (English) gets the new weapon's name too, with how many
+// stat points the class is short of it, worked out the way Dionysus' own starting classes do.
 public static class StartingWeapons
 {
     public const string ListFile = "starting_weapons.csv";
@@ -29,10 +32,9 @@ public static class StartingWeapons
         ("equip_Subwep_Left3", "wepParamType_Left3"),
     };
 
-    // The starting classes (3000 onwards, as shown on the character creation screen) and the rows Matt's
-    // randomizer also edits (3100 onwards)
-    private const int FirstClass = 3000;
-    private static bool IsStartingClass(int id) => (id >= FirstClass && id < 3020) || (id >= 3100 && id < 3120);
+    // The 12 starting classes. Other CharaInitParam rows set up NPCs, so they're left alone.
+    private const int FirstClass = ParamsEditor.VagabondCharaInitId;
+    private static bool IsStartingClass(int id) => id >= FirstClass && id < FirstClass + ParamsEditor.TotalStartingClasses;
 
     public static List<string> Apply(BuildContext context, string setDir, string setName)
     {
@@ -82,7 +84,10 @@ public static class StartingWeapons
                 bool somber = Convert.ToInt32(lastSomberLevel.GetValue(weapons[pick]!), CultureInfo.InvariantCulture) == -1;
                 int level = Math.Min(weapon % 100, somber ? 10 : 25);
                 slotColumn.SetValue(row, pick + level);
-                RenameInDescription(context, row.ID - FirstClass, Name(names, baseId), Name(names, pick));
+                int deficit = StartingClassGenerator.WeaponStatDeficit(context.Params, pick,
+                    StartingClassGenerator.ClassRequirementStats(context.Params, row.ID));
+                RenameInDescription(context, row.ID - FirstClass, Name(names, baseId),
+                    deficit > 0 ? $"{Name(names, pick)} (-{deficit})" : Name(names, pick));
                 report.Add($"Class {row.ID}, {slot}: {Name(names, baseId)} -> {Name(names, pick)}{(level > 0 ? $" +{level}" : "")}");
             }
         }

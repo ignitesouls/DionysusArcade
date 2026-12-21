@@ -2,8 +2,10 @@
 // Originally part of the Athena Randomizer (https://github.com/ignitesouls/AthenaRandomizer),
 // copyright the Athena Randomizer contributors. Modified for Dionysus Arcade.
 
+using Andre.Formats;
 using Dionysus.Core.Data;
 using EldenRingParamsEditor;
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -417,7 +419,59 @@ public class StartingClassGenerator
     }
 
     private string GetWeaponDescriptionWithDeficit(ParamsEditor editor, int weaponId, string weaponName, int[] buffedStats)
-    {   
+    {
+        int statDeficit = WeaponStatDeficit(editor, weaponId, buffedStats);
+
+        // if there's a deficit, add it to the weapon description string and return
+        if (statDeficit > 0)
+        {
+            return $"{weaponName} (-{statDeficit})";
+        }
+        else
+        {
+            // else, just return the weapon name
+            return weaponName;
+        }
+    }
+
+    // A class's strength, dexterity, intelligence, faith and arcane as it starts, with its armor's bonuses: what a
+    // weapon's requirements are checked against
+    public static int[] ClassRequirementStats(ParamsEditor editor, int charaInitId)
+    {
+        Param chara = editor.CharaInit;
+        Param.Row row = chara[charaInitId] ?? throw new InvalidDataException($"CharaInitParam has no row {charaInitId}.");
+        int Cell(int column) => Convert.ToInt32(chara.Columns[column].GetValue(row), CultureInfo.InvariantCulture);
+
+        int[] stats = new int[5];
+        for (int j = 0; j < stats.Length; j++)
+        {
+            stats[j] = Cell(ParamsEditor.ColIndexStrength + j);
+        }
+        foreach (int column in new[] { ParamsEditor.ColIndexEquipHelm, ParamsEditor.ColIndexEquipTorso,
+            ParamsEditor.ColIndexEquipArm, ParamsEditor.ColIndexEquipLeg })
+        {
+            int armor = Cell(column);
+            if (armor <= 0)
+            {
+                continue;
+            }
+            int spEffectId = editor.GetEquipProtectorResidentSpEffectId(armor);
+            if (spEffectId <= 0)
+            {
+                continue;
+            }
+            for (int j = 0; j < stats.Length; j++)
+            {
+                stats[j] += editor.GetSpEffectAddStat(spEffectId, j + 3);
+            }
+        }
+        return stats;
+    }
+
+    // How many stat points short a class is of a weapon's requirements (strength counts two-handed).
+    // weaponId is the weapon's base ID; buffedStats are strength, dexterity, intelligence, faith and arcane.
+    public static int WeaponStatDeficit(ParamsEditor editor, int weaponId, int[] buffedStats)
+    {
         // we will count the total deficit
         int statDeficit = 0;
 
@@ -440,16 +494,6 @@ public class StartingClassGenerator
                 statDeficit += requirement - buffedStats[j];
             }
         }
-
-        // if there's a deficit, add it to the weapon description string and return
-        if (statDeficit > 0)
-        {
-            return $"{weaponName} (-{statDeficit})";
-        }
-        else
-        {
-            // else, just return the weapon name
-            return weaponName;
-        }
+        return statDeficit;
     }
 }

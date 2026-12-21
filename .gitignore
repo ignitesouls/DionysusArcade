@@ -492,3 +492,6 @@ barstats_*/
 
 # Smithbox files
 .smithbox/
+
+# Darkscript Event .bak files
+*.bak

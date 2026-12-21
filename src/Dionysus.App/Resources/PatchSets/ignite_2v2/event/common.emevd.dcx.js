@@ -25,10 +25,13 @@ $Event(11107950, Default, function() {
 // Ignite 2v2: looting the Hole-Laden Necklace location opens Metyr and sends Ymir away from his chair
 $Event(11107961, Default, function() {
     WaitFor(EventFlag(400660));          // the Hole-Laden Necklace location was looted
+    SetEventFlagID(11109791, ON);        // Deposit Ymir's Bell Bearing at Twin Maiden Husks
     SetEventFlagID(2050400600, ON);      // the two flags common event 9440 waits for
     SetEventFlagID(2053460600, ON);
     SetEventFlagID(2051459230, ON);      // with both ruins, common event 4859 keeps 2051459217 on at every load
     SetEventFlagID(2051459217, ON);      // Ymir leaves the chair right away (map event 2051450713)
+    SetEventFlagID(11109791, ON);                         // Ymir's wares at the Twin Maiden Husks
+    DisplayBlinkingMessageWithPriority(30201, 1, false);  // says so
 });
 
 // Ignite 2v2: Jori's arena unlocks the Manse Hall grace, and says so
@@ -85,7 +88,7 @@ $Event(11107973, Default, function(locationFlag, checkFlag) {
     SetEventFlagID(1056458991, ON);
 });
 
-// Ignite 2v2: Opening Doors
+// Ignite 2v2: Opening Doors; Disabling Popups
 $Event(11107974, Default, function() {
     SetEventFlagID(20000542, ON);   // Belurat Front Door
     SetEventFlagID(2051458560, ON); // Ymir Front Door
@@ -95,6 +98,10 @@ $Event(11107974, Default, function() {
     SetEventFlagID(21018540, ON); // Behind Fire Knight Kuud
     SetEventFlagID(21008542, ON); // Church District after Drain
     SetEventFlagID(20018540, ON); // Enir-Ilim
+    
+    SetEventFlagID(2051459243, ON);  // "Map to Old Ruins" notices (common event 4854) count as already shown
+    SetEventFlagID(2051459244, ON);
+    SetEventFlagID(2051459245, ON);
     
 });
 

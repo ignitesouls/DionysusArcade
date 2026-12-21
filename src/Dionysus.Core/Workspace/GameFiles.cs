@@ -38,7 +38,8 @@ public sealed class GameFiles
         path =>
         {
             BND4 regulation = SFUtil.DecryptERRegulation(path);
-            ParamPatcher.Apply(regulation, _paramPatches, _defsFolder);
+            // The last source is the bundled vanilla files, for patch lines that restore vanilla rows
+            ParamPatcher.Apply(regulation, _paramPatches, _defsFolder, Path.Combine(_sources[^1], RegulationPath));
             return ParamsEditor.FromRegulationBnd(regulation);
         },
         (editor, path) => editor.WriteToRegulationPath(path));

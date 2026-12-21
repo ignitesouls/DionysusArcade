@@ -106,6 +106,11 @@ public static class BuildPipeline
 
         WriteMe3Profile(me3Dir, natives);
 
+        foreach (IModule module in active)
+        {
+            module.Finish(context);
+        }
+
         // Paths the randomizer panel shows: the mod folder, and the overlay DLL if this build loads one
         context.Outputs["modfolder"] = packageDir;
         string? overlay = natives.FirstOrDefault(n =>

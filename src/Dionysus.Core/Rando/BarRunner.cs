@@ -51,49 +51,41 @@ public static class BarRunner
         List<string> bossIds = ReadIdList(Path.Combine(barFiles, "Presets", "Bosses", config.BossPreset))
             .Where(bossIdsInDatabase.Contains).ToList();
 
+        // Major bosses may be listed by name or ID
+        var bossIdsByName = bosses.ToDictionary(kv => kv.Key, kv => kv.Value.id, StringComparer.OrdinalIgnoreCase);
+        settings.MajorBosses = settings.MajorBosses.Select(entry => ToId(entry, bossIdsByName, configName)).ToList();
+
         string pairingPath = Path.Combine(barRoot, "Data", "Pairings", config.PairingPreset);
-        if (settings.Exclusions.Count > 0)
+        if (config.PairingRules.Count > 0)
         {
-            pairingPath = WithExclusions(pairingPath, barFiles, settings.Exclusions, arenas, bosses);
+            pairingPath = WithPairingRules(pairingPath, Path.Combine(barRoot, "Data"), config.PairingRules, arenas);
         }
 
         return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds, pairingPath);
     }
 
-    // A copy of the pairing preset without the pairs the configuration's exclusion files forbid, so both engines
-    // (and BAR's own preset check) simply see fewer legal bosses in those arenas
-    private static string WithExclusions(string pairingPath, string barFiles, List<string> names,
-        Dictionary<string, ArenaInfo> arenas, Dictionary<string, BossInfo> bosses)
+    // A copy of the pairing preset without the pairs BAR's pairing rules (Data/PairingRules) take out, so both engines,
+    // BAR's own preset check and the stats tool simply see fewer legal bosses in those arenas
+    private static string WithPairingRules(string pairingPath, string barDataFolder, List<string> ruleNames,
+        Dictionary<string, ArenaInfo> arenas)
     {
-        var allowed = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(pairingPath))
-            ?? throw new InvalidDataException($"The pairing preset {pairingPath} is empty.");
-        foreach (string name in names)
-        {
-            BarExclusion exclusion = JsonSerializer.Deserialize<BarExclusion>(
-                File.ReadAllText(Path.Combine(barFiles, "Exclusions", name + ".json")), JsonOptions)
-                ?? throw new InvalidDataException($"BAR exclusion '{name}' is empty.");
-            var excluded = exclusion.Bosses.Select(b => ToId(b, bosses.ToDictionary(kv => kv.Key, kv => kv.Value.id), name)).ToHashSet();
-            foreach (string arena in exclusion.Arenas.Select(a => ToId(a, arenas.ToDictionary(kv => kv.Key, kv => kv.Value.id), name)))
-            {
-                if (allowed.TryGetValue(arena, out List<string>? list))
-                {
-                    list.RemoveAll(excluded.Contains);
-                }
-            }
-        }
+        PairingPresetValidator preset = PairingPresetValidator.Load(pairingPath);
+        PairingPresetValidator ruled = PairingRules.Apply(preset, arenas, ruleNames, barDataFolder, new List<string>());
+        Dictionary<string, List<string>> allowed = ruled.AllowedBossIdsByArenaId
+            .ToDictionary(kv => kv.Key, kv => kv.Value.OrderBy(id => id, StringComparer.Ordinal).ToList());
 
         string folder = Path.Combine(Path.GetTempPath(), "DionysusArcade", "Pairings");
         Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(pairingPath)} - {string.Join(", ", names)}.json");
+        string path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(pairingPath)} - {string.Join(", ", ruleNames)}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(allowed));
         return path;
     }
 
-    // An exclusion lists arenas and bosses by entity ID or by their name in BAR's database
+    // An entry in a configuration is an entity ID or a name from BAR's database
     private static string ToId(string entry, Dictionary<string, string> idsByName, string file) =>
         entry.All(char.IsDigit) ? entry
-        : idsByName.FirstOrDefault(kv => kv.Key.Equals(entry, StringComparison.OrdinalIgnoreCase)).Value
-            ?? throw new InvalidDataException($"BAR exclusion '{file}': '{entry}' isn't a name in BAR's database.");
+        : idsByName.TryGetValue(entry.Trim(), out string? id) ? id
+        : throw new InvalidDataException($"BAR configuration '{file}': '{entry}' isn't a name in BAR's database.");
 
     // Returns the path of the new .randomizeopt. Notes (the seed's mood and so on) are added to `notes` if given.
     public static string Run(string resourcesRoot, string configName, string templatePath, string outputFolder, int seed,

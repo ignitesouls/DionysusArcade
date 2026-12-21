@@ -9,7 +9,8 @@ namespace Dionysus.Core.Modules;
 // A format's changes as one set: params in Resources/ParamPatches/<name>.csv,
 // text and events in Resources/PatchSets/<name>/. Add a line here and an option for each new set.
 // A set with a shuffle_checks.csv also deals out the race's special items (SpecialItemShuffle), and tells the
-// HFaM overlay where the shards went (SeedDataFile).
+// HFaM overlay where the shards went and what the seed's files are (SeedDataFile). A set with a
+// starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons).
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
@@ -43,12 +44,37 @@ public sealed class PatchSetModule : IModule
                 File.Delete(Path.Combine(overlayDir, SeedDataFile.FileName));
 
                 SpecialItemResult result = SpecialItemShuffle.Apply(context, setDir, name);
-                SeedDataFile.Write(overlayDir, $"{name} {context.Randomizer.GetBaseSeed()}",
-                    result.ShardCheckFlags.Select(flag => checked((int)flag)), checked((int)result.OMotherCheckFlag));
-                result.Report.Add($"Shard locations written to {HfamOverlayFolder}/{SeedDataFile.FileName}");
+                context.SpecialItems = (name, result); // seed_data.bin is written in Finish, once the package is final
                 context.Report[$"Special items ({name})"] = result.Report;
             }
+
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, StartingWeapons.ListFile)))
+            {
+                context.Report[$"Starting weapons ({name})"] = StartingWeapons.Apply(context, setDir, name);
+            }
         }
+    }
+
+    // The overlay's seed data goes last: it records a hash of every package file and the DLLs a player gets.
+    // First the package loses what the player's zip leaves out, so the copy here and the zip match exactly.
+    public void Finish(BuildContext context)
+    {
+        if (context.SpecialItems is not { } special)
+        {
+            return;
+        }
+        var (name, result) = special;
+
+        string me3Dir = context.Resource(BuildPipeline.Me3Folder);
+        int pruned = PackageExporter.PruneForPlayers(me3Dir);
+        SortedDictionary<string, string> playerFiles = PackageExporter.PlayerFiles(me3Dir);
+        SeedDataFile.Write(Path.Combine(me3Dir, HfamOverlayFolder), $"{name} {context.Randomizer.GetBaseSeed()}",
+            result.ShardCheckFlags.Select(flag => checked((int)flag)), checked((int)result.OMotherCheckFlag), playerFiles);
+
+        int packageFiles = playerFiles.Keys.Count(path => path.StartsWith("package/", StringComparison.OrdinalIgnoreCase));
+        int dlls = playerFiles.Keys.Count(path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+        result.Report.Add($"{HfamOverlayFolder}/{SeedDataFile.FileName}: shard locations, {packageFiles} package file hashes, {dlls} DLLs");
+        result.Report.Add($"Removed {pruned} package files players don't get (other languages' text, logs)");
     }
 
     // Native DLLs, relative to the Mod Engine 3 folder, that come with each set

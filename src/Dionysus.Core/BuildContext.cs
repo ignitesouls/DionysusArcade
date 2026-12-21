@@ -1,6 +1,7 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using Dionysus.Core.FormatEditors;
 using Dionysus.Core.Options;
+using Dionysus.Core.Randomization;
 using Dionysus.Core.Workspace;
 using EldenRingParamsEditor;
 using UniversalReplacementRandomizer;
@@ -18,6 +19,9 @@ public sealed class BuildContext
 
     // Files a build produces for the player, e.g. "randomizeopt" -> its path
     public Dictionary<string, string> Outputs { get; } = new();
+
+    // Where a patch set's special item shuffle put the shards, kept for the overlay's seed data at the end of the build
+    public (string Set, SpecialItemResult Result)? SpecialItems { get; set; }
 
     // Shortcuts for the most used files. Each opens on first use.
     public ParamsEditor Params => Files.Params;

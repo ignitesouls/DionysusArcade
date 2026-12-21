@@ -666,6 +666,102 @@ ItemPreset: >+
       ID: goods:8163
     - Name: Golden Tailoring Tools
       ID: goods:8188
+    - Name: Flamberge
+      ID: weapon:3050000
+    - Name: Alabaster Lord's Sword
+      ID: weapon:3070000
+    - Name: Death's Poker
+      ID: weapon:3200000
+    - Name: Helphen's Steeple
+      ID: weapon:3130000
+    - Name: Iron Greatsword
+      ID: weapon:3020000
+    - Name: Falx
+      ID: weapon:7510000
+    - Name: Freyja's Greatsword
+      ID: weapon:8510000
+    - Name: Beastman's Cleaver
+      ID: weapon:8080000
+    - Name: Bloodhound's Fang
+      ID: weapon:8030000
+    - Name: Messmer Soldier's Axe
+      ID: weapon:14520000
+    - Name: Warped Axe
+      ID: weapon:15010000
+    - Name: Greataxe
+      ID: weapon:15000000
+    - Name: Longhaft Axe
+      ID: weapon:15050000
+    - Name: Executioner's Greataxe
+      ID: weapon:15080000
+    - Name: Great Omenkiller Cleaver
+      ID: weapon:15020000
+    - Name: Rusted Anchor
+      ID: weapon:15060000
+    - Name: Black Steel Greathammer
+      ID: weapon:12520000
+    - Name: Curved Great Club
+      ID: weapon:12080000
+    - Name: Great Mace
+      ID: weapon:12060000
+    - Name: Pickaxe
+      ID: weapon:12140000
+    - Name: Brick Hammer
+      ID: weapon:12190000
+    - Name: Great Stars
+      ID: weapon:12180000
+    - Name: Bloodfiend's Arm
+      ID: weapon:12530000
+    - Name: Anvil Hammer
+      ID: weapon:12510000
+    - Name: Devonia's Hammer
+      ID: weapon:23500000
+    - Name: Shadow Sunflower Blossom
+      ID: weapon:23510000
+    - Name: Gazing Finger
+      ID: weapon:23520000
+    - Name: Rotten Greataxe
+      ID: weapon:23150000
+    - Name: Giant-Crusher
+      ID: weapon:23110000
+    - Name: Prelate's Inferno Crozier
+      ID: weapon:23000000
+    - Name: Great Club
+      ID: weapon:23020000
+    - Name: Watchdog's Staff
+      ID: weapon:23010000
+    - Name: Rotten Staff
+      ID: weapon:23140000
+    - Name: Fallingstar Beast Jaw
+      ID: weapon:23080000
+    - Name: Golden Halberd
+      ID: weapon:18080000
+    - Name: Poisoned Hand
+      ID: weapon:21520000
+    - Name: Iron Ball
+      ID: weapon:21070000
+    - Name: Star Fist
+      ID: weapon:21080000
+    - Name: Hookclaws
+      ID: weapon:22000000
+    - Name: Bloodhound Claws
+      ID: weapon:22020000
+    - Name: Venomous Fang
+      ID: weapon:22010000
+    - Name: Raptor Talons
+      ID: weapon:22030000
+    - Name: Backhand Blade
+      ID: weapon:64500000
+    - Name: Reverse-Bladed Sword
+      ID: weapon:64530000
+    - Name: Reed Great Katana
+      ID: weapon:66530000
+    - Name: Great Katana
+      ID: weapon:66500000
+    - Name: Dragon-Hunter's Great Katana
+      ID: weapon:66510000
+    - Name: Rakshasa's Great Katana
+      ID: weapon:66520000
     Requires: []
     Excludes:
     - Tag: dlc

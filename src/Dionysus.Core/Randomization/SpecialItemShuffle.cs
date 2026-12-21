@@ -17,8 +17,8 @@ public sealed record ShuffleCheck(string Id, string Check, string Region, uint F
     bool KeyItem, bool OMother, bool Kindling, string? Note);
 
 // The race's special items. Every Ymir's Bell Bearing, O Mother, Kindling Shard, Scadutree Fragment and Golden Seed is
-// taken out of the randomizer's lots (the slot is left empty) and shops (the row is hidden), then dealt to the checks:
-//   Ymir's Bell Bearing: always one, at the Hole-Laden Necklace check
+// taken out of the randomizer's lots (the slot is left empty) and shops (the row is hidden), then dealt to the checks.
+// Ymir's Bell Bearing is only taken out: the patch set's start event opens Ymir's wares at the Twin Maiden Husks.
 //   a. one O Mother, at a check that may hold it
 //   b. Kindling Shards: at most one per check, never at the O Mother check
 //   c. Scadutree Fragments: one at every check, the rest leaning toward key items and early checks, at most 3 per check
@@ -32,8 +32,7 @@ public static class SpecialItemShuffle
     public const string ChecksFile = "shuffle_checks.csv";
     public const uint AwardEventId = 11107970;
 
-    private const int YmirsBellBearing = 2008901;
-    private const string BellBearingCheck = "L13";  // Ymir (Key): looting the Hole-Laden Necklace location
+    private const int YmirsBellBearing = 2008901;   // taken out, never dealt
     private const int OMother = 2009004;
     private const int KindlingShard = 2008021;      // Matt's shards reuse Messmer's Kindling's ID
     private const int ScadutreeFragment = 2010000;
@@ -94,14 +93,6 @@ public static class SpecialItemShuffle
         Random rng = context.Rng(setName + "_special_items");
         List<Dictionary<int, int>> counts = checks.Select(check => Items.ToDictionary(item => item, item => 0)).ToList();
         List<int> all = Enumerable.Range(0, checks.Count).ToList();
-
-        // Ymir's Bell Bearing: exactly one, at a fixed check
-        int bellBearing = checks.FindIndex(c => c.Id == BellBearingCheck);
-        if (bellBearing < 0)
-        {
-            throw new InvalidDataException($"{ChecksFile} has no {BellBearingCheck}, where Ymir's Bell Bearing goes.");
-        }
-        counts[bellBearing][YmirsBellBearing] = 1;
 
         // a. O Mother: exactly one, however many copies the seed had
         List<int> oMotherChecks = all.Where(i => checks[i].OMother).ToList();

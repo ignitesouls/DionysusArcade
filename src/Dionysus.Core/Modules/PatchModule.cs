@@ -17,7 +17,9 @@ public sealed class PatchModule : IModule
     public IReadOnlyList<OptionDefinition> Options { get; } = new List<OptionDefinition>
     {
         new BoolOption("patches.battleship_base", "Battleship base changes", false,
-            "The param and text changes that used to be baked into the Battleship regulation and menu files.")
+            "The param and text changes that used to be baked into the Battleship regulation and menu files."),
+        new BoolOption("patches.weather_correction", "Weather correction", false,
+            "Rain and storm weather shows as plain cloud: no rain effects, dark lighting or wet status, so it stays easy to see.")
     };
 
     public bool IsActive(OptionSet options) => Options.Any(o => options.GetBool(o.Key));
@@ -29,6 +31,10 @@ public sealed class PatchModule : IModule
         if (options.GetBool("patches.battleship_base"))
         {
             yield return "battleship_base.csv";
+        }
+        if (options.GetBool("patches.weather_correction"))
+        {
+            yield return "weather_correction.csv";
         }
     }
 

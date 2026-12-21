@@ -21,6 +21,8 @@ namespace Dionysus.Core.FormatEditors;
 //   (row removed) deletes the row(s)
 //   (row name)    sets the row name to Value
 //   (copy from)   copies every field from row Value into the row(s)
+//   (vanilla row) puts the row(s) back exactly as in the vanilla regulation (Resources/Vanilla), creating any the
+//                 randomizer removed. RowId ranges and "*" count the vanilla rows.
 public static class ParamPatcher
 {
     // One line of a patch file. The property names match the CSV column names.
@@ -33,7 +35,8 @@ public static class ParamPatcher
         public string Value { get; set; } = "";
     }
 
-    public static void Apply(BND4 regulation, IReadOnlyList<string> patchFiles, string defsFolder)
+    public static void Apply(BND4 regulation, IReadOnlyList<string> patchFiles, string defsFolder,
+        string? vanillaRegulationPath = null)
     {
         if (patchFiles.Count == 0)
         {
@@ -42,6 +45,11 @@ public static class ParamPatcher
 
         List<PatchLine> lines = patchFiles.SelectMany(path => ReadPatchFile(path)).ToList();
         Dictionary<string, PARAMDEF> defs = LoadDefs(defsFolder);
+
+        // The vanilla regulation, decrypted only if a line asks for a vanilla row
+        var vanilla = new Lazy<BND4>(() => vanillaRegulationPath != null && File.Exists(vanillaRegulationPath)
+            ? SFUtil.DecryptERRegulation(vanillaRegulationPath)
+            : throw new InvalidDataException("(vanilla row) needs the vanilla regulation.bin in Resources/Vanilla."));
 
         // Each param is read once, patched line by line in file order, then written back
         foreach (IGrouping<string, PatchLine> paramLines in lines.GroupBy(line => line.Param))
@@ -57,11 +65,25 @@ public static class ParamPatcher
             }
             param.ApplyParamdef(def);
 
+            Param? vanillaParam = null;
+            Param VanillaParam()
+            {
+                if (vanillaParam == null)
+                {
+                    BinderFile vanillaFile = vanilla.Value.Files
+                        .FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == paramName)
+                        ?? throw new InvalidDataException($"The vanilla regulation has no '{paramName}'.");
+                    vanillaParam = Param.Read(vanillaFile.Bytes);
+                    vanillaParam.ApplyParamdef(def);
+                }
+                return vanillaParam;
+            }
+
             foreach (PatchLine line in paramLines)
             {
                 try
                 {
-                    ApplyLine(param, line);
+                    ApplyLine(param, line, VanillaParam);
                 }
                 catch (Exception ex)
                 {
@@ -73,10 +95,24 @@ public static class ParamPatcher
         }
     }
 
-    private static void ApplyLine(Param param, PatchLine line)
+    private static void ApplyLine(Param param, PatchLine line, Func<Param> vanillaParam)
     {
         switch (line.Field)
         {
+            case "(vanilla row)":
+                Param vanillaRows = vanillaParam();
+                foreach (int id in ParseRows(vanillaRows, line.RowId))
+                {
+                    Param.Row vanillaRow = GetRow(vanillaRows, id);
+                    Param.Row restored = param[id] ?? AddRow(param, id, vanillaRow.Name ?? line.RowName);
+                    restored.Name = vanillaRow.Name;
+                    for (int i = 0; i < param.Columns.Count; i++)
+                    {
+                        param.Columns[i].SetValue(restored, vanillaRows.Columns[i].GetValue(vanillaRow));
+                    }
+                }
+                return;
+
             case "(new row)":
                 foreach (int id in ParseRows(param, line.RowId))
                 {
@@ -151,7 +187,7 @@ public static class ParamPatcher
         param[id] ?? throw new InvalidDataException($"Row {id} does not exist.");
 
     // Creates a row with every field at its default value, keeping the rows sorted by ID
-    private static void AddRow(Param param, int id, string name)
+    private static Param.Row AddRow(Param param, int id, string? name)
     {
         if (param[id] != null)
         {
@@ -179,6 +215,7 @@ public static class ParamPatcher
             index++;
         }
         param.InsertRow(index, row);
+        return row;
     }
 
     // Converts text to the exact type the field stores. Each result is cast to object on its own,

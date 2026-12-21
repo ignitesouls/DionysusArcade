@@ -59,11 +59,7 @@ public static class PackagePatcher
                 donors[Path.GetFileName(donor).Replace(".msb.dcx", "", StringComparison.OrdinalIgnoreCase)] = donor;
             }
         }
-        foreach (string map in mapRows.Select(r => r.Map).Concat(donors.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            List<MapPatchRow> rows = mapRows.Where(r => r.Map.Equals(map, StringComparison.OrdinalIgnoreCase)).ToList();
-            report.Add(PatchMap(packageDir, vanillaDir, map, rows, donors.GetValueOrDefault(map)));
-        }
+        report.AddRange(PatchMaps(packageDir, vanillaDir, mapRows, donors));
 
         string leashCsv = Path.Combine(setDir, "arena_leash.csv");
         if (File.Exists(leashCsv))
@@ -375,19 +371,74 @@ public static class PackagePatcher
         return $"{name}: {added} new events, {replaced} replaced, {initialized} lines added to event 0";
     }
 
+    // Every map named in map_patches.csv or with a donor, and every other version of it. A map can have versions
+    // the game swaps between, like m61_44_45_00 and m61_44_45_10 (Romina's church after a reload): same first three
+    // numbers, different last one. Each version gets the _00 version's rows and donor as well as its own, so a fix
+    // made once holds in every version. A version with its own donor uses that instead. Rows that come from the _00
+    // version may match nothing in another version; those are skipped instead of failing.
+    private static List<string> PatchMaps(string packageDir, string vanillaDir, List<MapPatchRow> mapRows,
+        Dictionary<string, string> donors)
+    {
+        var report = new List<string>();
+        List<string> named = mapRows.Select(r => r.Map).Concat(donors.Keys)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        string mapFolder = Path.Combine(packageDir, "map", "MapStudio");
+
+        foreach (IGrouping<string, string> family in named.GroupBy(MapFamily, StringComparer.OrdinalIgnoreCase))
+        {
+            string baseMap = family.Key + "00";
+            List<MapPatchRow> baseRows = RowsFor(mapRows, baseMap);
+            string? baseDonor = donors.GetValueOrDefault(baseMap);
+
+            // The named versions, plus any other version of the map the package has
+            IEnumerable<string> inPackage = Directory.Exists(mapFolder)
+                ? Directory.GetFiles(mapFolder, family.Key + "??.msb.dcx")
+                    .Select(path => Path.GetFileName(path))
+                    .Where(name => name.EndsWith(".msb.dcx", StringComparison.OrdinalIgnoreCase))
+                    .Select(name => name[..^".msb.dcx".Length])
+                : Enumerable.Empty<string>();
+            List<string> versions = family.Concat(inPackage).Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(map => map, StringComparer.OrdinalIgnoreCase).ToList();
+
+            foreach (string map in versions)
+            {
+                bool isBase = map.Equals(baseMap, StringComparison.OrdinalIgnoreCase);
+                List<MapPatchRow> ownRows = RowsFor(mapRows, map);
+                List<MapPatchRow> inherited = isBase ? new List<MapPatchRow>() : baseRows;
+                string? donor = donors.GetValueOrDefault(map) ?? (isBase ? null : baseDonor);
+                if (ownRows.Count == 0 && inherited.Count == 0 && donor == null)
+                {
+                    continue;
+                }
+                report.Add(PatchMap(packageDir, vanillaDir, map, ownRows, inherited, donor)
+                    + (isBase || donors.ContainsKey(map) || baseDonor == null ? "" : $" (with {baseMap}'s donor)"));
+            }
+        }
+        return report;
+    }
+
+    // "m61_44_45_10" -> "m61_44_45_"
+    private static string MapFamily(string map) => map.Length > 2 ? map[..^2] : map;
+
+    private static List<MapPatchRow> RowsFor(List<MapPatchRow> rows, string map) =>
+        rows.Where(r => r.Map.Equals(map, StringComparison.OrdinalIgnoreCase)).ToList();
+
     // One map, in three passes: "Remove" rows delete entries, then the donor's DIO_ entries are added (so a
     // "*" removal never takes them), then the other rows change fields. Edits the package's copy of the map,
-    // so the randomizer's changes survive.
-    private static string PatchMap(string packageDir, string vanillaDir, string map, List<MapPatchRow> rows, string? donorPath)
+    // so the randomizer's changes survive. Inherited rows (from the map's _00 version) may match nothing.
+    private static string PatchMap(string packageDir, string vanillaDir, string map, List<MapPatchRow> ownRows,
+        List<MapPatchRow> inheritedRows, string? donorPath)
     {
+        var rows = ownRows.Select(row => (Row: row, Strict: true))
+            .Concat(inheritedRows.Select(row => (Row: row, Strict: false))).ToList();
         string fileName = map + ".msb.dcx";
         MSBE msb = ReadMap(packageDir, vanillaDir, fileName, out string target);
         var done = new List<string>();
 
         int removed = 0;
-        foreach (MapPatchRow row in rows.Where(IsRemove))
+        foreach (var (row, strict) in rows.Where(r => IsRemove(r.Row)))
         {
-            foreach (MSBE.Entry entry in Find(msb, map, row))
+            foreach (MSBE.Entry entry in Find(msb, map, row, strict))
             {
                 Remove(msb, entry);
                 removed++;
@@ -404,9 +455,9 @@ public static class PackagePatcher
         }
 
         int changed = 0;
-        foreach (MapPatchRow row in rows.Where(r => !IsRemove(r)))
+        foreach (var (row, strict) in rows.Where(r => !IsRemove(r.Row)))
         {
-            foreach (MSBE.Entry entry in Find(msb, map, row))
+            foreach (MSBE.Entry entry in Find(msb, map, row, strict))
             {
                 PropertyInfo field = entry.GetType().GetProperty(row.Field)
                     ?? throw new InvalidDataException($"{map}: {row.PartType} entries have no field '{row.Field}'.");
@@ -425,13 +476,14 @@ public static class PackagePatcher
 
     private static bool IsRemove(MapPatchRow row) => row.Field.Equals("Remove", StringComparison.OrdinalIgnoreCase);
 
-    // The parts and regions a row means. A row that matches nothing is an error, so typos don't pass silently.
-    private static List<MSBE.Entry> Find(MSBE msb, string map, MapPatchRow row)
+    // The parts and regions a row means. A row of the map's own that matches nothing is an error, so typos don't
+    // pass silently; a row inherited from the _00 version just matches nothing.
+    private static List<MSBE.Entry> Find(MSBE msb, string map, MapPatchRow row, bool strict = true)
     {
         List<MSBE.Entry> matches = msb.Parts.GetEntries().Cast<MSBE.Entry>().Concat(msb.Regions.GetEntries())
             .Where(e => e.GetType().Name.Equals(row.PartType, StringComparison.OrdinalIgnoreCase) && Matches(e, row.Name))
             .ToList();
-        if (matches.Count == 0)
+        if (matches.Count == 0 && strict)
         {
             throw new InvalidDataException($"{map}: no {row.PartType} named '{row.Name}'.");
         }

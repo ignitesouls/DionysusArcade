@@ -7,6 +7,7 @@
     "me3.stutter_fix": true,
     "me3.crash_fix": true,
     "patch_sets.ignite_2v2": true,
+    "patches.weather_correction": true,
     "rando_seed.generate": true,
     "rando_seed.template": "HFaM2v2",
     "rando_seed.bar_config": "Ignite_2v2",

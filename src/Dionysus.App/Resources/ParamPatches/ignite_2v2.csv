@@ -7,3 +7,4 @@ ShopLineupParam,101883,[Ignite 2v2] Somber Ancient Dragon Smithing Stone,(new ro
 ShopLineupParam,101883,,equipId,10168
 ShopLineupParam,101883,,equipType,3
 ShopLineupParam,101883,,value,30000
+AtkParam_Npc,4710600,[Ignite 2v2] Rykard's ground fire (the randomizer removes it when Rykard is moved),(vanilla row),

@@ -26,24 +26,12 @@ public sealed class DionysusBarSettings
     public List<string> Moods { get; set; } = new();
     public double MoodWeight { get; set; } = 1.5;
 
-    // Boss IDs that count as majors. Empty = every Achievement boss (BAR type 2) in the boss preset.
+    // Bosses that count as majors, by name or ID. Empty = every Achievement boss (BAR type 2) in the boss preset.
     public List<string> MajorBosses { get; set; } = new();
 
-    // After the walk, this percentage of the majors left unplaced are swapped in
+    // After the walk, this percentage of the majors left unplaced are swapped in (on top of the majors the
+    // walk already placed)
     public int MajorInsertPercent { get; set; } = 0;
-
-    // Exclusion files in Resources/BAR/Exclusions (names without .json): boss-arena pairs that are never made.
-    // These apply to BAR's own engine too.
-    public List<string> Exclusions { get; set; } = new();
-}
-
-// An exclusion file: none of these bosses goes in any of these arenas. Entries are entity IDs or names from
-// BAR's database (AllArenaBossesDatabase.json).
-public sealed class BarExclusion
-{
-    public string Name { get; set; } = "";
-    public List<string> Arenas { get; set; } = new();
-    public List<string> Bosses { get; set; } = new();
 }
 
 // A mood file. A boss fits the mood if its ID is in Ids, or if it matches every filter that's set.

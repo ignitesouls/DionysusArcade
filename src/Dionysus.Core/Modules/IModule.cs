@@ -38,6 +38,10 @@ public interface IModule
     IEnumerable<string> PatchSets(OptionSet options) => Array.Empty<string>();
 
 
+    // The build's last step, after the package and the Mod Engine profile are written
+    void Finish(BuildContext context) { }
+
+
     // Whether the Custom tab offers this module's options. Hidden modules still work:
     // their values come from the chosen mode or profile.
     bool ShowInCustom => true;

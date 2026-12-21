@@ -10,8 +10,15 @@ namespace Dionysus.Core.Overlay;
 // where the shards are. The overlay decrypts it with the same key, built in at compile time; the format is in the
 // overlay's README, "Shard locations (seed_data.bin)".
 //
-// PatchSetModule calls Write once per build, right after the special item shuffle. The key comes from the
-// HFAM_SEED_KEY environment variable (64 hex characters), never from the repository.
+// It also records, for the overlay's tamper check:
+//   - the SHA-256 of every file in the seed's package folder, so the overlay can tell organizers if any were
+//     changed, removed or added;
+//   - every DLL the seed ships, so a DLL added to the seed folder stands out.
+// Both come from the files a player's zip holds (PackageExporter.PlayerFiles), so the copy in Dionysus and the
+// exported zip match.
+//
+// PatchSetModule calls Write as the build's last step, once the package and the Mod Engine profile are final.
+// The key comes from the HFAM_SEED_KEY environment variable (64 hex characters), never from the repository.
 public static class SeedDataFile
 {
     public const string FileName = "seed_data.bin";
@@ -30,11 +37,27 @@ public static class SeedDataFile
     /// <param name="seedName">Any name for the seed; stored for organizers, not used by the overlay.</param>
     /// <param name="shardCheckFlags">The flag_id (from the overlay's checks list) of every check that holds a shard.</param>
     /// <param name="oMotherCheckFlag">The flag_id of the check that holds O Mother, or null.</param>
-    public static void Write(string overlayFolder, string seedName, IEnumerable<int> shardCheckFlags, int? oMotherCheckFlag)
+    /// <param name="playerFiles">Every file a player gets, by its path in the seed folder ("package/map/...",
+    /// "HfamOverlay/hfam_overlay.dll"), to its full path here.</param>
+    public static void Write(string overlayFolder, string seedName, IEnumerable<int> shardCheckFlags, int? oMotherCheckFlag,
+        IReadOnlyDictionary<string, string> playerFiles)
     {
         byte[] key = LoadKey();
         List<int> shards = shardCheckFlags.Distinct().OrderBy(flag => flag).ToList();
         CheckAgainstChecksList(overlayFolder, shards, oMotherCheckFlag);
+
+        const string packagePrefix = "package/";
+        SortedDictionary<string, string> packageFiles = HashFiles(playerFiles
+            .Where(file => file.Key.StartsWith(packagePrefix, StringComparison.OrdinalIgnoreCase))
+            .Select(file => (file.Key[packagePrefix.Length..], file.Value)));
+        if (packageFiles.Count == 0)
+        {
+            throw new InvalidOperationException("The seed has no package files to record.");
+        }
+        List<string> dllFiles = playerFiles.Keys
+            .Where(path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(path => path, StringComparer.Ordinal)
+            .ToList();
 
         byte[] plain = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object?>
         {
@@ -42,6 +65,8 @@ public static class SeedDataFile
             ["seed"] = seedName,
             ["shard_checks"] = shards,
             ["o_mother_check"] = oMotherCheckFlag,
+            ["package_files"] = packageFiles,
+            ["dll_files"] = dllFiles,
         });
 
         // A new random nonce for every file (never reuse one with the same key).
@@ -60,6 +85,18 @@ public static class SeedDataFile
         output.Write(nonce, 0, nonce.Length);
         output.Write(cipher, 0, cipher.Length);
         output.Write(tag, 0, tag.Length);
+    }
+
+    // "map/m10_00_00_00.msb.dcx" -> SHA-256 (lower-case hex), in ordinal order
+    private static SortedDictionary<string, string> HashFiles(IEnumerable<(string Path, string FullPath)> files)
+    {
+        var hashes = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (path, fullPath) in files)
+        {
+            using FileStream file = File.OpenRead(fullPath);
+            hashes[path] = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
+        }
+        return hashes;
     }
 
     private static byte[] LoadKey()

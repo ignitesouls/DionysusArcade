@@ -27,6 +27,47 @@ public static class PackageExporter
             throw new InvalidDataException($"The launcher name '{launcher}' should be a plain .bat file name.");
         }
 
+        SortedDictionary<string, string> files = PlayerFiles(me3Dir, launcher);
+
+        if (File.Exists(zipPath)) File.Delete(zipPath);
+        using var packageHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        int count = 0;
+
+        using (ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+        {
+            foreach (var (entryName, fullPath) in files)
+            {
+                string fileName = Path.GetFileName(entryName);
+
+                // Overlay configs go out without anyone's token
+                byte[] bytes = fileName.Equals("overlay_config.toml", StringComparison.OrdinalIgnoreCase)
+                    ? Encoding.UTF8.GetBytes(Regex.Replace(File.ReadAllText(fullPath),
+                        @"(?m)^(\s*token\s*=\s*)""[^""]*""", "$1\"\""))
+                    : File.ReadAllBytes(fullPath);
+
+                // The package hash covers each file's path and exact contents
+                string fileHash = Convert.ToHexString(SHA256.HashData(bytes));
+                packageHash.AppendData(Encoding.UTF8.GetBytes(entryName.ToLowerInvariant() + "\n" + fileHash + "\n"));
+
+                ZipArchiveEntry entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
+                using (Stream stream = entry.Open())
+                {
+                    stream.Write(bytes);
+                }
+                count++;
+            }
+
+            string hex = Convert.ToHexString(packageHash.GetHashAndReset());
+            string hash = $"{hex[..4]}-{hex[4..8]}-{hex[8..12]}";
+            return new ExportResult(zipPath, hash, count);
+        }
+    }
+
+    // Every file a player's zip holds, by its path in the zip, to its full path here: the launcher and profile, Mod
+    // Engine's bin folder, the package, and the folder of each DLL the profile loads, minus what LeftOut drops.
+    // Tokens are blanked later, when the zip is written.
+    public static SortedDictionary<string, string> PlayerFiles(string me3Dir, string launcher = DefaultLauncher)
+    {
         string profilePath = Path.Combine(me3Dir, BuildPipeline.ProfileFile);
         if (!File.Exists(profilePath))
         {
@@ -63,42 +104,35 @@ public static class PackageExporter
             }
         }
 
-        if (File.Exists(zipPath)) File.Delete(zipPath);
-        using var packageHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        int count = 0;
-
-        using (ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+        foreach (string entryName in files.Keys.ToList())
         {
-            foreach (var (entryName, fullPath) in files)
+            if (!File.Exists(files[entryName]) || LeftOut(entryName))
             {
-                string fileName = Path.GetFileName(entryName);
-                if (!File.Exists(fullPath) || LeftOut(entryName))
-                {
-                    continue;
-                }
-
-                // Overlay configs go out without anyone's token
-                byte[] bytes = fileName.Equals("overlay_config.toml", StringComparison.OrdinalIgnoreCase)
-                    ? Encoding.UTF8.GetBytes(Regex.Replace(File.ReadAllText(fullPath),
-                        @"(?m)^(\s*token\s*=\s*)""[^""]*""", "$1\"\""))
-                    : File.ReadAllBytes(fullPath);
-
-                // The package hash covers each file's path and exact contents
-                string fileHash = Convert.ToHexString(SHA256.HashData(bytes));
-                packageHash.AppendData(Encoding.UTF8.GetBytes(entryName.ToLowerInvariant() + "\n" + fileHash + "\n"));
-
-                ZipArchiveEntry entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
-                using (Stream stream = entry.Open())
-                {
-                    stream.Write(bytes);
-                }
-                count++;
+                files.Remove(entryName);
             }
-
-            string hex = Convert.ToHexString(packageHash.GetHashAndReset());
-            string hash = $"{hex[..4]}-{hex[4..8]}-{hex[8..12]}";
-            return new ExportResult(zipPath, hash, count);
         }
+        return files;
+    }
+
+    // Deletes the package files a player's zip leaves out (text for other languages, logs and so on), so the build
+    // in Dionysus is exactly what players get. Returns how many it deleted.
+    public static int PruneForPlayers(string me3Dir)
+    {
+        string packageDir = Path.Combine(me3Dir, "package");
+        if (!Directory.Exists(packageDir))
+        {
+            return 0;
+        }
+        int deleted = 0;
+        foreach (string file in Directory.GetFiles(packageDir, "*", SearchOption.AllDirectories))
+        {
+            if (LeftOut(Path.GetRelativePath(me3Dir, file).Replace('\\', '/')))
+            {
+                File.Delete(file);
+                deleted++;
+            }
+        }
+        return deleted;
     }
 
     // Files players don't need: logs, backups, examples, editor leftovers, and text for other languages

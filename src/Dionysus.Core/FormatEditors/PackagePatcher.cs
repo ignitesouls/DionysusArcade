@@ -47,6 +47,11 @@ public static class PackagePatcher
                 report.Add(MergeEvents(packageDir, donor));
             }
         }
+
+        if (File.Exists(Path.Combine(setDir, RykardLava.MarkerFile)))
+        {
+            report.Add(RykardLava.Restore(packageDir));
+        }
         // Every map named in map_patches.csv or with a donor in map/
         string mapCsv = Path.Combine(setDir, "map_patches.csv");
         List<MapPatchRow> mapRows = File.Exists(mapCsv) ? CsvReaderUtils.Read<MapPatchRow>(mapCsv) : new List<MapPatchRow>();

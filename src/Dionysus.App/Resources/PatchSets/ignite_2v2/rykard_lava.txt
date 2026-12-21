@@ -1,0 +1,2 @@
+Rykard's lava waves: when the randomizer moves Rykard, Dionysus puts back the four lava bullets his phase-two
+lava attack fires (map event 16002830), fired from Rykard instead of Volcano Manor's emitter. See RykardLava.cs.

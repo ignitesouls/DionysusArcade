@@ -203,7 +203,7 @@ log_new_items=false
 # The HUD shows "2X SPEED" next to the status while it's on.
 multiplier=2.0
 # false = the speed key only works in practice seeds (no competition_config.toml).
-allow_in_races=false
+allow_in_races=true
 
 [penalty]
 # Added to your in-game time each time you quit out to the main menu and load

@@ -94,6 +94,8 @@ $Event(11107974, Default, function() {
     SetEventFlagID(28008540, ON); // Midra's Manse
     SetEventFlagID(21018540, ON); // Behind Fire Knight Kuud
     SetEventFlagID(21008542, ON); // Church District after Drain
+    SetEventFlagID(20018540, ON); // Enir-Ilim
+    
 });
 
 // Ignite 2v2: Ancient Dragon-Man's boss room door opens as soon as the fight is won

@@ -38,6 +38,10 @@ public interface IModule
     IEnumerable<string> PatchSets(OptionSet options) => Array.Empty<string>();
 
 
+    // Folders in Resources/PatchSets whose weapon buffs (weapon_buffs.csv, weapon_files/) are on for this build
+    IEnumerable<string> WeaponBuffSets(OptionSet options) => Array.Empty<string>();
+
+
     // The build's last step, after the package and the Mod Engine profile are written
     void Finish(BuildContext context) { }
 

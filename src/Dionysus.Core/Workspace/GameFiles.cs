@@ -17,17 +17,20 @@ public sealed class GameFiles
     private readonly IReadOnlyList<string> _paramPatches;
     private readonly IReadOnlyList<string> _textPatches;
     private readonly string _defsFolder;
+    private readonly Action<BND4>? _editRegulation;
     private readonly Dictionary<string, OpenFile> _open = new(StringComparer.OrdinalIgnoreCase);
 
     private sealed record OpenFile(object Editor, Action<string> Write);
 
+    // editRegulation runs once on the regulation, after the param patches and before any module sees it
     public GameFiles(IReadOnlyList<string> sources, IReadOnlyList<string> paramPatches,
-        IReadOnlyList<string> textPatches, string defsFolder)
+        IReadOnlyList<string> textPatches, string defsFolder, Action<BND4>? editRegulation = null)
     {
         _sources = sources;
         _paramPatches = paramPatches;
         _textPatches = textPatches;
         _defsFolder = defsFolder;
+        _editRegulation = editRegulation;
     }
 
     // ---------- File types ----------
@@ -40,6 +43,7 @@ public sealed class GameFiles
             BND4 regulation = SFUtil.DecryptERRegulation(path);
             // The last source is the bundled vanilla files, for patch lines that restore vanilla rows
             ParamPatcher.Apply(regulation, _paramPatches, _defsFolder, Path.Combine(_sources[^1], RegulationPath));
+            _editRegulation?.Invoke(regulation);
             return ParamsEditor.FromRegulationBnd(regulation);
         },
         (editor, path) => editor.WriteToRegulationPath(path));

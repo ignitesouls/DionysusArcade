@@ -1,0 +1,44 @@
+Weapon,Affinity,Part,Field,Change,Note
+Celebrant's Cleaver,,charged R2,damage,+15%,"Starting value, to tune"
+Iron Cleaver,,charged R2,damage,+15%,"Starting value, to tune"
+Icerind Hatchet,,skill,damage,+15%,"Starting value, to tune. Its own Hoarfrost Stomp: no other weapon changes"
+Stormhawk Axe,,,,,
+Death Knight's Twin Axes,,,,,
+Beast Claw,,,,,
+Red Bear's Claw,,skill,damage,+15%,"Starting value, to tune. Red Bear Hunt"
+Morgott's Cursed Sword,,,,,
+Black Knife,,,,,
+Thiollier's Hidden Needle,,,,,
+Grafted Dragon,,,,,
+Golem Fist,,,,,
+Veteran's Prosthesis,,,,,
+Golden Order Flail,,,,,
+Spear of the Impaler,,R2,damage,+15%,"Starting value, to tune"
+Spear of the Impaler,,charged R2,damage,+15%,"Starting value, to tune"
+Serpent-Hunter,,,,,
+Mohgwyn's Sacred Spear,,,,,
+Marais Executioner's Sword,,,,,
+Monk's Flamemace,,charged R2,damage,+15%,"Starting value, to tune"
+Monk's Flamemace,Flame Art,weapon,attackBaseFire,+10%,"Starting value, to tune"
+Monk's Flamemace,Flame Art,weapon,correctFaith,+15,"Starting value, to tune"
+Monk's Flamemace,Fire,weapon,attackBaseFire,+10%,"Starting value, to tune"
+Monk's Flamemace,Fire,weapon,correctStrength,+15,"Starting value, to tune"
+Dryleaf Arts,,normal attacks,damage,+10%,"Starting value, to tune. Everything except the skill"
+Dane's Footwork,,normal attacks,damage,+10%,"Starting value, to tune. Everything except the skill"
+Star-Lined Sword,,weapon,add effect,6701,"Frost buildup 60 (6700 is 55, 6702 is 65, 6703 is 70)"
+Rellana's Twin Blades,,,,,
+Milady,,,,,
+Leda's Sword,,,,,
+Idus Sword,,,,,
+Firespark Perfume Bottle,,,,,
+Chilling Perfume Bottle,,,,,
+Frenzyflame Perfume Bottle,,,,,
+Lightning Perfume Bottle,,,,,
+Deadly Poison Perfume Bottle,,,,,
+Halo Scythe,,,,,
+Obsidian Lamina,,,,,
+Sword of Night and Flame,,,,,
+Coded Sword,,,,,
+Cleanrot Knight's Sword,,,,,
+Black Steel Twinblade,,,,,
+Hoslow's Petal Whip,,,,,

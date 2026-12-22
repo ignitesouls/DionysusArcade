@@ -53,6 +53,14 @@ public static class BuildPipeline
             .Select(name => Path.Combine(resourcesRoot, "TextPatches", name))
             .ToList();
 
+        // Patch sets whose weapon buffs are on, and what the buffs changed (filled in when the regulation opens)
+        string defsFolder = Path.Combine(resourcesRoot, "Defs");
+        List<string> weaponBuffSets = active
+            .SelectMany(m => m.WeaponBuffSets(options))
+            .Select(name => Path.Combine(resourcesRoot, "PatchSets", name))
+            .ToList();
+        var weaponBuffReport = new List<string>();
+
         // Native DLLs requested by the active modules
         List<string> natives = active.SelectMany(m => m.Natives(options)).Distinct().ToList();
 
@@ -66,16 +74,27 @@ public static class BuildPipeline
 
         var context = new BuildContext
         {
-            Files = new GameFiles(sources, paramPatches, textPatches, Path.Combine(resourcesRoot, "Defs")),
+            Files = new GameFiles(sources, paramPatches, textPatches, defsFolder, regulation =>
+            {
+                foreach (string setDir in weaponBuffSets)
+                {
+                    weaponBuffReport.AddRange(WeaponBuffs.Apply(regulation, setDir,
+                        Path.Combine(resourcesRoot, "GameData", "AllWeapons.csv"), defsFolder));
+                }
+            }),
             Randomizer = new OptimizedReplacementRandomizer(SeedPrefix, seed),
             Options = options,
             ResourcesRoot = resourcesRoot
         };
 
         // Open the regulation now if there are patches, so they reach the package even when no module edits params
-        if (paramPatches.Count > 0)
+        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0)
         {
             _ = context.Params;
+        }
+        if (weaponBuffReport.Count > 0)
+        {
+            context.Report["Weapon buffs"] = weaponBuffReport;
         }
 
         if (textPatches.Count > 0)
@@ -102,6 +121,16 @@ public static class BuildPipeline
             context.Report[$"Patch set {set}"] = PackagePatcher.Apply(packageDir,
                 Path.Combine(resourcesRoot, "Vanilla"), Path.Combine(resourcesRoot, "PatchSets", set),
                 gamePath => IsExcluded(NormalizeGamePath(gamePath), excludedFiles));
+        }
+
+        // Weapon changes that need more than params: models, animations, scripts
+        foreach (string setDir in weaponBuffSets)
+        {
+            List<string> files = WeaponFiles.Apply(packageDir, setDir);
+            if (files.Count > 0)
+            {
+                context.Report["Weapon files"] = files;
+            }
         }
 
         WriteMe3Profile(me3Dir, natives);

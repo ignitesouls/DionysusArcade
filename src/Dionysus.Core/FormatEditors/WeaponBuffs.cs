@@ -1,0 +1,575 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System.Globalization;
+using Andre.Formats;
+using Dionysus.Core.Data;
+using SoulsFormats;
+
+namespace Dionysus.Core.FormatEditors;
+
+// One line of a patch set's weapon_buffs.csv. A line with only a Weapon puts it in the pool without a buff yet.
+public sealed record WeaponBuffRow(string Weapon, string Affinity, string Part, string Field, string Change, string Note);
+
+// One line of weapon_skills.csv: a skill (SwordArtsParam ID) and the attacks its animations use, as behavior judge IDs
+public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, string Note);
+
+// Applies a patch set's weapon_buffs.csv to a regulation, before anything else reads it.
+//
+//   Weapon    the name in GameData/AllWeapons.csv
+//   Affinity  blank for every affinity the weapon has, or one of them (Standard, Heavy, ... Occult). Weapon lines only.
+//   Part      weapon                  the weapon itself (EquipParamWeapon)
+//             R1, R2, charged R2      those attacks, one- and two-handed
+//             normal attacks          every attack except the skill
+//             skill                   the weapon's own skill, from weapon_skills.csv
+//             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
+//   Field     weapon:   damage, scaling, add effect, or any EquipParamWeapon field
+//             attacks:  damage, poise damage, stamina damage, any AtkParam_Pc field, or Bullet.<any Bullet field>
+//   Change    +15%  -10%  +15  -5  =value   (damage, scaling and the other grouped fields take percentages only)
+//
+// An attack's rows are usually shared: with other weapons, or for a skill with everything that can carry it. So the
+// first time a line changes one of a weapon's attacks, the weapon gets its own copy of that attack: its own behavior
+// variation, and its own BehaviorParam_PC, AtkParam_Pc and Bullet rows. No other weapon or NPC is ever affected.
+// The game looks an attack up under the weapon's variation, then its class's (the hundred below), then 0.
+public static class WeaponBuffs
+{
+    public const string BuffsFile = "weapon_buffs.csv";
+    public const string SkillsFile = "weapon_skills.csv";
+    public const int PoolSize = 39;
+
+    private const int FirstNewRow = 870000000; // new AtkParam_Pc and Bullet rows; vanilla has none here
+    private const int NormalAttacks = 1;       // BehaviorParam_PC IDs are group * 100000000 + variation * 1000 + judge
+
+    private static readonly string[] Affinities =
+    {
+        "Standard", "Heavy", "Keen", "Quality", "Fire", "Flame Art", "Lightning", "Sacred", "Magic", "Cold", "Poison",
+        "Blood", "Occult",
+    };
+
+    private static readonly Dictionary<string, int[]> Moves = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["R1"] = new[] { 0, 10, 20, 30, 40, 200, 210, 220, 230, 240 },
+        ["R2"] = new[] { 100, 110, 300, 310 },
+        ["charged R2"] = new[] { 105, 115, 305, 315 },
+    };
+
+    private static readonly Dictionary<string, string[]> WeaponGroups = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["damage"] = new[] { "attackBasePhysics", "attackBaseMagic", "attackBaseFire", "attackBaseThunder", "attackBaseDark" },
+        ["scaling"] = new[] { "correctStrength", "correctAgility", "correctMagic", "correctFaith", "correctLuck" },
+    };
+
+    // Motion values, plus the flat damage some skills and bullets have instead
+    private static readonly Dictionary<string, string[]> AttackGroups = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["damage"] = new[]
+        {
+            "atkPhysCorrection", "atkMagCorrection", "atkFireCorrection", "atkThunCorrection", "atkDarkCorrection",
+            "atkPhys", "atkMag", "atkFire", "atkThun", "atkDark",
+        },
+        ["poise damage"] = new[] { "atkSuperArmorCorrection", "atkSuperArmor" },
+        ["stamina damage"] = new[] { "atkStamCorrection", "atkStam" },
+    };
+
+    public static List<string> Apply(BND4 regulation, string setDir, string weaponNamesFile, string defsFolder)
+    {
+        List<WeaponBuffRow> lines = CsvReaderUtils.Read<WeaponBuffRow>(Path.Combine(setDir, BuffsFile));
+        Dictionary<int, WeaponSkillRow> skills = CsvReaderUtils.Read<WeaponSkillRow>(Path.Combine(setDir, SkillsFile))
+            .ToDictionary(skill => skill.SkillId);
+        var ids = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (GameItemModel item in CsvReaderUtils.Read<GameItemModel>(weaponNamesFile))
+        {
+            ids.TryAdd(item.Name.Trim(), item.ID);
+        }
+
+        var editor = new Editor(regulation, ParamPatcher.LoadDefs(defsFolder), skills);
+        var pool = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase); // weapon -> what changed
+        for (int i = 0; i < lines.Count; i++)
+        {
+            WeaponBuffRow line = lines[i];
+            string name = line.Weapon.Trim();
+            if (name.Length == 0)
+            {
+                continue;
+            }
+            try
+            {
+                if (!ids.TryGetValue(name, out int id))
+                {
+                    throw new InvalidDataException("no weapon has this name in AllWeapons.csv.");
+                }
+                if (!pool.TryGetValue(name, out List<string>? changes))
+                {
+                    pool[name] = changes = new List<string>();
+                }
+                if ((line.Part + line.Field + line.Change).Trim().Length > 0)
+                {
+                    changes.Add(editor.Apply(id, line));
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDataException($"{BuffsFile} line {i + 2} ({name}): {ex.Message}", ex);
+            }
+        }
+        editor.Save();
+
+        List<string> waiting = pool.Where(w => w.Value.Count == 0).Select(w => w.Key).ToList();
+        var report = new List<string>
+        {
+            $"{pool.Count} weapons in the buffed pool" + (pool.Count == PoolSize ? "" : $" (the format wants {PoolSize})"),
+        };
+        report.AddRange(pool.Where(w => w.Value.Count > 0).Select(w => $"{w.Key}: {string.Join("; ", w.Value)}"));
+        if (waiting.Count > 0)
+        {
+            report.Add($"No buff yet ({waiting.Count}): {string.Join(", ", waiting)}");
+        }
+        return report;
+    }
+
+    // One param: its rows by ID, and new rows added in ID order (the game searches params as sorted lists)
+    private sealed class Table
+    {
+        private readonly BinderFile _file;
+        private readonly Param _param;
+        private readonly Dictionary<int, Param.Row> _rows = new();
+        private readonly Dictionary<string, Param.Column> _columns = new();
+        private int _nextNew = FirstNewRow;
+
+        public Table(BND4 regulation, IReadOnlyDictionary<string, PARAMDEF> defs, string name)
+        {
+            _file = regulation.Files.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == name)
+                ?? throw new InvalidDataException($"The regulation has no '{name}'.");
+            _param = Param.Read(_file.Bytes);
+            if (_param.ParamType == null || !defs.TryGetValue(_param.ParamType, out PARAMDEF? def))
+            {
+                throw new InvalidDataException($"No definition for '{name}' ({_param.ParamType}).");
+            }
+            _param.ApplyParamdef(def);
+            foreach (Param.Row row in _param.Rows)
+            {
+                _rows.TryAdd(row.ID, row);
+            }
+            foreach (Param.Column column in _param.Columns)
+            {
+                _columns.TryAdd(column.Def.InternalName, column);
+            }
+        }
+
+        public IEnumerable<Param.Row> Rows => _param.Rows;
+        public Param.Row? Find(int id) => _rows.TryGetValue(id, out Param.Row? row) ? row : null;
+        public void Save() => _file.Bytes = _param.Write();
+
+        public Param.Column Column(string field) => _columns.TryGetValue(field, out Param.Column? column)
+            ? column
+            : throw new InvalidDataException($"there is no field called '{field}'.");
+
+        public double Number(Param.Row row, string field) =>
+            Convert.ToDouble(Column(field).GetValue(row), CultureInfo.InvariantCulture);
+
+        public int Int(Param.Row row, string field) =>
+            Convert.ToInt32(Column(field).GetValue(row), CultureInfo.InvariantCulture);
+
+        // Whole-number fields are rounded; a value the field can't hold is an error
+        public void Set(Param.Row row, string field, double value)
+        {
+            Param.Column column = Column(field);
+            bool isFloat = column.Def.DisplayType is PARAMDEF.DefType.f32 or PARAMDEF.DefType.angle32 or PARAMDEF.DefType.f64;
+            string text = isFloat
+                ? value.ToString("R", CultureInfo.InvariantCulture)
+                : Math.Round(value, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture);
+            column.SetValue(row, ParamPatcher.ParseValue(column, text));
+        }
+
+        // A copy of a row under a new ID: the given one, or the next free one in the new-row range
+        public Param.Row Copy(Param.Row source, int? id = null)
+        {
+            while (id == null && _rows.ContainsKey(_nextNew))
+            {
+                _nextNew++;
+            }
+            var copy = new Param.Row(source) { ID = id ?? _nextNew };
+            if (_rows.ContainsKey(copy.ID))
+            {
+                throw new InvalidDataException($"row {copy.ID} already exists.");
+            }
+
+            int index = _param.Rows.Count;
+            while (index > 0 && _param.Rows[index - 1].ID > copy.ID)
+            {
+                index--;
+            }
+            _param.InsertRow(index, copy);
+            _rows[copy.ID] = copy;
+            return copy;
+        }
+    }
+
+    // One weapon's own copies, made as its lines need them
+    private sealed class Weapon
+    {
+        public required int Id { get; init; }
+        public required List<Param.Row> Rows { get; init; }            // one per affinity it has
+        public int Variation { get; set; }                              // the behavior variation it uses now
+        public bool OwnsVariation { get; set; }
+        public Dictionary<int, Param.Row> Behaviors { get; } = new();   // judge -> its own BehaviorParam_PC row
+        public Dictionary<int, Param.Row> Attacks { get; } = new();     // shared AtkParam_Pc ID -> its own copy
+        public Dictionary<int, Param.Row> Bullets { get; } = new();     // shared Bullet ID -> its own copy
+    }
+
+    private sealed class Editor
+    {
+        private readonly IReadOnlyDictionary<int, WeaponSkillRow> _skills;
+        private readonly Table _weapons, _behaviors, _attacks, _bullets, _reinforce;
+        private readonly Dictionary<int, Weapon> _known = new();
+        private readonly HashSet<int> _usedVariations;
+
+        public Editor(BND4 regulation, IReadOnlyDictionary<string, PARAMDEF> defs, IReadOnlyDictionary<int, WeaponSkillRow> skills)
+        {
+            _skills = skills;
+            _weapons = new Table(regulation, defs, "EquipParamWeapon");
+            _behaviors = new Table(regulation, defs, "BehaviorParam_PC");
+            _attacks = new Table(regulation, defs, "AtkParam_Pc");
+            _bullets = new Table(regulation, defs, "Bullet");
+            _reinforce = new Table(regulation, defs, "ReinforceParamWeapon");
+            _usedVariations = _weapons.Rows.Select(row => _weapons.Int(row, "behaviorVariationId"))
+                .Concat(_behaviors.Rows.Select(row => _behaviors.Int(row, "variationId")))
+                .ToHashSet();
+        }
+
+        public void Save()
+        {
+            _weapons.Save();
+            _behaviors.Save();
+            _attacks.Save();
+            _bullets.Save();
+        }
+
+        // Applies one line and says what it did
+        public string Apply(int weaponId, WeaponBuffRow line)
+        {
+            Weapon weapon = Get(weaponId);
+            string part = line.Part.Trim(), field = line.Field.Trim();
+            if (part.Equals("weapon", StringComparison.OrdinalIgnoreCase))
+            {
+                return ChangeWeapon(weapon, line.Affinity.Trim(), field, line.Change.Trim());
+            }
+            if (line.Affinity.Trim().Length > 0)
+            {
+                throw new InvalidDataException("attacks are the same for every affinity, so leave Affinity blank.");
+            }
+
+            // This weapon's own copies of the attacks, each once, however many of the line's attacks share it
+            var attacks = new HashSet<Param.Row>();
+            var bullets = new HashSet<Param.Row>();
+            foreach (int judge in JudgesOf(weapon, part))
+            {
+                Collect(weapon, OwnBehavior(weapon, judge), attacks, bullets);
+            }
+
+            const string bulletPrefix = "Bullet.";
+            bool onBullets = field.StartsWith(bulletPrefix, StringComparison.OrdinalIgnoreCase);
+            return $"{part} " + Change(onBullets ? _bullets : _attacks, onBullets ? bullets : attacks,
+                onBullets ? field[bulletPrefix.Length..] : field, line.Change.Trim(), AttackGroups);
+        }
+
+        private Weapon Get(int id)
+        {
+            if (_known.TryGetValue(id, out Weapon? weapon))
+            {
+                return weapon;
+            }
+            List<Param.Row> rows = Enumerable.Range(0, Affinities.Length)
+                .Select(affinity => _weapons.Find(id + affinity * 100)).OfType<Param.Row>().ToList();
+            if (rows.Count == 0 || rows[0].ID != id)
+            {
+                throw new InvalidDataException($"EquipParamWeapon has no row {id}.");
+            }
+            weapon = new Weapon { Id = id, Rows = rows, Variation = _weapons.Int(rows[0], "behaviorVariationId") };
+            _known[id] = weapon;
+            return weapon;
+        }
+
+        // ---------- The weapon itself ----------
+
+        private string ChangeWeapon(Weapon weapon, string affinity, string field, string change)
+        {
+            List<Param.Row> rows = weapon.Rows;
+            if (affinity.Length > 0)
+            {
+                int index = Array.FindIndex(Affinities, a => a.Equals(affinity, StringComparison.OrdinalIgnoreCase));
+                if (index < 0)
+                {
+                    throw new InvalidDataException($"'{affinity}' isn't an affinity ({string.Join(", ", Affinities)}).");
+                }
+                rows = rows.Where(row => row.ID == weapon.Id + index * 100).ToList();
+                if (rows.Count == 0)
+                {
+                    throw new InvalidDataException($"it has no {affinity} version.");
+                }
+            }
+
+            string what = affinity.Length > 0 ? affinity + " " : "";
+            if (field.Equals("add effect", StringComparison.OrdinalIgnoreCase))
+            {
+                int effect = int.Parse(change.TrimStart('='), CultureInfo.InvariantCulture);
+                foreach (Param.Row row in rows)
+                {
+                    _weapons.Set(row, FreeEffectSlot(row), effect);
+                }
+                return $"{what}effect {effect} added";
+            }
+            return what + Change(_weapons, rows, field, change, WeaponGroups);
+        }
+
+        // A slot for an on-hit effect: empty, and not one whose effect ID the upgrade level moves (as Cold's frost does)
+        private string FreeEffectSlot(Param.Row row)
+        {
+            int type = _weapons.Int(row, "reinforceTypeId");
+            Param.Row? top = _reinforce.Find(type + 25) ?? _reinforce.Find(type + 10);
+            for (int slot = 0; slot < 3; slot++)
+            {
+                string field = $"spEffectBehaviorId{slot}";
+                if (_weapons.Int(row, field) == -1 && (top == null || _reinforce.Int(top, $"spEffectId{slot + 1}") == 0))
+                {
+                    return field;
+                }
+            }
+            throw new InvalidDataException($"row {row.ID} has no free on-hit effect slot.");
+        }
+
+        // ---------- Its attacks ----------
+
+        private List<int> JudgesOf(Weapon weapon, string part)
+        {
+            List<int> judges;
+            if (Moves.TryGetValue(part, out int[]? move))
+            {
+                judges = move.Where(judge => Lookup(weapon, judge) != null).ToList();
+            }
+            else if (part.Equals("normal attacks", StringComparison.OrdinalIgnoreCase))
+            {
+                int own = RowId(NormalAttacks * 1000, weapon.Variation), shared = RowId(NormalAttacks * 1000, ClassOf(weapon.Variation));
+                judges = _behaviors.Rows.Select(row => row.ID)
+                    .Where(id => (id >= own && id < own + 1000) || (id >= shared && id < shared + 1000))
+                    .Select(id => id % 1000).Distinct().Order().ToList();
+            }
+            else if (part.Equals("skill", StringComparison.OrdinalIgnoreCase))
+            {
+                int skill = _weapons.Int(weapon.Rows[0], "swordArtsParamId");
+                judges = _skills.TryGetValue(skill, out WeaponSkillRow? row)
+                    ? ParseJudges(row.Attacks).Where(judge => Lookup(weapon, judge) != null).ToList()
+                    : throw new InvalidDataException($"its skill ({skill}) isn't in {SkillsFile} yet.");
+            }
+            else if (part.StartsWith("attack ", StringComparison.OrdinalIgnoreCase))
+            {
+                judges = ParseJudges(part["attack ".Length..]);
+            }
+            else
+            {
+                throw new InvalidDataException($"'{part}' isn't a Part (weapon, R1, R2, charged R2, normal attacks, skill, attack <IDs>).");
+            }
+            return judges.Count > 0 ? judges : throw new InvalidDataException($"it has no attacks for '{part}'.");
+        }
+
+        private static List<int> ParseJudges(string text) => text
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(id => int.Parse(id, CultureInfo.InvariantCulture)).ToList();
+
+        private static int ClassOf(int variation) => variation / 100 * 100;
+
+        // Judges under 1000 are normal attacks (group 1). From 3000 up, the thousands are the group.
+        private static int RowId(int judge, int variation) =>
+            checked((judge < 1000 ? NormalAttacks : judge / 1000) * 100000000 + variation * 1000 + judge % 1000);
+
+        private Param.Row? Lookup(Weapon weapon, int judge) =>
+            _behaviors.Find(RowId(judge, weapon.Variation))
+            ?? _behaviors.Find(RowId(judge, ClassOf(weapon.Variation)))
+            ?? _behaviors.Find(RowId(judge, 0));
+
+        // The weapon's own BehaviorParam_PC row for an attack, pointing at its own copies of what the attack does
+        private Param.Row OwnBehavior(Weapon weapon, int judge)
+        {
+            if (weapon.Behaviors.TryGetValue(judge, out Param.Row? own))
+            {
+                return own;
+            }
+            TakeVariation(weapon);
+            Param.Row source = Lookup(weapon, judge) ?? throw new InvalidDataException($"it has no attack {judge}.");
+            int id = RowId(judge, weapon.Variation);
+            own = source.ID == id ? source : _behaviors.Copy(source, id);
+            _behaviors.Set(own, "variationId", weapon.Variation);
+
+            int refersTo = _behaviors.Int(own, "refId");
+            Param.Row? copy = _behaviors.Int(own, "refType") switch
+            {
+                0 => OwnAttack(weapon, refersTo),
+                1 => OwnBullet(weapon, refersTo),
+                _ => null,
+            };
+            if (copy != null)
+            {
+                _behaviors.Set(own, "refId", copy.ID);
+            }
+            weapon.Behaviors[judge] = own;
+            return own;
+        }
+
+        // Gives the weapon a behavior variation no other weapon uses, with everything its old one had. It stays in the
+        // same hundred, so attacks it has no row for still come from its class.
+        private void TakeVariation(Weapon weapon)
+        {
+            if (weapon.OwnsVariation)
+            {
+                return;
+            }
+            weapon.OwnsVariation = true;
+            int old = weapon.Variation, shared = ClassOf(old);
+            var mine = weapon.Rows.Select(row => row.ID).ToHashSet();
+            bool alone = old != shared
+                && _weapons.Rows.All(row => mine.Contains(row.ID) || _weapons.Int(row, "behaviorVariationId") != old);
+            if (alone)
+            {
+                return;
+            }
+
+            int variation = Enumerable.Range(shared + 1, 99).Reverse().FirstOrDefault(v => !_usedVariations.Contains(v));
+            if (variation == 0)
+            {
+                throw new InvalidDataException($"behavior variations {shared + 1} to {shared + 99} are all in use.");
+            }
+            _usedVariations.Add(variation);
+            weapon.Variation = variation;
+            foreach (Param.Row row in weapon.Rows)
+            {
+                _weapons.Set(row, "behaviorVariationId", variation);
+            }
+            if (old == shared)
+            {
+                return; // it had no rows of its own
+            }
+            foreach (Param.Row row in _behaviors.Rows.Where(r => r.ID % 100000000 / 1000 == old).ToList())
+            {
+                Param.Row copy = _behaviors.Copy(row, row.ID + (variation - old) * 1000);
+                _behaviors.Set(copy, "variationId", variation);
+            }
+        }
+
+        private Param.Row? OwnAttack(Weapon weapon, int id)
+        {
+            if (id <= 0)
+            {
+                return null;
+            }
+            if (!weapon.Attacks.TryGetValue(id, out Param.Row? own) && _attacks.Find(id) is { } source)
+            {
+                weapon.Attacks[id] = own = _attacks.Copy(source);
+            }
+            return own;
+        }
+
+        // Bullets fire more bullets, on hit and at intervals; the whole chain is copied
+        private Param.Row? OwnBullet(Weapon weapon, int id)
+        {
+            if (id <= 0)
+            {
+                return null;
+            }
+            if (weapon.Bullets.TryGetValue(id, out Param.Row? own) || _bullets.Find(id) is not { } source)
+            {
+                return own;
+            }
+            weapon.Bullets[id] = own = _bullets.Copy(source);
+            if (OwnAttack(weapon, _bullets.Int(own, "atkId_Bullet")) is { } attack)
+            {
+                _bullets.Set(own, "atkId_Bullet", attack.ID);
+            }
+            foreach (string next in NextBullets)
+            {
+                if (OwnBullet(weapon, _bullets.Int(own, next)) is { } bullet)
+                {
+                    _bullets.Set(own, next, bullet.ID);
+                }
+            }
+            return own;
+        }
+
+        private static readonly string[] NextBullets = { "HitBulletID", "intervalCreateBulletId" };
+
+        // Every attack and bullet row an own behavior row leads to
+        private void Collect(Weapon weapon, Param.Row behavior, HashSet<Param.Row> attacks, HashSet<Param.Row> bullets)
+        {
+            int id = _behaviors.Int(behavior, "refId");
+            switch (_behaviors.Int(behavior, "refType"))
+            {
+                case 0 when _attacks.Find(id) is { } attack:
+                    attacks.Add(attack);
+                    break;
+                case 1:
+                    Follow(id);
+                    break;
+            }
+
+            void Follow(int bulletId)
+            {
+                if (_bullets.Find(bulletId) is not { } bullet || !bullets.Add(bullet))
+                {
+                    return;
+                }
+                if (weapon.Attacks.Values.FirstOrDefault(a => a.ID == _bullets.Int(bullet, "atkId_Bullet")) is { } attack)
+                {
+                    attacks.Add(attack);
+                }
+                foreach (string next in NextBullets)
+                {
+                    Follow(_bullets.Int(bullet, next));
+                }
+            }
+        }
+
+        // ---------- Values ----------
+
+        private static string Change(Table table, IReadOnlyCollection<Param.Row> rows, string field, string change,
+            IReadOnlyDictionary<string, string[]> groups)
+        {
+            if (rows.Count == 0)
+            {
+                throw new InvalidDataException("nothing here has that field.");
+            }
+            bool percent = change.EndsWith('%');
+            bool grouped = groups.TryGetValue(field, out string[]? fields);
+            fields ??= new[] { field };
+            if (grouped && !percent)
+            {
+                throw new InvalidDataException($"'{field}' takes a percentage, like +15%. For a set amount, name the exact field.");
+            }
+
+            string number = change.TrimStart('=').TrimEnd('%');
+            if (change.Length == 0 || !"+-=".Contains(change[0])
+                || !double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount))
+            {
+                throw new InvalidDataException($"'{change}' isn't a Change (+15%, -10%, +15, -5 or =value).");
+            }
+
+            var seen = new List<string>();
+            foreach (Param.Row row in rows)
+            {
+                foreach (string name in fields)
+                {
+                    double before = table.Number(row, name);
+                    double after = percent ? before * (1 + amount / 100) : change[0] == '=' ? amount : before + amount;
+                    if (after == before)
+                    {
+                        continue;
+                    }
+                    table.Set(row, name, after);
+                    seen.Add($"{before:0.##} to {table.Number(row, name):0.##}");
+                }
+            }
+            if (seen.Count == 0)
+            {
+                throw new InvalidDataException($"'{field} {change}' changes nothing.");
+            }
+            List<string> values = seen.Distinct().ToList();
+            return $"{field} {change} ({string.Join(", ", values.Take(4))}{(values.Count > 4 ? ", ..." : "")})";
+        }
+    }
+}

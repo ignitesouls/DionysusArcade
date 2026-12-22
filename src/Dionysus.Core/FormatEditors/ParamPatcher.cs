@@ -220,7 +220,7 @@ public static class ParamPatcher
 
     // Converts text to the exact type the field stores. Each result is cast to object on its own,
     // so the value keeps its precise type (a byte stays a byte, not an int).
-    private static object ParseValue(Param.Column column, string text)
+    internal static object ParseValue(Param.Column column, string text)
     {
         CultureInfo c = CultureInfo.InvariantCulture;
         text = text.Trim();
@@ -252,7 +252,7 @@ public static class ParamPatcher
         return csv.GetRecords<PatchLine>().ToList();
     }
 
-    private static Dictionary<string, PARAMDEF> LoadDefs(string folder)
+    internal static Dictionary<string, PARAMDEF> LoadDefs(string folder)
     {
         var defs = new Dictionary<string, PARAMDEF>();
         foreach (string path in Directory.GetFiles(folder, "*.xml"))

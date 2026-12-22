@@ -14,6 +14,7 @@ namespace Dionysus.Core.Modules;
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
+    private const string BuffsKey = "patch_sets.ignite_2v2_buffs";
 
     private static readonly (string Key, string Name)[] Sets =
     {
@@ -28,6 +29,8 @@ public sealed class PatchSetModule : IModule
     {
         new BoolOption("patch_sets.ignite_2v2", "Ignite 2v2 DLC race", false,
             "The Ignite 2v2 DLC race format's param, text and event changes."),
+        new BoolOption(BuffsKey, "Ignite 2v2 buffed weapons", false,
+            "Official seeds only: the buffed weapon pool in PatchSets/ignite_2v2/weapon_buffs.csv. Needs the race format on."),
     };
 
     public bool IsActive(OptionSet options) => Sets.Any(s => options.GetBool(s.Key));
@@ -88,4 +91,8 @@ public sealed class PatchSetModule : IModule
 
     public IEnumerable<string> PatchSets(OptionSet options) =>
         Sets.Where(s => options.GetBool(s.Key)).Select(s => s.Name);
+
+    // Weapon buffs are part of the Ignite set, on their own option
+    public IEnumerable<string> WeaponBuffSets(OptionSet options) =>
+        options.GetBool("patch_sets.ignite_2v2") && options.GetBool(BuffsKey) ? new[] { "ignite_2v2" } : Array.Empty<string>();
 }

@@ -25,13 +25,14 @@ $Event(11107950, Default, function() {
 // Ignite 2v2: looting the Hole-Laden Necklace location opens Metyr and sends Ymir away from his chair
 $Event(11107961, Default, function() {
     WaitFor(EventFlag(400660));          // the Hole-Laden Necklace location was looted
-    SetEventFlagID(11109791, ON);        // Deposit Ymir's Bell Bearing at Twin Maiden Husks
+    SetEventFlagID(11109791, ON);        // Ymir's wares at the Twin Maiden Husks
     SetEventFlagID(2050400600, ON);      // the two flags common event 9440 waits for
     SetEventFlagID(2053460600, ON);
     SetEventFlagID(2051459230, ON);      // with both ruins, common event 4859 keeps 2051459217 on at every load
     SetEventFlagID(2051459217, ON);      // Ymir leaves the chair right away (map event 2051450713)
-    SetEventFlagID(11109791, ON);                         // Ymir's wares at the Twin Maiden Husks
-    DisplayBlinkingMessageWithPriority(30201, 1, false);  // says so
+    if (!EventFlag(11109791)) {
+        DisplayBlinkingMessageWithPriority(30201, 1, false);  // once: the flag below is still off the first time
+    }
 });
 
 // Ignite 2v2: Jori's arena unlocks the Manse Hall grace, and says so
@@ -39,7 +40,9 @@ $Event(11107960, Default, function() {
     EndIf(EventFlag(72801));
     WaitFor(EventFlag(2052430800));
     SetEventFlagID(72801, ON);
-    DisplayBlinkingMessageWithPriority(30200, 1, false);
+    if (!EventFlag(11107960)) {
+        DisplayBlinkingMessageWithPriority(30200, 1, false);
+    }
 });
 
 // Ignite 2v2 special items: awards one check's items once, after the check's flag is set

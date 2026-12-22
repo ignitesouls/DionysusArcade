@@ -1,0 +1,20 @@
+Patch set: ignite_2v2   Seeds: 20000 (from 1)   Build seed prefix: dionysus-v0.4
+Checks: 39 (39 may hold a shard, 13 may hold O Mother)
+Per seed: 15 Kindling Shards, 50 Scadutree Fragments, 44 Golden Seeds
+
+Kindling Shard at a check:
+  checks that can't hold O Mother: expected 39.47%, seen 39.00% to 40.13%
+  checks that can hold O Mother:   expected 36.44%, seen 35.54% to 37.29%
+O Mother at a check that can hold it: expected 7.69%, seen 7.25% to 8.13%
+Shard checks shared with the previous seed: 5.77 on average (about 5.78 if seeds are unrelated)
+
+Shards per seed by region:
+  Scadu Altus: 6.31 (17 checks)
+  Jagged Peak: 2.37 (6 checks)
+  Cerulean Coast: 1.58 (4 checks)
+  Gravesite Plain: 1.58 (4 checks)
+  Recluses' River: 1.18 (3 checks)
+  Hinterlands: 1.17 (3 checks)
+  Ancient Ruins of Rauh: 0.79 (2 checks)
+
+Every check is within 4 standard errors of what the rules give.

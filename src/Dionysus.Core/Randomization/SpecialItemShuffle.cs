@@ -13,6 +13,9 @@ namespace Dionysus.Core.Randomization;
 // (for the overlay's seed_data.bin)
 public sealed record SpecialItemResult(List<string> Report, List<uint> ShardCheckFlags, uint OMotherCheckFlag);
 
+// Where the shuffle put things: per check (in shuffle_checks.csv order), how many of each item; and O Mother's check
+public sealed record SpecialItemDeal(List<Dictionary<int, int>> Counts, int OMother);
+
 public sealed record ShuffleCheck(string Id, string Check, string Region, uint Flag, int? Scaling,
     bool KeyItem, bool OMother, bool Kindling, string? Note);
 
@@ -32,11 +35,11 @@ public static class SpecialItemShuffle
     public const string ChecksFile = "shuffle_checks.csv";
     public const uint AwardEventId = 11107970;
 
-    private const int YmirsBellBearing = 2008901;   // taken out, never dealt
-    private const int OMother = 2009004;
-    private const int KindlingShard = 2008021;      // Matt's shards reuse Messmer's Kindling's ID
-    private const int ScadutreeFragment = 2010000;
-    private const int GoldenSeed = 10010;
+    public const int YmirsBellBearing = 2008901;    // taken out, never dealt
+    public const int OMother = 2009004;
+    public const int KindlingShard = 2008021;       // Matt's shards reuse Messmer's Kindling's ID
+    public const int ScadutreeFragment = 2010000;
+    public const int GoldenSeed = 10010;
 
     private const int GoodsCategory = 1;            // ItemLotParam lotItemCategory for goods
     private const int GoodsEquipType = 3;           // ShopLineupParam equipType for goods
@@ -54,9 +57,12 @@ public static class SpecialItemShuffle
     private const uint FirstOMotherLocationFlag = 1056458100;
 
     // Also the order each check's chain lists them in
-    private static readonly int[] Items = { YmirsBellBearing, OMother, KindlingShard, ScadutreeFragment, GoldenSeed };
+    public static readonly int[] Items = { YmirsBellBearing, OMother, KindlingShard, ScadutreeFragment, GoldenSeed };
 
-    private static string NameOf(int item) => item switch
+    // The random numbers the build deals with, for a set and a build seed's random numbers
+    public static string RngKey(string setName) => setName + "_special_items";
+
+    public static string NameOf(int item) => item switch
     {
         YmirsBellBearing => "Ymir's Bell Bearing",
         OMother => "O Mother",
@@ -65,13 +71,20 @@ public static class SpecialItemShuffle
         _ => "Golden Seed",
     };
 
-    public static SpecialItemResult Apply(BuildContext context, string setDir, string setName)
+    // A patch set's checks. A check with no Scaling and no KeyItem fails here, whatever the seed.
+    public static List<ShuffleCheck> LoadChecks(string setDir)
     {
         List<ShuffleCheck> checks = CsvReaderUtils.Read<ShuffleCheck>(Path.Combine(setDir, ChecksFile));
         foreach (ShuffleCheck check in checks)
         {
-            _ = Weight(check); // a check with no Scaling and no KeyItem fails here, whatever the seed
+            _ = Weight(check);
         }
+        return checks;
+    }
+
+    public static SpecialItemResult Apply(BuildContext context, string setDir, string setName)
+    {
+        List<ShuffleCheck> checks = LoadChecks(setDir);
         RequireAwardEvent(setDir);
 
 
@@ -90,45 +103,10 @@ public static class SpecialItemShuffle
         RemoveFromShops(context.Params.ShopLineup, taken);
 
         // 2. Deal them out
-        Random rng = context.Rng(setName + "_special_items");
-        List<Dictionary<int, int>> counts = checks.Select(check => Items.ToDictionary(item => item, item => 0)).ToList();
+        SpecialItemDeal deal = Deal(checks, taken, context.Rng(RngKey(setName)));
+        List<Dictionary<int, int>> counts = deal.Counts;
+        int oMother = deal.OMother;
         List<int> all = Enumerable.Range(0, checks.Count).ToList();
-
-        // a. O Mother: exactly one, however many copies the seed had
-        List<int> oMotherChecks = all.Where(i => checks[i].OMother).ToList();
-        if (oMotherChecks.Count == 0)
-        {
-            throw new InvalidDataException($"No check in {ChecksFile} may hold O Mother.");
-        }
-        int oMother = oMotherChecks[rng.Next(oMotherChecks.Count)];
-        counts[oMother][OMother] = 1;
-
-        // b. Kindling Shards
-        List<int> shardChecks = all.Where(i => checks[i].Kindling && i != oMother).ToList();
-        if (taken[KindlingShard] > shardChecks.Count)
-        {
-            throw new InvalidDataException(
-                $"The seed has {taken[KindlingShard]} Kindling Shards, but only {shardChecks.Count} checks can hold one.");
-        }
-        foreach (int i in RandomPick.From(shardChecks, taken[KindlingShard], rng))
-        {
-            counts[i][KindlingShard] = 1;
-        }
-
-        // c. Scadutree Fragments
-        if (taken[ScadutreeFragment] < checks.Count)
-        {
-            throw new InvalidDataException(
-                $"The seed has {taken[ScadutreeFragment]} Scadutree Fragments, but every one of the {checks.Count} checks needs one.");
-        }
-        foreach (int i in all)
-        {
-            counts[i][ScadutreeFragment] = 1;
-        }
-        Deal(ScadutreeFragment, taken[ScadutreeFragment] - checks.Count, MaxFragments);
-
-        // d. Golden Seeds
-        Deal(GoldenSeed, taken[GoldenSeed], MaxSeeds);
 
         // 3. One lot chain and one event line per check
         int highest = map.Rows.Max(r => r.ID);
@@ -201,9 +179,56 @@ public static class SpecialItemShuffle
         };
         List<uint> shardFlags = all.Where(i => counts[i][KindlingShard] > 0).Select(i => checks[i].Flag).ToList();
         return new SpecialItemResult(report, shardFlags, checks[oMother].Flag);
+    }
+
+    // Step 2 on its own, so the stats tool can run it for thousands of seeds. taken: how many of each item the seed
+    // had. The order the random numbers are drawn in decides every seed's result, so keep it as it is.
+    public static SpecialItemDeal Deal(IReadOnlyList<ShuffleCheck> checks, IReadOnlyDictionary<int, int> taken, Random rng)
+    {
+        List<Dictionary<int, int>> counts = checks.Select(check => Items.ToDictionary(item => item, item => 0)).ToList();
+        List<int> all = Enumerable.Range(0, checks.Count).ToList();
+        int Taken(int item) => taken.TryGetValue(item, out int n) ? n : 0;
+
+        // a. O Mother: exactly one, however many copies the seed had
+        List<int> oMotherChecks = all.Where(i => checks[i].OMother).ToList();
+        if (oMotherChecks.Count == 0)
+        {
+            throw new InvalidDataException($"No check in {ChecksFile} may hold O Mother.");
+        }
+        int oMother = oMotherChecks[rng.Next(oMotherChecks.Count)];
+        counts[oMother][OMother] = 1;
+
+        // b. Kindling Shards: at most one per check, never at the O Mother check
+        List<int> shardChecks = all.Where(i => checks[i].Kindling && i != oMother).ToList();
+        if (Taken(KindlingShard) > shardChecks.Count)
+        {
+            throw new InvalidDataException(
+                $"The seed has {Taken(KindlingShard)} Kindling Shards, but only {shardChecks.Count} checks can hold one.");
+        }
+        foreach (int i in RandomPick.From(shardChecks, Taken(KindlingShard), rng))
+        {
+            counts[i][KindlingShard] = 1;
+        }
+
+        // c. Scadutree Fragments: one at every check, the rest by weight
+        if (Taken(ScadutreeFragment) < checks.Count)
+        {
+            throw new InvalidDataException(
+                $"The seed has {Taken(ScadutreeFragment)} Scadutree Fragments, but every one of the {checks.Count} checks needs one.");
+        }
+        foreach (int i in all)
+        {
+            counts[i][ScadutreeFragment] = 1;
+        }
+        DealByWeight(ScadutreeFragment, Taken(ScadutreeFragment) - checks.Count, MaxFragments);
+
+        // d. Golden Seeds, by weight
+        DealByWeight(GoldenSeed, Taken(GoldenSeed), MaxSeeds);
+
+        return new SpecialItemDeal(counts, oMother);
 
         // Adds `count` of an item one at a time, each to a check picked by weight among those with fewer than `max`
-        void Deal(int item, int count, int max)
+        void DealByWeight(int item, int count, int max)
         {
             for (int n = 0; n < count; n++)
             {

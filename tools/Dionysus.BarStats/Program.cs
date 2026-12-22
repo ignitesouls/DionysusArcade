@@ -2,6 +2,8 @@
 // Generates thousands of BAR seeds for one configuration (nothing is written but the report) and measures them:
 // how often each boss lands in each arena, how often each boss is used, moods, seed scores, majors, and how much
 // one seed resembles the next. Run it twice (say, BAR's engine and Dionysus's) and compare the summaries.
+// When the configuration has "Randomize Regular Enemies to certain NPC fights" on, it also measures how often each
+// regular enemy lands in each NPC fight (npc_fights.csv).
 //
 // Use absolute paths:
 //   Dionysus.BarStats --resources <repo>\src\Dionysus.App\Resources
@@ -14,6 +16,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
 using BossArenaRandomizer.Core;
 using Dionysus.Bar;
 using Dionysus.Core.Rando;
@@ -67,6 +70,12 @@ try
         _ => throw new ArgumentException("--engine must be config, bar or dionysus."),
     };
 
+    // NPC fights, from the same BAR data folder
+    NpcFightEnemies? npcFights = setup.Config.RandomizeRegularEnemiesToNpcFights
+        ? JsonSerializer.Deserialize<NpcFightEnemies>(File.ReadAllText(Path.Combine(Required("bar"), "Data", NpcFightEnemies.FileName)))
+        : null;
+    string[] fightIds = npcFights?.NpcFights.Keys.ToArray() ?? Array.Empty<string>();
+
     SelectedPairingGraph graph = DionysusBarGenerator.BuildGraph(setup.Arenas, setup.Bosses, setup.ArenaIds, setup.BossIds,
         setup.PairingPresetPath);
     int arenaCount = graph.ArenaIds.Length, bossCount = graph.BossIds.Length;
@@ -97,9 +106,13 @@ try
             {
                 bossAt[arenaIndex[pair.ArenaId.Value]] = bossIndex[pair.BossId.Value];
             }
+            // The same call a build makes; it has its own random numbers, so it never changes the bosses
+            string[] npcEnemyAt = npcFights == null ? Array.Empty<string>()
+                : npcFights.Place(seed).Select(p => p.BossId.Value).ToArray();
             seeds[i] = new SeedResult(seed, bossAt,
                 Note(notes, "Mood: ") ?? "",
-                double.TryParse(Note(notes, "Seed score: "), NumberStyles.Float, CultureInfo.InvariantCulture, out double s) ? s : double.NaN);
+                double.TryParse(Note(notes, "Seed score: "), NumberStyles.Float, CultureInfo.InvariantCulture, out double s) ? s : double.NaN,
+                npcEnemyAt);
         }
         catch (Exception ex)
         {
@@ -183,6 +196,31 @@ try
     {
         summary.Add($"  {pairCounts[a, b] / (double)done.Length,6:P1}  {graph.BossNames[b]} in {graph.ArenaNames[a]}");
     }
+    // NPC fights: every regular enemy should come up about equally often in every fight
+    var npcRows = new List<string>();
+    if (npcFights != null)
+    {
+        int enemyCount = npcFights.RegularEnemies.Count;
+        double even = 1.0 / enemyCount;
+        summary.Add("");
+        summary.Add($"NPC fights: {fightIds.Length} fights, {enemyCount} regular enemies (even would be {even:P2} each)");
+        for (int f = 0; f < fightIds.Length; f++)
+        {
+            Dictionary<string, int> placed = npcFights.RegularEnemies.Keys.ToDictionary(id => id, _ => 0);
+            foreach (SeedResult seed in done)
+            {
+                placed[seed.NpcEnemyAt[f]]++;
+            }
+            double[] shares = placed.Values.Select(c => c / (double)done.Length).OrderBy(x => x).ToArray();
+            summary.Add($"  {npcFights.NpcFights[fightIds[f]]}: lowest {shares[0]:P2}, median {shares[shares.Length / 2]:P2}, "
+                + $"highest {shares[^1]:P2}; never placed: {placed.Values.Count(c => c == 0)}");
+            npcRows.AddRange(placed.OrderByDescending(kv => kv.Value).Select(kv =>
+                $"{Q(npcFights.NpcFights[fightIds[f]])},{Q(npcFights.RegularEnemies[kv.Key])},{kv.Key},{kv.Value},"
+                + (kv.Value / (double)done.Length).ToString("0.0000", CultureInfo.InvariantCulture)));
+        }
+        summary.Add($"  With {done.Length} seeds, a share within about {2 * Math.Sqrt(even * (1 - even) / done.Length):P2} of even is normal");
+    }
+
     if (!failures.IsEmpty)
     {
         summary.Add("");
@@ -207,6 +245,10 @@ try
             $"{Q(graph.BossNames[b])},{bossUsed[b]},{(bossUsed[b] / (double)done.Length).ToString("0.0000", CultureInfo.InvariantCulture)},"
             + $"{majorIds.Contains(graph.BossIds[b])},{bossById[graph.BossIds[b]].dlc},{bossById[graph.BossIds[b]].type}")
         .Prepend("Boss,Placed,PerSeed,Major,Dlc,Type"));
+    if (npcRows.Count > 0)
+    {
+        File.WriteAllLines(Path.Combine(outDir, "npc_fights.csv"), npcRows.Prepend("Fight,Enemy,EnemyId,Count,Share"));
+    }
 
     summary.ForEach(Console.WriteLine);
     Console.WriteLine($"\nReport written to {outDir}");
@@ -240,4 +282,4 @@ static void Apply(DionysusBarSettings settings, string change)
     property.SetValue(settings, converted);
 }
 
-sealed record SeedResult(int Seed, int[] BossAt, string Mood, double Score);
+sealed record SeedResult(int Seed, int[] BossAt, string Mood, double Score, string[] NpcEnemyAt);

@@ -1,44 +1,97 @@
 Weapon,Affinity,Part,Field,Change,Note
-Celebrant's Cleaver,,charged R2,damage,+15%,"Starting value, to tune"
-Iron Cleaver,,charged R2,damage,+15%,"Starting value, to tune"
-Icerind Hatchet,,skill,damage,+15%,"Starting value, to tune. Its own Hoarfrost Stomp: no other weapon changes"
-Stormhawk Axe,,,,,
-Death Knight's Twin Axes,,,,,
-Beast Claw,,,,,
-Red Bear's Claw,,skill,damage,+15%,"Starting value, to tune. Red Bear Hunt"
-Morgott's Cursed Sword,,,,,
-Black Knife,,,,,
-Thiollier's Hidden Needle,,,,,
-Grafted Dragon,,,,,
-Golem Fist,,,,,
-Veteran's Prosthesis,,,,,
-Golden Order Flail,,,,,
-Spear of the Impaler,,R2,damage,+15%,"Starting value, to tune"
-Spear of the Impaler,,charged R2,damage,+15%,"Starting value, to tune"
-Serpent-Hunter,,,,,
-Mohgwyn's Sacred Spear,,,,,
-Marais Executioner's Sword,,,,,
-Monk's Flamemace,,charged R2,damage,+15%,"Starting value, to tune"
-Monk's Flamemace,Flame Art,weapon,attackBaseFire,+10%,"Starting value, to tune"
-Monk's Flamemace,Flame Art,weapon,correctFaith,+15,"Starting value, to tune"
-Monk's Flamemace,Fire,weapon,attackBaseFire,+10%,"Starting value, to tune"
-Monk's Flamemace,Fire,weapon,correctStrength,+15,"Starting value, to tune"
-Dryleaf Arts,,normal attacks,damage,+10%,"Starting value, to tune. Everything except the skill"
-Dane's Footwork,,normal attacks,damage,+10%,"Starting value, to tune. Everything except the skill"
-Star-Lined Sword,,weapon,add effect,6701,"Frost buildup 60 (6700 is 55, 6702 is 65, 6703 is 70)"
-Rellana's Twin Blades,,,,,
-Milady,,,,,
-Leda's Sword,,,,,
-Idus Sword,,,,,
-Firespark Perfume Bottle,,,,,
-Chilling Perfume Bottle,,,,,
-Frenzyflame Perfume Bottle,,,,,
-Lightning Perfume Bottle,,,,,
-Deadly Poison Perfume Bottle,,,,,
-Halo Scythe,,,,,
-Obsidian Lamina,,,,,
-Sword of Night and Flame,,,,,
-Coded Sword,,,,,
-Cleanrot Knight's Sword,,,,,
-Black Steel Twinblade,,,,,
-Hoslow's Petal Whip,,,,,
+Celebrant's Cleaver,,charged R2,damage,+30%,
+Iron Cleaver,,charged R2,damage,+30%,
+Icerind Hatchet,,,,,Hoarfrost Stomp's 1.02 damage: needs the 1.02 regulation
+Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer Soldier's Axe"
+Stormhawk Axe,,weapon,correctAgility,=0,Heavy has no Dex scaling
+Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe
+Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,Rosus' Axe has 72 magic
+Death Knight's Twin Axes,,weapon,correctStrength,=50,
+Death Knight's Twin Axes,,weapon,correctAgility,=22,
+Death Knight's Twin Axes,,weapon,correctFaith,=45,Rosus' Axe's Int
+Death Knight's Twin Axes,,attack 200;210;220;230;240;250,stance,+50%,The paired light chain
+Beast Claw,,weapon,swap effect,6400 > 87000000,Bleed 45 to 100
+Beast Claw,,weapon,swap effect,6406 > 87000001,"Cold, Poison, Occult: bleed 38 to 84"
+Beast Claw,,weapon,swap effect,107500 > 107700,Cold: Watchdog's Greatsword's frost
+Beast Claw,,weapon,swap effect,106000 > 106200,Poison: Watchdog's Greatsword's poison
+Beast Claw,,weapon,swap effect,105050 > 105250,Blood: Watchdog's Greatsword's bleed
+Red Bear's Claw,,skill,FP L2,=2,
+Red Bear's Claw,,skill,FP R2,=2,
+Red Bear's Claw,,skill,damage,+50%,
+Morgott's Cursed Sword,,weapon,attackBasePhysics,=141,Bloodhound's Fang
+Morgott's Cursed Sword,,weapon,correctLuck,=41,Bloodhound's Fang's Str
+Black Knife,,weapon,attackBaseFire,=27,"66 at max, like Black Flame Blade's 65"
+Black Knife,,weapon,add effect,1626001,Black Flame Blade's burn
+Black Knife,,weapon,residentSpEffectId,=87000020,"The flame, look only. To test, also in the left hand"
+Thiollier's Hidden Needle,,skill,FP L2,=9,
+Thiollier's Hidden Needle,,skill,stance,=18,
+Thiollier's Hidden Needle,,skill,motion value,=187,Impaling Thrust. Sleeping enemies still take 6.5% of their HP + 300 on top
+Grafted Dragon,,skill,damage,+50%,"Starting value, towards Devonia's Vortex"
+Grafted Dragon,,skill,stance,+100%,"Starting value, towards Devonia's Vortex"
+Golem Fist,,charged R2,stamina cost,-50%,Starting value: the sheet has no number
+Veteran's Prosthesis,,skill,FP L2,=5,The follow-up is free in vanilla too
+Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, as Bloodhound's Finesse"
+Veteran's Prosthesis,,attack 3900;3910,stance,=20,The follow-up already does 25
+Golden Order Flail,,skill,FP L2,=8,
+Golden Order Flail,,attack 3960,motion value,=450,Tier 1
+Golden Order Flail,,attack 3960,stance,=30,Tier 1
+Golden Order Flail,,attack 3930,motion value,=600,Tier 2
+Golden Order Flail,,attack 3930,stance,=35,Tier 2
+Golden Order Flail,,attack 3900,motion value,=900,Tier 3
+Golden Order Flail,,attack 3900,stance,=40,Tier 3
+Spear of the Impaler,,attack 100;300,damage,+20%,Starting value
+Spear of the Impaler,,attack 100;300,stance,=13.75,"Two hits: 27.5 in all, as Spectral Lance"
+Spear of the Impaler,,attack 105;305,damage,+70%,"Starting value, for thrust and ice spear together"
+Spear of the Impaler,,attack 105;305,stance,=25,As Ice Spear
+Serpent-Hunter,,weapon,residentSpEffectId,=1908,The light blades from Rykard's fight
+Mohgwyn's Sacred Spear,,attack 3905;3906;3907;3915;3916;3917;3925;3926;3927,stance,+200%,"21 to 63. The Bloodflame Blade effect is in weapon_effects.csv (1627, 1629)"
+Marais Executioner's Sword,,skill,FP L2,=8,
+Marais Executioner's Sword,,skill,stance,+13.9%,36 to 41
+Monk's Flamemace,,charged R2,damage,+30%,
+Monk's Flamemace,Fire,weapon,correctStrength,=57,120 at max
+Monk's Flamemace,Flame Art,weapon,correctFaith,=52,120 at max
+Dryleaf Arts,,normal attacks,damage,+22%,Backhand Blade's base damage over this one's; everything except the skill
+Dane's Footwork,,normal attacks,damage,+22%,Backhand Blade's base damage over this one's; everything except the skill
+Star-Lined Sword,,weapon,add effect,87000010,Frost 100
+Star-Lined Sword,,weapon,spEffectMsgId1,=6601,Shows the frost in the menu
+Rellana's Twin Blades,,skill,FP L2,=5,The buff after holding the stance needs the TAE
+Rellana's Twin Blades,,skill,FP R1,=5,
+Rellana's Twin Blades,,skill,FP R2,=5,
+Milady,,weapon,swordArtsParamId,=4120,Wing Stance
+Leda's Sword,,attack 6500,stance,=17,The chop
+Leda's Sword,,attack 6502;6503;6504;6505;6506,stance,=2.2,Ten needles: 22
+Leda's Sword,,attack 6502,Bullet.spEffectIDForShooter,=20501430,Firing the needles applies Golden Grease
+Idus Sword,,attack 180;380,stance,+40,Guard counters
+Idus Sword,,weapon,residentSpEffectId,=87000040,"Twiggy Cracked Tear's glow, look only"
+Idus Sword,,weapon,residentSpEffectId1,=102000,To test: Deflecting Hardtear while equipped. May need a script edit instead
+Firespark Perfume Bottle,,weapon,swordArtsParamId,=4050,Rolling Sparks
+Firespark Perfume Bottle,,skill,FP L2,=7,
+Firespark Perfume Bottle,,skill,damage,+50%,
+Chilling Perfume Bottle,,weapon,swordArtsParamId,=4040,Wall of Sparks
+Chilling Perfume Bottle,,skill,FP L2,=7,
+Chilling Perfume Bottle,,skill,damage,+50%,
+Frenzyflame Perfume Bottle,,weapon,swordArtsParamId,=4040,Wall of Sparks
+Frenzyflame Perfume Bottle,,skill,FP L2,=7,
+Frenzyflame Perfume Bottle,,skill,damage,+50%,
+Lightning Perfume Bottle,,weapon,swordArtsParamId,=4050,Rolling Sparks
+Lightning Perfume Bottle,,skill,FP L2,=7,
+Lightning Perfume Bottle,,skill,damage,+50%,
+Deadly Poison Perfume Bottle,,weapon,add effect,87000050,Hitting a poisoned enemy makes it take 15% more damage for 5 seconds
+Halo Scythe,,weapon,saWeaponDamage,=5.5,A great katana's
+Obsidian Lamina,,weapon,attackBasePhysics,=155,Rakshasa's Great Katana
+Obsidian Lamina,,weapon,saWeaponDamage,=5.5,A greatsword's
+Obsidian Lamina,,R2,stance,+20%,A greatsword's
+Sword of Night and Flame,,skill,FP R1,=3,1.02 damage: needs the 1.02 regulation
+Sword of Night and Flame,,skill,FP R2,=3,
+Coded Sword,,attack 3900,stance,=39,
+Coded Sword,,weapon,throwAtkRate,=40,Critical 140
+Cleanrot Knight's Sword,,weapon,damage,+14%,Warped Axe's base damage
+Cleanrot Knight's Sword,,weapon,scaling,+13%,"Warped Axe's total scaling, still split over Str and Dex"
+Cleanrot Knight's Sword,,charged R2,damage,+11%,Warped Axe's
+Black Steel Twinblade,,weapon,spEffectBehaviorId2,=87000030,Heals 3% + 30 per hit
+Black Steel Twinblade,,weapon,toughnessCorrectRate,=0.1,"To test: hyperarmor. 0.015 now, 0.1 is Giant-Crusher's"
+Urumi,,charged R2,stance,=19.5,Two hits: 39 in all. The hit count is to confirm
+Urumi,,weapon,swordArtsParamId,=600,Determination
+Hoslow's Petal Whip,,weapon,swap effect,6411 > 87000002,Bleed 55 to 100
+Hoslow's Petal Whip,,weapon,swap effect,6410 > 87000003,"Cold, Poison, Occult: bleed 50 to 91"
+Hoslow's Petal Whip,,weapon,swap effect,105050 > 105250,"Blood: the highest series, 83 to 120"

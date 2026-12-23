@@ -1,0 +1,64 @@
+Param,RowId,RowName,Field,Value
+SpEffectParam,87000000,[Ignite 2v2] Beast Claw - Bleed 100,(new row),
+SpEffectParam,87000000,,(copy from),6400
+SpEffectParam,87000000,,bloodAttackPower,100
+SpEffectParam,87000001,"[Ignite 2v2] Beast Claw - Bleed 84 (Cold, Poison, Occult)",(new row),
+SpEffectParam,87000001,,(copy from),6406
+SpEffectParam,87000001,,bloodAttackPower,84
+SpEffectParam,87000002,[Ignite 2v2] Hoslow's Petal Whip - Bleed 100,(new row),
+SpEffectParam,87000002,,(copy from),6411
+SpEffectParam,87000002,,bloodAttackPower,100
+SpEffectParam,87000003,"[Ignite 2v2] Hoslow's Petal Whip - Bleed 91 (Cold, Poison, Occult)",(new row),
+SpEffectParam,87000003,,(copy from),6410
+SpEffectParam,87000003,,bloodAttackPower,91
+SpEffectParam,87000010,[Ignite 2v2] Star-Lined Sword - Frost 100,(new row),
+SpEffectParam,87000010,,(copy from),6705
+SpEffectParam,87000010,,freezeAttackPower,100
+SpEffectParam,87000020,[Ignite 2v2] Black Knife - Black flame (look only),(new row),
+SpEffectParam,87000020,,(copy from),1626000
+SpEffectParam,87000020,,effectEndurance,-1
+SpEffectParam,87000020,,iconId,-1
+SpEffectParam,87000020,,spCategory,0
+SpEffectParam,87000020,,stateInfo,0
+SpEffectParam,87000020,,isContractSpEffectLife,0
+SpEffectParam,87000020,,fireAttackPower,0
+SpEffectParam,87000020,,atkOccurrenceSpEffectId,-1
+SpEffectParam,87000020,,bAdjustFaithAblity,0
+SpEffectParam,87000020,,isExtendSpEffectLife,0
+SpEffectParam,87000030,[Ignite 2v2] Black Steel Twinblade - Heal on hit,(new row),
+SpEffectParam,87000030,,(copy from),5151200
+SpEffectParam,87000030,,changeHpRate,-3
+SpEffectParam,87000030,,changeHpPoint,-30
+SpEffectParam,87000040,[Ignite 2v2] Idus Sword - Twiggy glow (look only),(new row),
+SpEffectParam,87000040,,(copy from),511019
+SpEffectParam,87000040,,effectEndurance,-1
+SpEffectParam,87000040,,iconId,-1
+SpEffectParam,87000040,,spCategory,0
+SpEffectParam,87000040,,stateInfo,0
+SpEffectParam,87000040,,isContractSpEffectLife,0
+SpEffectParam,87000040,,eraseOnBonfireRecover,0
+SpEffectParam,87000050,[Ignite 2v2] Deadly Poison Perfume Bottle - If the target is poisoned,(new row),
+SpEffectParam,87000050,,(copy from),20001044
+SpEffectParam,87000050,,invocationConditionsStateChange1,2
+SpEffectParam,87000050,,cycleOccurrenceSpEffectId,87000051
+SpEffectParam,87000051,[Ignite 2v2] Deadly Poison Perfume Bottle - Takes 15% more damage,(new row),
+SpEffectParam,87000051,,(copy from),20001044
+SpEffectParam,87000051,,effectEndurance,5
+SpEffectParam,87000051,,invocationConditionsStateChange1,0
+SpEffectParam,87000051,,cycleOccurrenceSpEffectId,-1
+SpEffectParam,87000051,,isWaitModeDelete,0
+SpEffectParam,87000051,,dontDeleteOnDead,0
+SpEffectParam,87000051,,slashDamageCutRate,1.15
+SpEffectParam,87000051,,blowDamageCutRate,1.15
+SpEffectParam,87000051,,thrustDamageCutRate,1.15
+SpEffectParam,87000051,,neutralDamageCutRate,1.15
+SpEffectParam,87000051,,magicDamageCutRate,1.15
+SpEffectParam,87000051,,fireDamageCutRate,1.15
+SpEffectParam,87000051,,thunderDamageCutRate,1.15
+SpEffectParam,87000051,,darkDamageCutRate,1.15
+SpEffectParam,1627,,effectEndurance,60
+SpEffectParam,1627,,fireAttackPower,40
+SpEffectParam,1627,,atkOccurrenceSpEffectId,1632001
+SpEffectParam,1629,,effectEndurance,60
+SpEffectParam,1629,,fireAttackPower,40
+SpEffectParam,1629,,atkOccurrenceSpEffectId,1632001

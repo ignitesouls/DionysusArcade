@@ -21,9 +21,19 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //             normal attacks          every attack except the skill
 //             skill                   the weapon's own skill, from weapon_skills.csv
 //             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
-//   Field     weapon:   damage, scaling, add effect, or any EquipParamWeapon field
-//             attacks:  damage, poise damage, stamina damage, any AtkParam_Pc field, or Bullet.<any Bullet field>
-//   Change    +15%  -10%  +15  -5  =value   (damage, scaling and the other grouped fields take percentages only)
+//   Field     weapon:   damage, scaling, add effect, swap effect, or any EquipParamWeapon field
+//             attacks:  damage, motion value, stance, stamina damage, stamina cost, any AtkParam_Pc field, or
+//                       Bullet.<any Bullet field>
+//             skill:    all of those, plus FP L2, FP R1 and FP R2 (what the skill costs on each button)
+//   Change    +15%  -10%  +15  -5  =value   (damage, scaling and stamina damage take percentages only)
+//
+//   motion value  the percentage of the weapon's attack power a hit deals; =187 sets it on the attacks that have one
+//   stance        what the hit takes off an enemy's stance, after the weapon's own multiplier; =18 or +40 set it exactly.
+//                 Only hits that already do stance damage change. ("poise damage" is the same field.)
+//   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon
+//   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
+//
+// Effects vanilla doesn't have come from weapon_effects.csv, a param patch file (see ParamPatcher) applied first.
 //
 // An attack's rows are usually shared: with other weapons, or for a skill with everything that can carry it. So the
 // first time a line changes one of a weapon's attacks, the weapon gets its own copy of that attack: its own behavior
@@ -33,6 +43,7 @@ public static class WeaponBuffs
 {
     public const string BuffsFile = "weapon_buffs.csv";
     public const string SkillsFile = "weapon_skills.csv";
+    public const string EffectsFile = "weapon_effects.csv";
     public const int PoolSize = 39;
 
     private const int FirstNewRow = 870000000; // new AtkParam_Pc and Bullet rows; vanilla has none here
@@ -65,8 +76,22 @@ public static class WeaponBuffs
             "atkPhysCorrection", "atkMagCorrection", "atkFireCorrection", "atkThunCorrection", "atkDarkCorrection",
             "atkPhys", "atkMag", "atkFire", "atkThun", "atkDark",
         },
-        ["poise damage"] = new[] { "atkSuperArmorCorrection", "atkSuperArmor" },
         ["stamina damage"] = new[] { "atkStamCorrection", "atkStam" },
+    };
+
+    private static readonly string[] MotionValues =
+    {
+        "atkPhysCorrection", "atkMagCorrection", "atkFireCorrection", "atkThunCorrection", "atkDarkCorrection",
+    };
+
+    // Stance damage is the weapon's saWeaponDamage x the first field / 100 + the second
+    private const string StancePercent = "atkSuperArmorCorrection", StanceFlat = "atkSuperArmor";
+
+    // The skill's FP cost on each button, in SwordArtsParam
+    private static readonly Dictionary<string, string> FpFields = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["FP L1"] = "useMagicPoint_L1", ["FP L2"] = "useMagicPoint_L2",
+        ["FP R1"] = "useMagicPoint_R1", ["FP R2"] = "useMagicPoint_R2",
     };
 
     public static List<string> Apply(BND4 regulation, string setDir, string weaponNamesFile, string defsFolder)
@@ -80,7 +105,17 @@ public static class WeaponBuffs
             ids.TryAdd(item.Name.Trim(), item.ID);
         }
 
-        var editor = new Editor(regulation, ParamPatcher.LoadDefs(defsFolder), skills);
+        string effects = Path.Combine(setDir, EffectsFile);
+        if (File.Exists(effects))
+        {
+            ParamPatcher.Apply(regulation, new[] { effects }, defsFolder);
+        }
+
+        // Every weapon the file names, so a skill they share can change its FP cost
+        HashSet<int> poolIds = lines.Select(line => ids.TryGetValue(line.Weapon.Trim(), out int id) ? id : 0).ToHashSet();
+        Dictionary<int, string> names = ids.GroupBy(pair => pair.Value).ToDictionary(g => g.Key, g => g.First().Key);
+
+        var editor = new Editor(regulation, ParamPatcher.LoadDefs(defsFolder), skills, poolIds, names);
         var pool = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase); // weapon -> what changed
         for (int i = 0; i < lines.Count; i++)
         {
@@ -218,18 +253,25 @@ public static class WeaponBuffs
     private sealed class Editor
     {
         private readonly IReadOnlyDictionary<int, WeaponSkillRow> _skills;
-        private readonly Table _weapons, _behaviors, _attacks, _bullets, _reinforce;
+        private readonly IReadOnlySet<int> _pool;
+        private readonly IReadOnlyDictionary<int, string> _names;
+        private readonly Table _weapons, _behaviors, _attacks, _bullets, _reinforce, _skillRows, _effects;
         private readonly Dictionary<int, Weapon> _known = new();
         private readonly HashSet<int> _usedVariations;
 
-        public Editor(BND4 regulation, IReadOnlyDictionary<string, PARAMDEF> defs, IReadOnlyDictionary<int, WeaponSkillRow> skills)
+        public Editor(BND4 regulation, IReadOnlyDictionary<string, PARAMDEF> defs, IReadOnlyDictionary<int, WeaponSkillRow> skills,
+            IReadOnlySet<int> pool, IReadOnlyDictionary<int, string> names)
         {
             _skills = skills;
+            _pool = pool;
+            _names = names;
             _weapons = new Table(regulation, defs, "EquipParamWeapon");
             _behaviors = new Table(regulation, defs, "BehaviorParam_PC");
             _attacks = new Table(regulation, defs, "AtkParam_Pc");
             _bullets = new Table(regulation, defs, "Bullet");
             _reinforce = new Table(regulation, defs, "ReinforceParamWeapon");
+            _skillRows = new Table(regulation, defs, "SwordArtsParam");
+            _effects = new Table(regulation, defs, "SpEffectParam"); // only read, to catch mistyped IDs
             _usedVariations = _weapons.Rows.Select(row => _weapons.Int(row, "behaviorVariationId"))
                 .Concat(_behaviors.Rows.Select(row => _behaviors.Int(row, "variationId")))
                 .ToHashSet();
@@ -241,6 +283,7 @@ public static class WeaponBuffs
             _behaviors.Save();
             _attacks.Save();
             _bullets.Save();
+            _skillRows.Save();
         }
 
         // Applies one line and says what it did
@@ -256,13 +299,38 @@ public static class WeaponBuffs
             {
                 throw new InvalidDataException("attacks are the same for every affinity, so leave Affinity blank.");
             }
+            if (FpFields.TryGetValue(field, out string? fpField))
+            {
+                return part.Equals("skill", StringComparison.OrdinalIgnoreCase)
+                    ? ChangeFpCost(weapon, field, fpField, line.Change.Trim())
+                    : throw new InvalidDataException($"'{field}' goes with the Part 'skill'.");
+            }
 
             // This weapon's own copies of the attacks, each once, however many of the line's attacks share it
+            var behaviors = new HashSet<Param.Row>();
             var attacks = new HashSet<Param.Row>();
             var bullets = new HashSet<Param.Row>();
             foreach (int judge in JudgesOf(weapon, part))
             {
-                Collect(weapon, OwnBehavior(weapon, judge), attacks, bullets);
+                Param.Row behavior = OwnBehavior(weapon, judge);
+                behaviors.Add(behavior);
+                Collect(weapon, behavior, attacks, bullets);
+            }
+
+            if (field.Equals("stamina cost", StringComparison.OrdinalIgnoreCase))
+            {
+                // Follow-up hits of a move cost nothing; an exact value must not make them cost something
+                List<Param.Row> costing = behaviors.Where(row => _behaviors.Number(row, "stamina") > 0).ToList();
+                return $"{part} " + Change(_behaviors, costing, "stamina", line.Change.Trim(), AttackGroups, "stamina cost");
+            }
+            if (field.Equals("stance", StringComparison.OrdinalIgnoreCase)
+                || field.Equals("poise damage", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{part} " + ChangeStance(weapon, attacks, line.Change.Trim());
+            }
+            if (field.Equals("motion value", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{part} " + ChangeMotionValue(attacks, line.Change.Trim());
             }
 
             const string bulletPrefix = "Bullet.";
@@ -310,14 +378,49 @@ public static class WeaponBuffs
             string what = affinity.Length > 0 ? affinity + " " : "";
             if (field.Equals("add effect", StringComparison.OrdinalIgnoreCase))
             {
-                int effect = int.Parse(change.TrimStart('='), CultureInfo.InvariantCulture);
+                int effect = EffectId(change.TrimStart('='));
                 foreach (Param.Row row in rows)
                 {
                     _weapons.Set(row, FreeEffectSlot(row), effect);
                 }
                 return $"{what}effect {effect} added";
             }
+            if (field.Equals("swap effect", StringComparison.OrdinalIgnoreCase))
+            {
+                return what + SwapEffect(rows, change);
+            }
             return what + Change(_weapons, rows, field, change, WeaponGroups);
+        }
+
+        private int EffectId(string text)
+        {
+            int id = int.Parse(text, CultureInfo.InvariantCulture);
+            return _effects.Find(id) != null ? id : throw new InvalidDataException($"there is no effect {id} (SpEffectParam).");
+        }
+
+        private string SwapEffect(List<Param.Row> rows, string change)
+        {
+            string[] ids = change.Split('>', StringSplitOptions.TrimEntries);
+            if (ids.Length != 2)
+            {
+                throw new InvalidDataException($"'{change}' isn't a swap (like 6400 > 87000000).");
+            }
+            int from = EffectId(ids[0]), to = EffectId(ids[1]), count = 0;
+            foreach (Param.Row row in rows)
+            {
+                for (int slot = 0; slot < 3; slot++)
+                {
+                    string field = $"spEffectBehaviorId{slot}";
+                    if (_weapons.Int(row, field) == from)
+                    {
+                        _weapons.Set(row, field, to);
+                        count++;
+                    }
+                }
+            }
+            return count > 0
+                ? $"effect {from} replaced by {to} on {count} affinities"
+                : throw new InvalidDataException($"it doesn't have effect {from}.");
         }
 
         // A slot for an on-hit effect: empty, and not one whose effect ID the upgrade level moves (as Cold's frost does)
@@ -334,6 +437,37 @@ public static class WeaponBuffs
                 }
             }
             throw new InvalidDataException($"row {row.ID} has no free on-hit effect slot.");
+        }
+
+        // ---------- Its skill's FP cost ----------
+
+        // The cost belongs to the skill, not the weapon, so it only changes if every weapon that comes with the skill is
+        // in the pool. Weapons that share one can each have a line, as long as they agree.
+        private readonly HashSet<(int Skill, string Field)> _fpChanged = new();
+
+        private string ChangeFpCost(Weapon weapon, string label, string field, string change)
+        {
+            int skill = _weapons.Int(weapon.Rows[0], "swordArtsParamId");
+            Param.Row row = _skillRows.Find(skill) ?? throw new InvalidDataException($"SwordArtsParam has no row {skill}.");
+            List<string> others = _weapons.Rows
+                .Where(other => _weapons.Int(other, "swordArtsParamId") == skill && !_pool.Contains(other.ID) && _names.ContainsKey(other.ID))
+                .Select(other => _names[other.ID]).ToList();
+            if (others.Count > 0)
+            {
+                throw new InvalidDataException($"its skill ({skill}) also comes with {string.Join(", ", others.Take(3))}, "
+                    + "outside the pool, so its FP cost would change for them too.");
+            }
+
+            if (!_fpChanged.Add((skill, field)))
+            {
+                bool same = change.StartsWith('=')
+                    && double.TryParse(change[1..], NumberStyles.Float, CultureInfo.InvariantCulture, out double wanted)
+                    && wanted == _skillRows.Number(row, field);
+                return same
+                    ? $"{label} {change} (shared skill)"
+                    : throw new InvalidDataException($"another line already set {label} of its skill to {_skillRows.Number(row, field)}.");
+            }
+            return Change(_skillRows, new[] { row }, field, change, WeaponGroups, label);
         }
 
         // ---------- Its attacks ----------
@@ -527,8 +661,77 @@ public static class WeaponBuffs
 
         // ---------- Values ----------
 
+        private string ChangeStance(Weapon weapon, IEnumerable<Param.Row> attacks, string change)
+        {
+            (bool percent, double amount) = ParseChange(change);
+            double multiplier = _weapons.Number(weapon.Rows[0], "saWeaponDamage");
+            double Stance(Param.Row row) =>
+                multiplier * _attacks.Number(row, StancePercent) / 100 + _attacks.Number(row, StanceFlat);
+
+            var seen = new List<string>();
+            foreach (Param.Row row in attacks.Where(row => Stance(row) > 0))
+            {
+                double before = Stance(row);
+                if (percent)
+                {
+                    _attacks.Set(row, StancePercent, _attacks.Number(row, StancePercent) * (1 + amount / 100));
+                    _attacks.Set(row, StanceFlat, _attacks.Number(row, StanceFlat) * (1 + amount / 100));
+                }
+                else if (change[0] == '=')
+                {
+                    _attacks.Set(row, StancePercent, 0);
+                    _attacks.Set(row, StanceFlat, amount);
+                }
+                else
+                {
+                    _attacks.Set(row, StanceFlat, _attacks.Number(row, StanceFlat) + amount);
+                }
+                seen.Add($"{before:0.##} to {Stance(row):0.##}");
+            }
+            return Summary("stance", change, seen);
+        }
+
+        private string ChangeMotionValue(IEnumerable<Param.Row> attacks, string change)
+        {
+            (bool percent, double amount) = ParseChange(change);
+            var seen = new List<string>();
+            foreach (Param.Row row in attacks)
+            {
+                foreach (string field in MotionValues.Where(field => _attacks.Number(row, field) > 0))
+                {
+                    double before = _attacks.Number(row, field);
+                    _attacks.Set(row, field, percent ? before * (1 + amount / 100) : change[0] == '=' ? amount : before + amount);
+                    seen.Add($"{before:0.##} to {_attacks.Number(row, field):0.##}");
+                }
+            }
+            return Summary("motion value", change, seen);
+        }
+
+        private static (bool Percent, double Amount) ParseChange(string change)
+        {
+            bool percent = change.EndsWith('%');
+            string number = change.TrimStart('=').TrimEnd('%');
+            if (change.Length == 0 || !"+-=".Contains(change[0]) || (percent && change[0] == '=')
+                || !double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount))
+            {
+                throw new InvalidDataException($"'{change}' isn't a Change (+15%, -10%, +15, -5 or =value).");
+            }
+            return (percent, amount);
+        }
+
+        // "stance =18 (15 to 18)"; a line that changes nothing is a mistake
+        private static string Summary(string field, string change, List<string> seen)
+        {
+            if (seen.Count == 0)
+            {
+                throw new InvalidDataException($"'{field} {change}' changes nothing.");
+            }
+            List<string> values = seen.Distinct().ToList();
+            return $"{field} {change} ({string.Join(", ", values.Take(4))}{(values.Count > 4 ? ", ..." : "")})";
+        }
+
         private static string Change(Table table, IReadOnlyCollection<Param.Row> rows, string field, string change,
-            IReadOnlyDictionary<string, string[]> groups)
+            IReadOnlyDictionary<string, string[]> groups, string? label = null)
         {
             if (rows.Count == 0)
             {
@@ -542,12 +745,7 @@ public static class WeaponBuffs
                 throw new InvalidDataException($"'{field}' takes a percentage, like +15%. For a set amount, name the exact field.");
             }
 
-            string number = change.TrimStart('=').TrimEnd('%');
-            if (change.Length == 0 || !"+-=".Contains(change[0])
-                || !double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount))
-            {
-                throw new InvalidDataException($"'{change}' isn't a Change (+15%, -10%, +15, -5 or =value).");
-            }
+            (_, double amount) = ParseChange(change);
 
             var seen = new List<string>();
             foreach (Param.Row row in rows)
@@ -564,12 +762,7 @@ public static class WeaponBuffs
                     seen.Add($"{before:0.##} to {table.Number(row, name):0.##}");
                 }
             }
-            if (seen.Count == 0)
-            {
-                throw new InvalidDataException($"'{field} {change}' changes nothing.");
-            }
-            List<string> values = seen.Distinct().ToList();
-            return $"{field} {change} ({string.Join(", ", values.Take(4))}{(values.Count > 4 ? ", ..." : "")})";
+            return Summary(label ?? field, change, seen);
         }
     }
 }

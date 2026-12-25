@@ -1,5 +1,5 @@
-Weapon changes that need more than params go here, one folder per weapon. They are used only when "Ignite 2v2 buffed
-weapons" is on. See WeaponFiles.cs.
+Weapon changes that need more than params go here, one folder per weapon. Every Ignite 2v2 seed uses them. See
+WeaponFiles.cs.
 
   <name>/package/...     copied into the package as is, e.g. hoslow_whips/package/parts/wp_a_1206.partsbnd.dcx
   <name>/tae/a271.tae    added to the player's animations (chr/c0000.anibnd.dcx) as TAE 271

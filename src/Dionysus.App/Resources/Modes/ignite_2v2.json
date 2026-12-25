@@ -8,7 +8,6 @@
     "me3.crash_fix": true,
     "me3.winter": true,
     "patch_sets.ignite_2v2": true,
-    "patch_sets.ignite_2v2_buffs": false,
     "patches.weather_correction": true,
     "rando_seed.generate": true,
     "rando_seed.template": "HFaM2v2",

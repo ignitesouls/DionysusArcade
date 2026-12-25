@@ -6,11 +6,11 @@
 // Use absolute paths:
 //   Dionysus.ShuffleStats --resources <repo>\src\Dionysus.App\Resources --set ignite_2v2
 //                         [--seeds 20000] [--start 1] [--spoiler <a seed's ignite_2v2_spoiler.txt>]
-//                         [--shards 17] [--fragments 39] [--goldenseeds 0] [--out <report folder>]
+//                         [--shards 18] [--fragments 39] [--goldenseeds 0] [--out <report folder>]
 //
 // How many of each item a seed has comes from Matt's randomizer. --spoiler reads it from a real seed's spoiler (its
 // "Taken out of the randomizer's lots and shops" line); --shards, --fragments and --goldenseeds override it. With
-// neither: 17 shards (the HFaM2v2 template's messmershard:17), one Scadutree Fragment per check, no Golden Seeds.
+// neither: 18 shards (like the HFaM2v2 template), one Scadutree Fragment per check, no Golden Seeds.
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Dionysus.Core.Pipeline;
@@ -40,7 +40,7 @@ try
     // How many of each item a seed has
     var taken = new Dictionary<int, int>
     {
-        [SpecialItemShuffle.KindlingShard] = 17,
+        [SpecialItemShuffle.KindlingShard] = 18,
         [SpecialItemShuffle.ScadutreeFragment] = n,
         [SpecialItemShuffle.GoldenSeed] = 0,
     };

@@ -1,7 +1,9 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
+using Dionysus.Core.FormatEditors;
 using Dionysus.Core.Options;
 using Dionysus.Core.Overlay;
 using Dionysus.Core.Pipeline;
+using Dionysus.Core.Rando;
 using Dionysus.Core.Randomization;
 
 namespace Dionysus.Core.Modules;
@@ -10,8 +12,9 @@ namespace Dionysus.Core.Modules;
 // text and events in Resources/PatchSets/<name>/. Add a line here and an option for each new set.
 // A set with a shuffle_checks.csv also deals out the race's special items (SpecialItemShuffle), and tells the
 // HFaM overlay where the shards went and what the seed's files are (SeedDataFile). A set with a
-// starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons), and one with a
-// roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons).
+// starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons), one with a
+// roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons), and one with a
+// boss_names.csv names the enemies that have no name of their own on their health bar (BossNames).
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
@@ -76,6 +79,7 @@ public sealed class PatchSetModule : IModule
 
         string me3Dir = context.Resource(BuildPipeline.Me3Folder);
         int pruned = PackageExporter.PruneForPlayers(me3Dir);
+        NameBosses(context, name, Path.Combine(me3Dir, "package"));
         SortedDictionary<string, string> playerFiles = PackageExporter.PlayerFiles(me3Dir);
         SeedDataFile.Write(Path.Combine(me3Dir, HfamOverlayFolder), $"{name} {context.Randomizer.GetBaseSeed()}",
             result.ShardCheckFlags.Select(flag => checked((int)flag)), checked((int)result.OMotherCheckFlag), playerFiles);
@@ -84,6 +88,23 @@ public sealed class PatchSetModule : IModule
         int dlls = playerFiles.Keys.Count(path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
         result.Report.Add($"{HfamOverlayFolder}/{SeedDataFile.FileName}: shard locations, {packageFiles} package file hashes, {dlls} DLLs");
         result.Report.Add($"Removed {pruned} package files players don't get (other languages' text, logs)");
+    }
+
+    // The seed's options file says which enemy is in which arena
+    private static void NameBosses(BuildContext context, string setName, string packageDir)
+    {
+        string setDir = context.Resource("PatchSets", setName);
+        if (!File.Exists(Path.Combine(setDir, BossNames.ListFile)))
+        {
+            return;
+        }
+        string optionsDir = Path.Combine(RandomizerSeeds.Folder, context.Options.GetChoice("rando_seed.name"), "options");
+        string? optionsFile = Directory.Exists(optionsDir)
+            ? Directory.GetFiles(optionsDir, "*.randomizeopt").FirstOrDefault()
+            : null;
+        context.Report[$"Boss names ({setName})"] = optionsFile == null
+            ? new List<string> { "The seed has no options file, so there's no telling which boss is where" }
+            : BossNames.Apply(packageDir, setDir, BossNames.ReadPlacements(optionsFile));
     }
 
     // Native DLLs, relative to the Mod Engine 3 folder, that come with each set

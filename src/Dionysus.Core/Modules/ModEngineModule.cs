@@ -3,7 +3,7 @@ using Dionysus.Core.Options;
 
 namespace Dionysus.Core.Modules;
 
-// Native DLLs loaded through Mod Engine 3
+// Native DLLs and extra mods loaded through Mod Engine 3
 public sealed class ModEngineModule : IModule
 {
     public string Id => "me3";
@@ -18,6 +18,9 @@ public sealed class ModEngineModule : IModule
             "Loads RandomizerCrashFix.dll through Mod Engine 3."),
         new BoolOption("me3.overlay", "EROverlay", true,
             "Loads er_overlay.dll through Mod Engine 3."),
+        new BoolOption("me3.winter", "Winter environments", false,
+            "SpeedFog's winter look: snow on the ground, roofs and plants. It's a separate mod (mods/winter), so deleting " +
+            "that folder turns it off. Needs its files in Resources/ExtraMods/winter."),
     };
 
     public bool IsActive(OptionSet options) => Options.Any(o => options.GetBool(o.Key));
@@ -29,5 +32,10 @@ public sealed class ModEngineModule : IModule
         if (options.GetBool("me3.stutter_fix")) yield return "StutterFix/DINPUT8.DLL";
         if (options.GetBool("me3.crash_fix")) yield return "CrashFix/RandomizerCrashFix.dll";
         if (options.GetBool("me3.overlay")) yield return "EROverlay/er_overlay.dll";
+    }
+
+    public IEnumerable<string> ExtraMods(OptionSet options)
+    {
+        if (options.GetBool("me3.winter")) yield return "winter";
     }
 }

@@ -14,10 +14,11 @@ public static class DionysusBarGenerator
         List<string> arenaIds, List<string> bossIds,
         string pairingPresetPath, string templatePath, string outputPath, int seed,
         bool clearArenas, string clearArenaReplacementId,
-        bool npcFights, DionysusBarSettings settings, IReadOnlyList<BarMood> moods, List<string> notes)
+        bool npcFights, DionysusBarSettings settings, IReadOnlyList<BossLimit> limits, IReadOnlyList<BarMood> moods,
+        List<string> notes)
     {
         SelectedPairingGraph graph = BuildGraph(arenas, bosses, arenaIds, bossIds, pairingPresetPath);
-        List<AssignmentPair> pairs = Assign(graph, arenas, bosses, seed, settings, moods, notes, useBarEngine: false);
+        List<AssignmentPair> pairs = Assign(graph, arenas, bosses, seed, settings, limits, moods, notes, useBarEngine: false);
         if (npcFights)
         {
             pairs.AddRange(PlaceNpcFights(seed, arenaIds, clearArenas, notes));
@@ -70,16 +71,17 @@ public static class DionysusBarGenerator
     // One seed's boss for every arena. useBarEngine runs BAR's own algorithm instead, for comparing the two.
     public static List<AssignmentPair> Assign(
         SelectedPairingGraph graph, Dictionary<string, ArenaInfo> arenas, Dictionary<string, BossInfo> bosses,
-        int seed, DionysusBarSettings settings, IReadOnlyList<BarMood> moods, List<string> notes, bool useBarEngine)
+        int seed, DionysusBarSettings settings, IReadOnlyList<BossLimit> limits, IReadOnlyList<BarMood> moods,
+        List<string> notes, bool useBarEngine)
     {
         var rng = new Random(seed);
         if (!useBarEngine && graph.ArenaIds.Length <= graph.BossIds.Length)
         {
-            return DionysusAssigner.Assign(graph, arenas, bosses, settings, moods, rng, notes);
+            return DionysusAssigner.Assign(graph, arenas, bosses, settings, limits, moods, rng, notes);
         }
 
         // BAR's own placement; also used when there are more arenas than bosses, since that needs repeats
-        if (!ArenaBossAssigner.TryAssign(graph, 1500, rng, out ArenaBossAssigner.AssignResult? result) || result == null)
+        if (!ArenaBossAssigner.TryAssign(graph, 1500, rng, limits, out ArenaBossAssigner.AssignResult? result) || result == null)
         {
             throw new InvalidOperationException("The Boss Arena Randomizer couldn't place the bosses.");
         }

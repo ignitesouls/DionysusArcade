@@ -15,7 +15,7 @@ public static class BarRunner
     public sealed record BarSetup(
         PresetConfiguration Config, DionysusBarSettings Settings, List<BarMood> Moods,
         Dictionary<string, ArenaInfo> Arenas, Dictionary<string, BossInfo> Bosses,
-        List<string> ArenaIds, List<string> BossIds, string PairingPresetPath)
+        List<string> ArenaIds, List<string> BossIds, string PairingPresetPath, List<BossLimit> Limits)
     {
         public bool UsesDionysusEngine => Settings.Engine.Equals("Dionysus", StringComparison.OrdinalIgnoreCase);
     }
@@ -51,17 +51,18 @@ public static class BarRunner
         List<string> bossIds = ReadIdList(Path.Combine(barFiles, "Presets", "Bosses", config.BossPreset))
             .Where(bossIdsInDatabase.Contains).ToList();
 
-        // Major bosses may be listed by name or ID
-        var bossIdsByName = bosses.ToDictionary(kv => kv.Key, kv => kv.Value.id, StringComparer.OrdinalIgnoreCase);
-        settings.MajorBosses = settings.MajorBosses.Select(entry => ToId(entry, bossIdsByName, configName)).ToList();
+        // Major bosses are listed like in BAR's rule files: by name, ID or group, so both can share one list
+        string barData = Path.Combine(barRoot, "Data");
+        settings.MajorBosses = PairingRules.Ids(settings.MajorBosses, arenas, barData, $"{configName} MajorBosses").ToList();
 
         string pairingPath = Path.Combine(barRoot, "Data", "Pairings", config.PairingPreset);
         if (config.PairingRules.Count > 0)
         {
-            pairingPath = WithPairingRules(pairingPath, Path.Combine(barRoot, "Data"), config.PairingRules, arenas);
+            pairingPath = WithPairingRules(pairingPath, barData, config.PairingRules, arenas);
         }
+        List<BossLimit> limits = PairingRules.Limits(arenas, config.PairingRules, barData);
 
-        return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds, pairingPath);
+        return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds, pairingPath, limits);
     }
 
     // A copy of the pairing preset without the pairs BAR's pairing rules (Data/PairingRules) take out, so both engines,
@@ -81,12 +82,6 @@ public static class BarRunner
         return path;
     }
 
-    // An entry in a configuration is an entity ID or a name from BAR's database
-    private static string ToId(string entry, Dictionary<string, string> idsByName, string file) =>
-        entry.All(char.IsDigit) ? entry
-        : idsByName.TryGetValue(entry.Trim(), out string? id) ? id
-        : throw new InvalidDataException($"BAR configuration '{file}': '{entry}' isn't a name in BAR's database.");
-
     // Returns the path of the new .randomizeopt. Notes (the seed's mood and so on) are added to `notes` if given.
     public static string Run(string resourcesRoot, string configName, string templatePath, string outputFolder, int seed,
         List<string>? notes = null)
@@ -101,7 +96,8 @@ public static class BarRunner
             return DionysusBarGenerator.Generate(arenas, bosses, arenaIds, bossIds, setup.PairingPresetPath, templatePath,
                 Path.Combine(outputFolder, $"{Path.GetFileNameWithoutExtension(templatePath)}_BAR_{seed}.randomizeopt"), seed,
                 config.ClearArenasEnabled ?? false, config.ClearArenaReplacementId,
-                config.RandomizeRegularEnemiesToNpcFights, setup.Settings, setup.Moods, notes ?? new List<string>());
+                config.RandomizeRegularEnemiesToNpcFights, setup.Settings, setup.Limits, setup.Moods,
+                notes ?? new List<string>());
         }
 
         var service = new GenerationService(
@@ -124,6 +120,7 @@ public static class BarRunner
             ClearArenasEnabled = config.ClearArenasEnabled ?? false,
             ClearArenaReplacementId = config.ClearArenaReplacementId,
             RandomizeRegularEnemiesToNpcFights = config.RandomizeRegularEnemiesToNpcFights,
+            PairingRules = config.PairingRules, // the pairs are already out of the preset; this brings the limits
             SeedCount = 1,
             ReplaySeed = seed
         });

@@ -100,7 +100,7 @@ try
         try
         {
             List<AssignmentPair> pairs = DionysusBarGenerator.Assign(graph, setup.Arenas, setup.Bosses, seed, settings,
-                moods, notes, useBar);
+                setup.Limits, moods, notes, useBar);
             var bossAt = new int[arenaCount];
             foreach (AssignmentPair pair in pairs)
             {
@@ -185,6 +185,11 @@ try
         summary.Add("Moods: " + string.Join(", ", done.GroupBy(s => s.Mood).OrderByDescending(g => g.Count())
             .Select(g => $"{(g.Key.Length > 0 ? g.Key : "none")} {g.Count() / (double)done.Length:P0}")));
     }
+    foreach (BossLimit limit in setup.Limits)
+    {
+        int[] perSeed = done.Select(s => s.BossAt.Count(b => limit.BossIds.Contains(graph.BossIds[b]))).ToArray();
+        summary.Add($"Limit '{limit.Name}': at most {limit.Max} per seed; average {perSeed.Average():0.00}, most {perSeed.Max()}");
+    }
     summary.Add("");
     summary.Add("Most frequent pairings:");
     var topPairs = from a in Enumerable.Range(0, arenaCount)
@@ -245,6 +250,9 @@ try
             $"{Q(graph.BossNames[b])},{bossUsed[b]},{(bossUsed[b] / (double)done.Length).ToString("0.0000", CultureInfo.InvariantCulture)},"
             + $"{majorIds.Contains(graph.BossIds[b])},{bossById[graph.BossIds[b]].dlc},{bossById[graph.BossIds[b]].type}")
         .Prepend("Boss,Placed,PerSeed,Major,Dlc,Type"));
+    // Every pair the rules allow, placed or not. For finding pairs to ban (BAR's Data/PairingRules/Banned pairs.json).
+    File.WriteAllLines(Path.Combine(outDir, "legal_bosses.txt"), LegalBossList.Lines(graph));
+    File.WriteAllLines(Path.Combine(outDir, "legal_bosses.csv"), LegalBossList.Csv(graph));
     if (npcRows.Count > 0)
     {
         File.WriteAllLines(Path.Combine(outDir, "npc_fights.csv"), npcRows.Prepend("Fight,Enemy,EnemyId,Count,Share"));

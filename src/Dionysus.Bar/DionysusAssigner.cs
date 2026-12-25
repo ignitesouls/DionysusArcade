@@ -11,6 +11,7 @@ namespace Dionysus.Bar;
 //      chance; above 0, trades that raise the seed score (and the mood) are favoured.
 //   3. Majors: MajorInsertPercent of the majors left unplaced are swapped into arenas where they're legal,
 //      each replacing a boss that isn't a major.
+// Every step also keeps to the limits per seed from BAR's pairing rules ("at most 2 of these bosses").
 public sealed class DionysusAssigner
 {
     private readonly SelectedPairingGraph _graph;
@@ -27,11 +28,18 @@ public sealed class DionysusAssigner
     private readonly double _poolDlcShare;
     private readonly int[] _typeCounts = new int[64];
     private readonly Dictionary<int, int[]> _arenasByRegion;
+    private readonly IReadOnlyList<BossLimit> _limits;
+    private readonly int[][] _limitsOf;         // the limits each boss counts towards
 
     private DionysusAssigner(SelectedPairingGraph graph, Dictionary<string, ArenaInfo> arenas,
-        Dictionary<string, BossInfo> bosses, DionysusBarSettings settings, BarMood? mood, Random rng)
+        Dictionary<string, BossInfo> bosses, DionysusBarSettings settings, IReadOnlyList<BossLimit> limits,
+        BarMood? mood, Random rng)
     {
         _graph = graph;
+        _limits = limits;
+        _limitsOf = graph.BossIds
+            .Select(id => Enumerable.Range(0, limits.Count).Where(l => limits[l].BossIds.Contains(id)).ToArray())
+            .ToArray();
         _settings = settings;
         _rng = rng;
         _arenaCount = graph.ArenaIds.Length;
@@ -63,14 +71,14 @@ public sealed class DionysusAssigner
     }
 
     public static List<AssignmentPair> Assign(SelectedPairingGraph graph, Dictionary<string, ArenaInfo> arenas,
-        Dictionary<string, BossInfo> bosses, DionysusBarSettings settings, IReadOnlyList<BarMood> moods,
-        Random rng, List<string> notes)
+        Dictionary<string, BossInfo> bosses, DionysusBarSettings settings, IReadOnlyList<BossLimit> limits,
+        IReadOnlyList<BarMood> moods, Random rng, List<string> notes)
     {
         BarMood? mood = moods.Count == 0 ? null : moods[rng.Next(moods.Count)];
-        var assigner = new DionysusAssigner(graph, arenas, bosses, settings, mood, rng);
+        var assigner = new DionysusAssigner(graph, arenas, bosses, settings, limits, mood, rng);
 
         int[] bossAt = assigner.Place() ?? assigner.FromBarMatching()
-            ?? throw new InvalidOperationException("No legal seed exists for these arenas, bosses and pairing preset.");
+            ?? throw new InvalidOperationException("No legal seed exists for these arenas, bosses, pairing preset and limits.");
         assigner.Walk(bossAt);
         int inserted = assigner.InsertMajors(bossAt);
 
@@ -94,10 +102,11 @@ public sealed class DionysusAssigner
                 .Select(x => x.Arena).ToArray();
             var used = new bool[_bossCount];
             var bossAt = new int[_arenaCount];
+            var counts = new int[_limits.Count];
             bool complete = true;
             foreach (int a in order)
             {
-                int[] options = _graph.BossIndexesByArena[a].Where(b => !used[b]).ToArray();
+                int[] options = _graph.BossIndexesByArena[a].Where(b => !used[b] && Fits(counts, b)).ToArray();
                 if (options.Length == 0)
                 {
                     complete = false;
@@ -105,6 +114,7 @@ public sealed class DionysusAssigner
                 }
                 bossAt[a] = options[_rng.Next(options.Length)];
                 used[bossAt[a]] = true;
+                Count(counts, bossAt[a], 1);
             }
             if (complete)
             {
@@ -114,10 +124,42 @@ public sealed class DionysusAssigner
         return null;
     }
 
-    // BAR's matching always finds a legal seed if one exists
+    // Whether the limits still hold if this boss comes in, and `outgoing` (-1 for none) leaves for it
+    private bool Fits(int[] counts, int incoming, int outgoing = -1)
+    {
+        foreach (int l in _limitsOf[incoming])
+        {
+            int leaving = outgoing >= 0 && _limitsOf[outgoing].Contains(l) ? 1 : 0;
+            if (counts[l] - leaving + 1 > _limits[l].Max)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void Count(int[] counts, int boss, int change)
+    {
+        foreach (int l in _limitsOf[boss])
+        {
+            counts[l] += change;
+        }
+    }
+
+    private int[] CountAll(int[] bossAt)
+    {
+        var counts = new int[_limits.Count];
+        foreach (int b in bossAt)
+        {
+            Count(counts, b, 1);
+        }
+        return counts;
+    }
+
+    // BAR's matching, for when random placing keeps running into dead ends
     private int[]? FromBarMatching()
     {
-        if (!ArenaBossAssigner.TryAssign(_graph, 1500, _rng, out ArenaBossAssigner.AssignResult? result) || result == null)
+        if (!ArenaBossAssigner.TryAssign(_graph, 1500, _rng, _limits, out ArenaBossAssigner.AssignResult? result) || result == null)
         {
             return null;
         }
@@ -139,6 +181,7 @@ public sealed class DionysusAssigner
             placed[b] = true;
         }
         int[] unplaced = Enumerable.Range(0, _bossCount).Where(b => !placed[b]).ToArray();
+        int[] counts = CountAll(bossAt);
 
         bool scoring = _settings.ScoreStrength > 0;
         double current = scoring ? Score(bossAt) : 0;
@@ -150,7 +193,7 @@ public sealed class DionysusAssigner
                 int a = _rng.Next(_arenaCount);
                 int slot = _rng.Next(unplaced.Length);
                 int incoming = unplaced[slot], outgoing = bossAt[a];
-                if (!_allowed[a, incoming])
+                if (!_allowed[a, incoming] || !Fits(counts, incoming, outgoing))
                 {
                     continue;
                 }
@@ -161,6 +204,8 @@ public sealed class DionysusAssigner
                     continue;
                 }
                 unplaced[slot] = outgoing;
+                Count(counts, outgoing, -1);
+                Count(counts, incoming, 1);
             }
             else
             {
@@ -209,6 +254,7 @@ public sealed class DionysusAssigner
             .Select(b => (Boss: b, Tie: _rng.Next())).OrderBy(x => x.Tie).Select(x => x.Boss).ToList();
         int target = (int)Math.Round(waiting.Count * Math.Clamp(_settings.MajorInsertPercent, 0, 100) / 100.0);
 
+        int[] counts = CountAll(bossAt);
         int inserted = 0;
         foreach (int m in waiting)
         {
@@ -216,12 +262,16 @@ public sealed class DionysusAssigner
             {
                 break;
             }
-            int[] spots = Enumerable.Range(0, _arenaCount).Where(a => _allowed[a, m] && !major[bossAt[a]]).ToArray();
+            int[] spots = Enumerable.Range(0, _arenaCount)
+                .Where(a => _allowed[a, m] && !major[bossAt[a]] && Fits(counts, m, bossAt[a])).ToArray();
             if (spots.Length == 0)
             {
                 continue;
             }
-            bossAt[spots[_rng.Next(spots.Length)]] = m;
+            int spot = spots[_rng.Next(spots.Length)];
+            Count(counts, bossAt[spot], -1);
+            Count(counts, m, 1);
+            bossAt[spot] = m;
             inserted++;
         }
         return inserted;

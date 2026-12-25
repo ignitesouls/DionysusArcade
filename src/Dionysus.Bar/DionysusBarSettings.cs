@@ -26,7 +26,7 @@ public sealed class DionysusBarSettings
     public List<string> Moods { get; set; } = new();
     public double MoodWeight { get; set; } = 1.5;
 
-    // Bosses that count as majors, by name or ID. Empty = every Achievement boss (BAR type 2) in the boss preset.
+    // Bosses that count as majors: names, IDs, or "@Group" from BAR's Data/PairingRules/Groups.json. Empty = every Achievement boss (BAR type 2) in the boss preset.
     public List<string> MajorBosses { get; set; } = new();
 
     // After the walk, this percentage of the majors left unplaced are swapped in (on top of the majors the

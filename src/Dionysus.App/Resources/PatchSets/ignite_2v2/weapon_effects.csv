@@ -156,3 +156,11 @@ SpEffectParam,20001045,,changeHpRate,10
 SwordArtsParam,1181,,(copy from),501
 SwordArtsParam,1181,,(row name),[Ignite 2v2] Hoarfrost Stomp - Icerind Hatchet's own
 SwordArtsParam,1181,,swordArtsTypeNew,181
+WepAbsorpPosParam,1043,[Ignite 2v2] Paired whips,(new row),
+WepAbsorpPosParam,1043,,(copy from),101
+WepAbsorpPosParam,1043,,rightHang_0,2051
+WepAbsorpPosParam,1043,,leftHang_0,2052
+WepAbsorpPosParam,1043,,right_1,2052
+WepAbsorpPosParam,1043,,left_1,2051
+WepAbsorpPosParam,1043,,rightHang_1,2052
+WepAbsorpPosParam,1043,,leftHang_1,2051

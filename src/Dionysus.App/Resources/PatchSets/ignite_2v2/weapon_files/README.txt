@@ -16,7 +16,13 @@ ignite_animations/tae
   a812   Marais' skill     2 animations: SpEffect 87000076, over the hyperarmor the skill already has, and free turning
                            until the last hit (action flag 7 removed there, SetTurnSpeed made longer). The Regalia of
                            Eochaid uses these too, so it gets the turning, and is kept out of the DLC
-  a781   Hatchet's skill   a copy of a710 (Hoarfrost Stomp) on a skill number vanilla doesn't use. Skill 1181 plays it
+  a781   Hatchet's skill   a copy of a710 (Hoarfrost Stomp) on a skill number vanilla doesn't use. Skill 1181 plays it.
+                           It has patch 1.02's timing: the next stomp can start on frame 41 (now 50), and the frames
+                           after the hit aren't slowed (event 608 removed). The hit itself is on frame 21 in both
+  a256   paired whips      the whip powerstance attacks (a43, 34000 to 34582) as a paired weapon's two-handed moves.
+                           a256 is a finished moveset number no weapon uses. Made the way a258 (Death Knight's Twin
+                           Axes) is made from the axes' a30: own attack IDs (200 to 355 instead of 800 to 895), R1
+                           where L1 was, and one weapon trail per whip
   a834   Mohgwyn's skill   3 animations: action flag 24 (Lion's Claw's super armor), over the same window
   a918   Rellana's skill   a918_040050: SpEffects 87000080 and 87000082, one second into the stance
 
@@ -25,3 +31,11 @@ buffed weapon has a passive effect that does nothing except set a state (59901 f
 the effect in the animation needs that state (invocationConditionsStateChange1). Without the passive it does nothing.
 Vanilla works this way too: 102360 sets state 499, and 102368, which the player's animations apply, needs it.
 All of these effects are in weapon_effects.csv. For another weapon, use the next free state (59904).
+
+hoslow_whips/package/parts
+  wp_a_1206 (and _l, the low detail one) is Hoslow's Petal Whip from the game, with two additions:
+
+  WP_A_1206_1.flver        the second whip, a copy of the first. The game uses _1 for a paired weapon's other half
+  WP_A_1206.anibnd         a whip has animations of its own, found by the number of the attack being played, so the 38
+                           used by a256 are in there again as a256_032000 and so on. a256_432000 and the others with a
+                           4 are the off-hand whip's, as a043_434000 is in vanilla

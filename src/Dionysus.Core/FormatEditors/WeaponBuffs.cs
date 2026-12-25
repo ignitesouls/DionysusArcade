@@ -31,6 +31,9 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //   motion value  the percentage of the weapon's attack power a hit deals; =187 sets it on the attacks that have one
 //   stance        what the hit takes off an enemy's stance, after the weapon's own multiplier; =18 or +40 set it exactly.
 //                 Only hits that already do stance damage change. ("poise damage" is the same field.)
+//   copy attack   "805, second blade" makes the attack a copy of the weapon's attack 805, done by one blade of a pair
+//                 (first blade or second blade). For the two-handed moves of a weapon that becomes paired; it comes
+//                 before the lines that change the new attack
 //   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon
 //   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
 //
@@ -89,6 +92,13 @@ public static class WeaponBuffs
 
     // Stance damage is the weapon's saWeaponDamage x the first field / 100 + the second
     private const string StancePercent = "atkSuperArmorCorrection", StanceFlat = "atkSuperArmor";
+
+    // Which model of a paired weapon a hit follows: AtkParam_Pc's points are 10000 higher for the first, 11000 for the second
+    private static readonly Dictionary<string, int> Blades = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["first blade"] = 10000, ["second blade"] = 11000,
+    };
+    private const int TwoHandedAttack = 12; // BehaviorParam_PC.category
 
     // The skill's FP cost on each button, in SwordArtsParam
     private static readonly Dictionary<string, string> FpFields = new(StringComparer.OrdinalIgnoreCase)
@@ -307,6 +317,11 @@ public static class WeaponBuffs
                 return part.Equals("skill", StringComparison.OrdinalIgnoreCase)
                     ? ChangeFpCost(weapon, field, fpField, line.Change.Trim())
                     : throw new InvalidDataException($"'{field}' goes with the Part 'skill'.");
+            }
+
+            if (field.Equals("copy attack", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{part} " + CopyAttack(weapon, JudgesOf(weapon, part), line.Change.Trim());
             }
 
             // This weapon's own copies of the attacks, each once, however many of the line's attacks share it
@@ -549,6 +564,53 @@ public static class WeaponBuffs
             }
             weapon.Behaviors[judge] = own;
             return own;
+        }
+
+        // A new attack for one blade of a pair, as the game makes them: Death Knight's Twin Axes' 200 and 205 are the axe
+        // class's 800 and 805 with each hit on its own axe, and without the strength bonus for two-handing.
+        private string CopyAttack(Weapon weapon, List<int> judges, string change)
+        {
+            string[] words = change.Split(',', StringSplitOptions.TrimEntries);
+            if (words.Length != 2 || judges.Count != 1 || !Blades.TryGetValue(words[1], out int bladePoints)
+                || !int.TryParse(words[0], NumberStyles.None, CultureInfo.InvariantCulture, out int from))
+            {
+                throw new InvalidDataException($"'{change}' isn't an attack to copy (like 'attack 205', 'copy attack', '805, second blade').");
+            }
+            int judge = judges[0];
+            if (weapon.Behaviors.ContainsKey(judge))
+            {
+                throw new InvalidDataException($"attack {judge} was changed by an earlier line. Put the copy first.");
+            }
+
+            TakeVariation(weapon);
+            Param.Row source = Lookup(weapon, from) ?? throw new InvalidDataException($"it has no attack {from}.");
+            Param.Row? hit = _behaviors.Int(source, "refType") == 0 ? _attacks.Find(_behaviors.Int(source, "refId")) : null;
+            if (hit == null)
+            {
+                throw new InvalidDataException($"attack {from} isn't a melee hit.");
+            }
+
+            Param.Row attack = _attacks.Copy(hit);
+            for (int part = 0; part < 16; part++)
+            {
+                foreach (string field in new[] { $"hit{part}_DmyPoly1", $"hit{part}_DmyPoly2" })
+                {
+                    int point = _attacks.Int(attack, field);
+                    if (point is >= 0 and < 10000)
+                    {
+                        _attacks.Set(attack, field, point + bladePoints);
+                    }
+                }
+            }
+            _attacks.Set(attack, "isDisableBothHandsAtkBonus", 1);
+
+            Param.Row behavior = _behaviors.Copy(source, RowId(judge, weapon.Variation));
+            _behaviors.Set(behavior, "variationId", weapon.Variation);
+            _behaviors.Set(behavior, "behaviorJudgeId", judge);
+            _behaviors.Set(behavior, "category", TwoHandedAttack);
+            _behaviors.Set(behavior, "refId", attack.ID);
+            weapon.Behaviors[judge] = behavior;
+            return $"copied from {from} ({words[1]})";
         }
 
         // Gives the weapon a behavior variation no other weapon uses, with everything its old one had. It stays in the

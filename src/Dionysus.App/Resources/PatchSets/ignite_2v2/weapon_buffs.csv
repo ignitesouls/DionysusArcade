@@ -107,3 +107,24 @@ Urumi,,weapon,swordArtsParamId,=600,Determination
 Hoslow's Petal Whip,,weapon,swap effect,6411 > 87000002,Bleed 55 to 100
 Hoslow's Petal Whip,,weapon,swap effect,6410 > 87000003,"Cold, Poison, Occult: bleed 50 to 91"
 Hoslow's Petal Whip,,weapon,swap effect,105050 > 105250,"Blood: the highest series, 83 to 120"
+Hoslow's Petal Whip,,weapon,isDualBlade,=1,Paired: two-handing it puts a whip in each hand
+Hoslow's Petal Whip,,weapon,spAtkcategory,=256,"The paired moveset: whip powerstance moves (a256, in weapon_files)"
+Hoslow's Petal Whip,,weapon,wepmotionBothHandId,=0,Every paired weapon has this
+Hoslow's Petal Whip,,weapon,absorpParamId,=1043,Where each whip sits in the hand and on the belt (weapon_effects.csv)
+Hoslow's Petal Whip,,attack 200,copy attack,"800, first blade",The powerstance hits, one line per whip: light chain
+Hoslow's Petal Whip,,attack 205,copy attack,"805, second blade",
+Hoslow's Petal Whip,,attack 210,copy attack,"810, first blade",
+Hoslow's Petal Whip,,attack 215,copy attack,"815, second blade",
+Hoslow's Petal Whip,,attack 220,copy attack,"820, first blade",
+Hoslow's Petal Whip,,attack 225,copy attack,"825, second blade",
+Hoslow's Petal Whip,,attack 230,copy attack,"800, first blade",4th light: the first swing again
+Hoslow's Petal Whip,,attack 235,copy attack,"805, second blade",
+Hoslow's Petal Whip,,attack 320,copy attack,"860, first blade",Running
+Hoslow's Petal Whip,,attack 322,copy attack,"865, second blade",
+Hoslow's Petal Whip,,attack 330,copy attack,"870, first blade","Rolling, crouching and backstepping (330 to 345)"
+Hoslow's Petal Whip,,attack 335,copy attack,"875, second blade",
+Hoslow's Petal Whip,,attack 340,copy attack,"880, first blade",
+Hoslow's Petal Whip,,attack 345,copy attack,"885, second blade",
+Hoslow's Petal Whip,,attack 350,copy attack,"890, first blade",Jumping
+Hoslow's Petal Whip,,attack 355,copy attack,"895, second blade",
+Hoslow's Petal Whip,,attack 200;205;210;215;220;225;230;235,stance,+100%,"The paired light chain, both whips"

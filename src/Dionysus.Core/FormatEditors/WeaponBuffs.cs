@@ -17,7 +17,7 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //   Weapon    the name in GameData/AllWeapons.csv
 //   Affinity  blank for every affinity the weapon has, or one of them (Standard, Heavy, ... Occult). Weapon lines only.
 //   Part      weapon                  the weapon itself (EquipParamWeapon)
-//             R1, R2, charged R2      those attacks, one- and two-handed
+//             R1, R2, charged R2      those attacks, one- and two-handed, with every hit each of them has
 //             normal attacks          every attack except the skill
 //             skill                   the weapon's own skill, from weapon_skills.csv
 //             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
@@ -26,6 +26,7 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //                       Bullet.<any Bullet field>
 //             skill:    all of those, plus FP L2, FP R1 and FP R2 (what the skill costs on each button)
 //   Change    +15%  -10%  +15  -5  =value   (damage, scaling and stamina damage take percentages only)
+//             40 > 60                 only where the value is 40 now, for attacks whose hits differ
 //
 //   motion value  the percentage of the weapon's attack power a hit deals; =187 sets it on the attacks that have one
 //   stance        what the hit takes off an enemy's stance, after the weapon's own multiplier; =18 or +40 set it exactly.
@@ -55,11 +56,13 @@ public static class WeaponBuffs
         "Blood", "Occult",
     };
 
-    private static readonly Dictionary<string, int[]> Moves = new(StringComparer.OrdinalIgnoreCase)
+    // Ranges of judges, first to last. A move's follow-up hits, and the other blade of a paired weapon, are the numbers
+    // after its first: a charged R2 is 105, then 106 to 109. From 200 up it's the same moves two-handed.
+    private static readonly Dictionary<string, (int First, int Last)[]> Moves = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["R1"] = new[] { 0, 10, 20, 30, 40, 200, 210, 220, 230, 240 },
-        ["R2"] = new[] { 100, 110, 300, 310 },
-        ["charged R2"] = new[] { 105, 115, 305, 315 },
+        ["R1"] = new[] { (0, 59), (200, 259) },
+        ["R2"] = new[] { (100, 104), (110, 114), (300, 304), (310, 314) },
+        ["charged R2"] = new[] { (105, 109), (115, 119), (305, 309), (315, 319) },
     };
 
     private static readonly Dictionary<string, string[]> WeaponGroups = new(StringComparer.OrdinalIgnoreCase)
@@ -475,9 +478,10 @@ public static class WeaponBuffs
         private List<int> JudgesOf(Weapon weapon, string part)
         {
             List<int> judges;
-            if (Moves.TryGetValue(part, out int[]? move))
+            if (Moves.TryGetValue(part, out (int First, int Last)[]? move))
             {
-                judges = move.Where(judge => Lookup(weapon, judge) != null).ToList();
+                judges = move.SelectMany(range => Enumerable.Range(range.First, range.Last - range.First + 1))
+                    .Where(judge => Lookup(weapon, judge) != null).ToList();
             }
             else if (part.Equals("normal attacks", StringComparison.OrdinalIgnoreCase))
             {
@@ -714,7 +718,7 @@ public static class WeaponBuffs
             if (change.Length == 0 || !"+-=".Contains(change[0]) || (percent && change[0] == '=')
                 || !double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount))
             {
-                throw new InvalidDataException($"'{change}' isn't a Change (+15%, -10%, +15, -5 or =value).");
+                throw new InvalidDataException($"'{change}' isn't a Change (+15%, -10%, +15, -5, =value or 40 > 60).");
             }
             return (percent, amount);
         }
@@ -740,6 +744,10 @@ public static class WeaponBuffs
             bool percent = change.EndsWith('%');
             bool grouped = groups.TryGetValue(field, out string[]? fields);
             fields ??= new[] { field };
+            if (!grouped && change.Contains('>'))
+            {
+                return SwapValue(table, rows, field, change, label ?? field);
+            }
             if (grouped && !percent)
             {
                 throw new InvalidDataException($"'{field}' takes a percentage, like +15%. For a set amount, name the exact field.");
@@ -763,6 +771,28 @@ public static class WeaponBuffs
                 }
             }
             return Summary(label ?? field, change, seen);
+        }
+
+        // "40 > 60": sets the field to 60 on the rows where it's 40 now, and leaves the others alone
+        private static string SwapValue(Table table, IEnumerable<Param.Row> rows, string field, string change, string label)
+        {
+            string[] values = change.Split('>', StringSplitOptions.TrimEntries);
+            if (values.Length != 2
+                || !double.TryParse(values[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double from)
+                || !double.TryParse(values[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double to))
+            {
+                throw new InvalidDataException($"'{change}' isn't a swap of two values (like 40 > 60).");
+            }
+
+            int count = 0;
+            foreach (Param.Row row in rows.Where(row => Math.Abs(table.Number(row, field) - from) < 0.0001))
+            {
+                table.Set(row, field, to);
+                count++;
+            }
+            return count > 0
+                ? $"{label} {change} on {count} rows"
+                : throw new InvalidDataException($"none of its rows has {label} {values[0]}.");
         }
     }
 }

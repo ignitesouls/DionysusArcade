@@ -56,6 +56,99 @@ SpEffectParam,87000051,,magicDamageCutRate,1.15
 SpEffectParam,87000051,,fireDamageCutRate,1.15
 SpEffectParam,87000051,,thunderDamageCutRate,1.15
 SpEffectParam,87000051,,darkDamageCutRate,1.15
+SpEffectParam,87000060,[Ignite 2v2] Golden Order Flail - Marker for the sweet spot,(new row),
+SpEffectParam,87000060,,(copy from),100280
+SpEffectParam,87000060,,effectEndurance,-1
+SpEffectParam,87000060,,stateInfo,59901
+SpEffectParam,87000061,[Ignite 2v2] Golden Order Flail - Sweet spot 25% instead of 12.5%,(new row),
+SpEffectParam,87000061,,(copy from),100280
+SpEffectParam,87000061,,invocationConditionsStateChange1,59901
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Physics,1.111
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Magic,1.111
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Fire,1.111
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Thunder,1.111
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Dark,1.111
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Physics,1.111
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Magic,1.111
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Fire,1.111
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Thunder,1.111
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Dark,1.111
+SpEffectParam,87000070,[Ignite 2v2] Black Steel Twinblade - Marker for its hyperarmor,(new row),
+SpEffectParam,87000070,,(copy from),100280
+SpEffectParam,87000070,,effectEndurance,-1
+SpEffectParam,87000070,,stateInfo,59902
+SpEffectParam,87000071,[Ignite 2v2] Black Steel Twinblade - Hyperarmor (colossal weapons'),(new row),
+SpEffectParam,87000071,,(copy from),6352
+SpEffectParam,87000071,,effectEndurance,0
+SpEffectParam,87000071,,invocationConditionsStateChange1,59902
+SpEffectParam,87000075,[Ignite 2v2] Marais Executioner's Sword - Marker for its hyperarmor,(new row),
+SpEffectParam,87000075,,(copy from),100280
+SpEffectParam,87000075,,effectEndurance,-1
+SpEffectParam,87000075,,stateInfo,59903
+SpEffectParam,87000076,[Ignite 2v2] Marais Executioner's Sword - Hyperarmor during the skill,(new row),
+SpEffectParam,87000076,,(copy from),6353
+SpEffectParam,87000076,,effectEndurance,0
+SpEffectParam,87000076,,invocationConditionsStateChange1,59903
+SpEffectParam,87000080,[Ignite 2v2] Rellana's Twin Blades - If in the right hand,(new row),
+SpEffectParam,87000080,,(copy from),1626
+SpEffectParam,87000080,,cycleOccurrenceSpEffectId,87000081
+SpEffectParam,87000081,[Ignite 2v2] Rellana's Twin Blades - 60 magic and 60 fire (right hand),(new row),
+SpEffectParam,87000081,,(copy from),3170
+SpEffectParam,87000081,,magicAttackPower,60
+SpEffectParam,87000081,,fireAttackPower,60
+SpEffectParam,87000081,,vfxId,87000080
+SpEffectParam,87000081,,vfxId1,87000081
+SpEffectParam,87000082,[Ignite 2v2] Rellana's Twin Blades - If in the left hand,(new row),
+SpEffectParam,87000082,,(copy from),1628
+SpEffectParam,87000082,,cycleOccurrenceSpEffectId,87000083
+SpEffectParam,87000083,[Ignite 2v2] Rellana's Twin Blades - 60 magic and 60 fire (left hand),(new row),
+SpEffectParam,87000083,,(copy from),3172
+SpEffectParam,87000083,,magicAttackPower,60
+SpEffectParam,87000083,,fireAttackPower,60
+SpEffectParam,87000083,,vfxId,87000082
+SpEffectParam,87000083,,vfxId1,87000083
+SpEffectVfxParam,87000080,[Ignite 2v2] Rellana's Twin Blades - magic on the first blade (right hand),(new row),
+SpEffectVfxParam,87000080,,(copy from),64
+SpEffectVfxParam,87000080,,soulParamIdForWepEnchant,0
+SpEffectVfxParam,87000080,,enchantStartDmyId_0,10300
+SpEffectVfxParam,87000080,,enchantStartDmyId_1,10310
+SpEffectVfxParam,87000080,,enchantStartDmyId_2,10320
+SpEffectVfxParam,87000080,,enchantStartDmyId_3,10330
+SpEffectVfxParam,87000080,,enchantStartDmyId_4,-1
+SpEffectVfxParam,87000080,,enchantStartDmyId_5,-1
+SpEffectVfxParam,87000080,,enchantStartDmyId_6,-1
+SpEffectVfxParam,87000080,,enchantStartDmyId_7,-1
+SpEffectVfxParam,87000081,[Ignite 2v2] Rellana's Twin Blades - fire on the second blade (right hand),(new row),
+SpEffectVfxParam,87000081,,(copy from),62
+SpEffectVfxParam,87000081,,enchantStartDmyId_0,11300
+SpEffectVfxParam,87000081,,enchantStartDmyId_1,11310
+SpEffectVfxParam,87000081,,enchantStartDmyId_2,11320
+SpEffectVfxParam,87000081,,enchantStartDmyId_3,11330
+SpEffectVfxParam,87000081,,enchantStartDmyId_4,-1
+SpEffectVfxParam,87000081,,enchantStartDmyId_5,-1
+SpEffectVfxParam,87000081,,enchantStartDmyId_6,-1
+SpEffectVfxParam,87000081,,enchantStartDmyId_7,-1
+SpEffectVfxParam,87000082,[Ignite 2v2] Rellana's Twin Blades - magic on the first blade (left hand),(new row),
+SpEffectVfxParam,87000082,,(copy from),5115
+SpEffectVfxParam,87000082,,soulParamIdForWepEnchant,0
+SpEffectVfxParam,87000082,,enchantStartDmyId_0,20300
+SpEffectVfxParam,87000082,,enchantStartDmyId_1,20310
+SpEffectVfxParam,87000082,,enchantStartDmyId_2,20320
+SpEffectVfxParam,87000082,,enchantStartDmyId_3,20330
+SpEffectVfxParam,87000082,,enchantStartDmyId_4,-1
+SpEffectVfxParam,87000082,,enchantStartDmyId_5,-1
+SpEffectVfxParam,87000082,,enchantStartDmyId_6,-1
+SpEffectVfxParam,87000082,,enchantStartDmyId_7,-1
+SpEffectVfxParam,87000083,[Ignite 2v2] Rellana's Twin Blades - fire on the second blade (left hand),(new row),
+SpEffectVfxParam,87000083,,(copy from),5100
+SpEffectVfxParam,87000083,,enchantStartDmyId_0,21300
+SpEffectVfxParam,87000083,,enchantStartDmyId_1,21310
+SpEffectVfxParam,87000083,,enchantStartDmyId_2,21320
+SpEffectVfxParam,87000083,,enchantStartDmyId_3,21330
+SpEffectVfxParam,87000083,,enchantStartDmyId_4,-1
+SpEffectVfxParam,87000083,,enchantStartDmyId_5,-1
+SpEffectVfxParam,87000083,,enchantStartDmyId_6,-1
+SpEffectVfxParam,87000083,,enchantStartDmyId_7,-1
 SpEffectParam,1627,,effectEndurance,60
 SpEffectParam,1627,,fireAttackPower,40
 SpEffectParam,1627,,atkOccurrenceSpEffectId,1632001

@@ -16,9 +16,9 @@ SkillId,Skill,Attacks,Note
 1186,Thunderstorm,3900;3901;3902;3905;3906;3907;3910;3911;3912;3915;3916;3920;3921;3925;3926;3930;3931;3935;3936;3940;3941,Rows named in vanilla; may include the versions without FP.
 1190,Storm Kick,3900;3901;3902;3903;3904;3905;3906;3907;3908;3909;3910;3911;3912;3913;3914;3915;3916;3917;3918;3919,Rows named in vanilla; may include the versions without FP.
 1201,Golden Order Flail's skill,3900;3930;3960,"3960 is the small burst (0 hits), 3930 the medium one (1-2), 3900 the large one (3+). Matched by blast radius: 1, 2 and 4."
-4040,Wall of Sparks,6240;6241;6242;6243;6244;6245,With FP.
-4050,Rolling Sparks,6220;6221;6222;6223;6224;6225;6226;6227,With FP. 6230 to 6233 are the ones without.
+4040,Wall of Sparks,6220;6221;6222;6223;6224;6225;6226;6227;6228;6230;6231;6232;6233;6234;6235,From its animations (a864).
+4050,Rolling Sparks,6240;6241;6242;6243;6244;6245;6246;6247,From its animations (a865).
 4080,Red Bear Hunt,6640;6641;6642;6643;6644;6645;6646,"Matched by its published damage: 138%, 129%, 86% twice, winds 56%, 56%, 49%. 6647 to 6650 are the swipes without FP."
 5010,Needle Piercer,6500;6502;6503;6504;6505;6506,"6500 is the chop and 6502 to 6506 the needles, two each. 6501 is the chop without FP."
-5130,Blinkbolt: Twinaxe,7310;7311;7312;7313;7314;7315;7316,Matched by damage; to confirm in the TAE. 7317 to 7323 are the ones without FP.
+5130,Blinkbolt: Twinaxe,6750;7311;7312;7313;7314;7315;7316,From its animations (a914). 6750 is the dash. 7317 to 7323 are the ones without FP.
 5210,Sleep Evermore,7410;7411,7415 and 7416 are the ones without FP.

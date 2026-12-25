@@ -11,7 +11,8 @@ namespace Dionysus.Core.FormatEditors;
 //
 // Columns (any others, such as Vanilla or Feature, are notes and are ignored):
 //   Param   - the param's file name without extension, e.g. ShopLineupParam
-//   RowId   - a row ID, a range "100-199", a list "1;5;9", or "*" for every row
+//   RowId   - a row ID, a range "100-199", a list "1;5;9", "*" for every row, or "field=5" for every row where the
+//             field has that value
 //   RowName - only used by (new row)
 //   Field   - a field name as shown in Smithbox, or one of the actions below
 //   Value   - the new value
@@ -156,7 +157,7 @@ public static class ParamPatcher
         }
     }
 
-    // Turns "5", "100-199", "1;5;9" or "*" into row IDs. Ranges and "*" only match rows that exist.
+    // Turns "5", "100-199", "1;5;9", "*" or "field=5" into row IDs. Ranges, "*" and fields only match rows that exist.
     private static List<int> ParseRows(Param param, string spec)
     {
         spec = spec.Trim();
@@ -168,6 +169,18 @@ public static class ParamPatcher
         var ids = new List<int>();
         foreach (string part in spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
+            int equals = part.IndexOf('=');
+            if (equals > 0)
+            {
+                string fieldName = part[..equals].Trim();
+                Param.Column field = param[fieldName]
+                    ?? throw new InvalidDataException($"There is no field called '{fieldName}'.");
+                object wanted = ParseValue(field, part[(equals + 1)..]);
+                List<int> matches = param.Rows.Where(row => wanted.Equals(field.GetValue(row))).Select(row => row.ID).ToList();
+                ids.AddRange(matches.Count > 0 ? matches : throw new InvalidDataException($"No row has {part}."));
+                continue;
+            }
+
             int dash = part.IndexOf('-', 1); // from index 1, so a leading minus sign isn't read as a range
             if (dash > 0)
             {

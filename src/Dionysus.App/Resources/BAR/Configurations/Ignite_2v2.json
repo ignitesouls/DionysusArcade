@@ -12,7 +12,8 @@
     "Main path",
     "Final boss",
     "Banned pairs",
-    "Boss limits"
+    "Boss limits",
+    "Conditional replacements"
   ],
   "Engine": "Dionysus",
   "WalkSteps": 50000,

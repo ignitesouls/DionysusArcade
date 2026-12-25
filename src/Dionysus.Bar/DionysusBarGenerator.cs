@@ -14,17 +14,29 @@ public static class DionysusBarGenerator
         List<string> arenaIds, List<string> bossIds,
         string pairingPresetPath, string templatePath, string outputPath, int seed,
         bool clearArenas, string clearArenaReplacementId,
-        bool npcFights, DionysusBarSettings settings, IReadOnlyList<BossLimit> limits, IReadOnlyList<BarMood> moods,
-        List<string> notes)
+        bool npcFights, DionysusBarSettings settings, IReadOnlyList<BossLimit> limits,
+        IReadOnlyList<BossReplacement> replacements, IReadOnlyList<BarMood> moods, List<string> notes)
     {
         SelectedPairingGraph graph = BuildGraph(arenas, bosses, arenaIds, bossIds, pairingPresetPath);
         List<AssignmentPair> pairs = Assign(graph, arenas, bosses, seed, settings, limits, moods, notes, useBarEngine: false);
+        pairs = ReplaceWithVariants(replacements, pairs, seed, notes);
         if (npcFights)
         {
             pairs.AddRange(PlaceNpcFights(seed, arenaIds, clearArenas, notes));
         }
         new RandomizeOptionsAssignmentWriter().Write(pairs, outputPath, templatePath, seed, clearArenas, clearArenaReplacementId);
         return outputPath;
+    }
+
+    // BAR's conditional replacements (Data/PairingRules): some placed bosses become a variant of themselves. Like
+    // the NPC fights, they have their own random numbers, so they never change which boss goes where.
+    private static List<AssignmentPair> ReplaceWithVariants(IReadOnlyList<BossReplacement> replacements,
+        List<AssignmentPair> pairs, int seed, List<string> notes)
+    {
+        var replaced = new List<string>();
+        List<AssignmentPair> result = BossReplacement.Apply(replacements, pairs, seed, replaced);
+        notes.AddRange(replaced.Select(line => "Variant: " + line));
+        return result;
     }
 
     // Which bosses each arena allows, after checking the pairing preset. Build once, then Assign many seeds.

@@ -20,6 +20,7 @@ public static class BuildPipeline
     public const string Me3Folder = "me3-v0.8.0";
     public const string ProfileFile = "dionysus.me3";
     private const string PackageFolder = "package";
+    private const string ExtraModsFolder = "mods";
 
     public static BuildResult Run(string resourcesRoot, int? seed, IReadOnlyDictionary<string, object?> overrides)
     {
@@ -71,6 +72,9 @@ public static class BuildPipeline
 
         // Native DLLs requested by the active modules
         List<string> natives = active.SelectMany(m => m.Natives(options)).Distinct().ToList();
+
+        // Extra mods requested by the active modules
+        List<string> extraMods = active.SelectMany(m => m.ExtraMods(options)).Distinct().ToList();
 
         // File sources, highest priority first: packs (last one first), then the bundled vanilla files
         var sources = new List<string>();
@@ -149,7 +153,13 @@ public static class BuildPipeline
             }
         }
 
-        WriteMe3Profile(me3Dir, natives);
+        List<string> extraReport = CopyExtraMods(resourcesRoot, me3Dir, extraMods, out List<string> extraCopied);
+        if (extraReport.Count > 0)
+        {
+            context.Report["Extra mods"] = extraReport;
+        }
+
+        WriteMe3Profile(me3Dir, natives, extraCopied);
 
         foreach (IModule module in active)
         {
@@ -168,8 +178,48 @@ public static class BuildPipeline
         return new BuildResult(context.Randomizer.GetBaseSeed(), context.Report, context.Outputs);
     }
 
-    // Writes the Mod Engine 3 profile for this build: the package folder plus the requested natives
-    private static void WriteMe3Profile(string me3Dir, IReadOnlyList<string> natives)
+    // Copies Resources/ExtraMods/<name> to mods/<name> in the Mod Engine folder. A mod whose files aren't there is
+    // left out of the build instead of failing it.
+    private static List<string> CopyExtraMods(string resourcesRoot, string me3Dir, IReadOnlyList<string> names,
+        out List<string> copied)
+    {
+        string packageDir = Path.Combine(me3Dir, PackageFolder);
+        string modsDir = Path.Combine(me3Dir, ExtraModsFolder);
+        ClearFolder(modsDir);
+
+        copied = new List<string>();
+        var report = new List<string>();
+        foreach (string name in names)
+        {
+            string source = Path.Combine(resourcesRoot, "ExtraMods", name);
+            string target = Path.Combine(modsDir, name);
+            if (Directory.Exists(source))
+            {
+                CopyFolder(source, target, new HashSet<string>());
+            }
+            List<string> files = Directory.Exists(target)
+                ? Directory.GetFiles(target, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(target, f)).ToList()
+                : new List<string>();
+            if (files.Count == 0)
+            {
+                report.Add($"{name}: left out, there are no files in Resources/ExtraMods/{name} (see the README there)");
+                continue;
+            }
+
+            copied.Add(name);
+            report.Add($"{name}: {files.Count} files in {ExtraModsFolder}/{name}");
+            List<string> shared = files.Where(f => File.Exists(Path.Combine(packageDir, f))).ToList();
+            if (shared.Count > 0)
+            {
+                report.Add($"{name}: these files are in the package too, so only one of the two will load: {string.Join(", ", shared)}");
+            }
+        }
+        return report;
+    }
+
+    // Writes the Mod Engine 3 profile for this build: the package folder, the extra mods and the requested natives.
+    // Mod Engine skips a package whose folder is missing, so an extra mod can be deleted without touching the profile.
+    private static void WriteMe3Profile(string me3Dir, IReadOnlyList<string> natives, IReadOnlyList<string> extraMods)
     {
         var profile = new StringBuilder();
         profile.AppendLine("profileVersion = \"v1\"");
@@ -180,6 +230,14 @@ public static class BuildPipeline
         profile.AppendLine("[[package]]");
         profile.AppendLine("id = \"dionysus\"");
         profile.AppendLine($"path = \"{PackageFolder}\"");
+
+        foreach (string mod in extraMods)
+        {
+            profile.AppendLine();
+            profile.AppendLine("[[package]]");
+            profile.AppendLine($"id = \"{mod}\"");
+            profile.AppendLine($"path = \"{ExtraModsFolder}/{mod}\"");
+        }
 
         foreach (string native in natives)
         {

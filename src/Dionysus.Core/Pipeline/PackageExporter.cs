@@ -64,7 +64,8 @@ public static class PackageExporter
     }
 
     // Every file a player's zip holds, by its path in the zip, to its full path here: the launcher and profile, Mod
-    // Engine's bin folder, the package, and the folder of each DLL the profile loads, minus what LeftOut drops.
+    // Engine's bin folder, the package, the extra mods, and the folder of each DLL the profile loads, minus what
+    // LeftOut drops.
     // Tokens are blanked later, when the zip is written.
     public static SortedDictionary<string, string> PlayerFiles(string me3Dir, string launcher = DefaultLauncher)
     {
@@ -74,7 +75,7 @@ public static class PackageExporter
             throw new FileNotFoundException("No Mod Engine profile found. Assemble first.");
         }
 
-        // The folders the profile refers to: the package, and each DLL's folder
+        // The folders the profile refers to: the package, the extra mods' folder, and each DLL's folder
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "bin" };
         foreach (Match match in Regex.Matches(File.ReadAllText(profilePath), @"path\s*=\s*(?:""([^""]+)""|'([^']+)')"))
         {

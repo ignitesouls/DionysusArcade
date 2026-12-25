@@ -20,11 +20,12 @@ Other NuGet packages used by these components are under the licenses shown on th
 | Component | Author | License | Source |
 |---|---|---|---|
 | Mod Engine 3 | Gary Tierney and contributors | MIT or Apache-2.0 (license files in Resources/me3-v0.8.0) | https://github.com/garyttierney/me3 |
+| Winter environments (Resources/ExtraMods/winter, when it's there) | rbignon, from SpeedFog | GPL-3.0 | https://github.com/rbignon/speedfog |
 
 
 ## Tools used to make Dionysus's game files
 
-Smithbox, DarkScript3 and ESDStudio were used to create and edit game files, with thanks to everyone who has contributed to them.
+Smithbox, DarkScript3 and ESDStudio were used to create and edit game files, with thanks to everyone who has contributed to them. SpeedFog's documentation explained how boss health bars get their names.
 
 ## Game data
 

@@ -1,6 +1,6 @@
 Game: ER
 Version: v0.12.2
-Options: allcraft allmaps bossbgm copydrops crashfix customenemy customitem dlc dlcblessing dlckeysilo dlcroundtable dlcstart enemy ignoresize item mats maxbb maxflask maxmemslot maxpouch maxwhetblade messmershard:17 nerfgargoyles nerflantern nohand phasehp playerlevel:60 racemode_health racemode_key racemode_scadu racemode_upgrades scale shardreq:7 sombermode tarnished v16 weaponprogression woodsfast bias:0 seed:625056816
+Options: allcraft allmaps bossbgm copydrops crashfix customenemy customitem dlc dlcblessing dlckeysilo dlcroundtable dlcstart enemy ignoresize item mats maxbb maxflask maxmemslot maxpouch maxwhetblade messmershard:18 nerfgargoyles nerflantern nohand phasehp playerlevel:60 racemode_health racemode_key racemode_scadu racemode_upgrades scale shardreq:7 sombermode tarnished v16 weaponprogression woodsfast bias:0 seed:625056816
 EnemyPreset: >+
   Classes:
     Basic: {}
@@ -444,6 +444,60 @@ ItemPreset: >+
     - Group: craftingmats
     - Group: cookbooks
     - Group: itemashes
+    - Group: sorceries
+    - Group: incantations
+    - Name: Bolt
+      ID: weapon:52000000
+    - Name: Lightning Bolt
+      ID: weapon:52010000
+    - Name: Perfumer's Bolt
+      ID: weapon:52020000
+    - Name: Black-Key Bolt
+      ID: weapon:52030000
+    - Name: Burred Bolt
+      ID: weapon:52040000
+    - Name: Meteor Bolt
+      ID: weapon:52050000
+    - Name: Explosive Bolt
+      ID: weapon:52060000
+    - Name: Golden Bolt
+      ID: weapon:52070000
+    - Name: Lordsworn's Bolt
+      ID: weapon:52080000
+    - Name: Bone Bolt
+      ID: weapon:52090000
+    - Name: Firebone Bolt
+      ID: weapon:52100000
+    - Name: Lightningbone Bolt
+      ID: weapon:52110000
+    - Name: Magicbone Bolt
+      ID: weapon:52120000
+    - Name: Haligbone Bolt
+      ID: weapon:52130000
+    - Name: Poisonbone Bolt
+      ID: weapon:52140000
+    - Name: Bloodbone Bolt
+      ID: weapon:52150000
+    - Name: Coldbone Bolt
+      ID: weapon:52160000
+    - Name: Rotbone Bolt
+      ID: weapon:52170000
+    - Name: Sleepbone Bolt
+      ID: weapon:52180000
+    - Name: Flaming Bolt
+      ID: weapon:52190000
+    - Name: Piquebone Bolt
+      ID: weapon:52520000
+    - Name: Ballista Bolt
+      ID: weapon:53000000
+    - Name: Lightning Greatbolt
+      ID: weapon:53010000
+    - Name: Explosive Greatbolt
+      ID: weapon:53020000
+    - Name: Bone Ballista Bolt
+      ID: weapon:53030000
+    - Name: Rabbath's Greatbolt
+      ID: weapon:53500000
     - Name: Golden Rune [1]
       ID: goods:2900
     - Name: Golden Rune [2]
@@ -971,7 +1025,7 @@ ItemPreset: >+
   - Item:
       Name: Messmer's Kindling
       ID: goods:2008021
-    Count: 15
+    Count: 18
     ReqCount: 3
   Version: 2
 HelperConfig: 

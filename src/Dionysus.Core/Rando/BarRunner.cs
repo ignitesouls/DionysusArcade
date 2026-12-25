@@ -15,7 +15,8 @@ public static class BarRunner
     public sealed record BarSetup(
         PresetConfiguration Config, DionysusBarSettings Settings, List<BarMood> Moods,
         Dictionary<string, ArenaInfo> Arenas, Dictionary<string, BossInfo> Bosses,
-        List<string> ArenaIds, List<string> BossIds, string PairingPresetPath, List<BossLimit> Limits)
+        List<string> ArenaIds, List<string> BossIds, string PairingPresetPath, List<BossLimit> Limits,
+        List<BossReplacement> Replacements)
     {
         public bool UsesDionysusEngine => Settings.Engine.Equals("Dionysus", StringComparison.OrdinalIgnoreCase);
     }
@@ -61,8 +62,9 @@ public static class BarRunner
             pairingPath = WithPairingRules(pairingPath, barData, config.PairingRules, arenas);
         }
         List<BossLimit> limits = PairingRules.Limits(arenas, config.PairingRules, barData);
+        List<BossReplacement> replacements = PairingRules.Replacements(arenas, config.PairingRules, barData);
 
-        return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds, pairingPath, limits);
+        return new BarSetup(config, settings, moods, arenas, bosses, arenaIds, bossIds, pairingPath, limits, replacements);
     }
 
     // A copy of the pairing preset without the pairs BAR's pairing rules (Data/PairingRules) take out, so both engines,
@@ -96,7 +98,7 @@ public static class BarRunner
             return DionysusBarGenerator.Generate(arenas, bosses, arenaIds, bossIds, setup.PairingPresetPath, templatePath,
                 Path.Combine(outputFolder, $"{Path.GetFileNameWithoutExtension(templatePath)}_BAR_{seed}.randomizeopt"), seed,
                 config.ClearArenasEnabled ?? false, config.ClearArenaReplacementId,
-                config.RandomizeRegularEnemiesToNpcFights, setup.Settings, setup.Limits, setup.Moods,
+                config.RandomizeRegularEnemiesToNpcFights, setup.Settings, setup.Limits, setup.Replacements, setup.Moods,
                 notes ?? new List<string>());
         }
 
@@ -120,7 +122,7 @@ public static class BarRunner
             ClearArenasEnabled = config.ClearArenasEnabled ?? false,
             ClearArenaReplacementId = config.ClearArenaReplacementId,
             RandomizeRegularEnemiesToNpcFights = config.RandomizeRegularEnemiesToNpcFights,
-            PairingRules = config.PairingRules, // the pairs are already out of the preset; this brings the limits
+            PairingRules = config.PairingRules, // the pairs are already out of the preset; this brings the limits and replacements
             SeedCount = 1,
             ReplaySeed = seed
         });

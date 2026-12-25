@@ -29,6 +29,11 @@ public interface IModule
     IEnumerable<string> Natives(OptionSet options) => Array.Empty<string>();
 
 
+    // Folders in Resources/ExtraMods that load next to the package while this module is active, each as a Mod Engine
+    // package of its own. Nothing depends on them, so players can delete their folder.
+    IEnumerable<string> ExtraMods(OptionSet options) => Array.Empty<string>();
+
+
     // Game paths (e.g. "map/mapstudio/m60_50_56_00.msb.dcx") that must not be copied from any pack
     // while this module is active, for example files that break another tool.
     IEnumerable<string> ExcludedFiles(OptionSet options) => Array.Empty<string>();

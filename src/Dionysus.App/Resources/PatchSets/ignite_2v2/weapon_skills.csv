@@ -13,6 +13,7 @@ SkillId,Skill,Attacks,Note
 1036,Blade of Death,3900;3905,Rows named in vanilla; may include the versions without FP.
 1051,Miquella's Ring of Light,3900;3901;3902;3905;3910;3911;3912;3915;3920;3921;3922;3925,Rows named in vanilla; may include the versions without FP.
 1054,Unblockable Blade,3900;3901,Rows named in vanilla; may include the versions without FP.
+1181,"Hoarfrost Stomp, the Hatchet's own",3055;3056,A copy of 501 on a skill number vanilla doesn't use (a781).
 1186,Thunderstorm,3900;3901;3902;3905;3906;3907;3910;3911;3912;3915;3916;3920;3921;3925;3926;3930;3931;3935;3936;3940;3941,Rows named in vanilla; may include the versions without FP.
 1190,Storm Kick,3900;3901;3902;3903;3904;3905;3906;3907;3908;3909;3910;3911;3912;3913;3914;3915;3916;3917;3918;3919,Rows named in vanilla; may include the versions without FP.
 1201,Golden Order Flail's skill,3900;3930;3960,"3960 is the small burst (0 hits), 3930 the medium one (1-2), 3900 the large one (3+). Matched by blast radius: 1, 2 and 4."

@@ -764,6 +764,8 @@ ItemPreset: >+
       ID: weapon:66510000
     - Name: Rakshasa's Great Katana
       ID: weapon:66520000
+    - Name: Regalia of Eochaid
+      ID: weapon:2220000
     Requires: []
     Excludes:
     - Tag: dlc

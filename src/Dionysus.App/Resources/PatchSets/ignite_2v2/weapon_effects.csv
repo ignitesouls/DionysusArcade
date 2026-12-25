@@ -37,42 +37,38 @@ SpEffectParam,87000040,,spCategory,0
 SpEffectParam,87000040,,stateInfo,0
 SpEffectParam,87000040,,isContractSpEffectLife,0
 SpEffectParam,87000040,,eraseOnBonfireRecover,0
-SpEffectParam,87000050,[Ignite 2v2] Deadly Poison Perfume Bottle - If the target is poisoned,(new row),
+SpEffectParam,87000050,[Ignite 2v2] Deadly Poison Perfume Bottle - Takes 15% more damage while poisoned,(new row),
 SpEffectParam,87000050,,(copy from),20001044
+SpEffectParam,87000050,,effectEndurance,90
 SpEffectParam,87000050,,invocationConditionsStateChange1,2
-SpEffectParam,87000050,,cycleOccurrenceSpEffectId,87000051
-SpEffectParam,87000051,[Ignite 2v2] Deadly Poison Perfume Bottle - Takes 15% more damage,(new row),
-SpEffectParam,87000051,,(copy from),20001044
-SpEffectParam,87000051,,effectEndurance,5
-SpEffectParam,87000051,,invocationConditionsStateChange1,0
-SpEffectParam,87000051,,cycleOccurrenceSpEffectId,-1
-SpEffectParam,87000051,,isWaitModeDelete,0
-SpEffectParam,87000051,,dontDeleteOnDead,0
-SpEffectParam,87000051,,slashDamageCutRate,1.15
-SpEffectParam,87000051,,blowDamageCutRate,1.15
-SpEffectParam,87000051,,thrustDamageCutRate,1.15
-SpEffectParam,87000051,,neutralDamageCutRate,1.15
-SpEffectParam,87000051,,magicDamageCutRate,1.15
-SpEffectParam,87000051,,fireDamageCutRate,1.15
-SpEffectParam,87000051,,thunderDamageCutRate,1.15
-SpEffectParam,87000051,,darkDamageCutRate,1.15
+SpEffectParam,87000050,,cycleOccurrenceSpEffectId,-1
+SpEffectParam,87000050,,isWaitModeDelete,0
+SpEffectParam,87000050,,dontDeleteOnDead,0
+SpEffectParam,87000050,,slashDamageCutRate,1.15
+SpEffectParam,87000050,,blowDamageCutRate,1.15
+SpEffectParam,87000050,,thrustDamageCutRate,1.15
+SpEffectParam,87000050,,neutralDamageCutRate,1.15
+SpEffectParam,87000050,,magicDamageCutRate,1.15
+SpEffectParam,87000050,,fireDamageCutRate,1.15
+SpEffectParam,87000050,,thunderDamageCutRate,1.15
+SpEffectParam,87000050,,darkDamageCutRate,1.15
 SpEffectParam,87000060,[Ignite 2v2] Golden Order Flail - Marker for the sweet spot,(new row),
 SpEffectParam,87000060,,(copy from),100280
 SpEffectParam,87000060,,effectEndurance,-1
 SpEffectParam,87000060,,stateInfo,59901
-SpEffectParam,87000061,[Ignite 2v2] Golden Order Flail - Sweet spot 25% instead of 12.5%,(new row),
+SpEffectParam,87000061,[Ignite 2v2] Golden Order Flail - Sweet spot does twice the damage,(new row),
 SpEffectParam,87000061,,(copy from),100280
 SpEffectParam,87000061,,invocationConditionsStateChange1,59901
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Physics,1.111
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Magic,1.111
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Fire,1.111
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Thunder,1.111
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Dark,1.111
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Physics,1.111
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Magic,1.111
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Fire,1.111
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Thunder,1.111
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Dark,1.111
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Physics,1.7778
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Magic,1.7778
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Fire,1.7778
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Thunder,1.7778
+SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Dark,1.7778
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Physics,1.7778
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Magic,1.7778
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Fire,1.7778
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Thunder,1.7778
+SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Dark,1.7778
 SpEffectParam,87000070,[Ignite 2v2] Black Steel Twinblade - Marker for its hyperarmor,(new row),
 SpEffectParam,87000070,,(copy from),100280
 SpEffectParam,87000070,,effectEndurance,-1
@@ -155,3 +151,8 @@ SpEffectParam,1627,,atkOccurrenceSpEffectId,1632001
 SpEffectParam,1629,,effectEndurance,60
 SpEffectParam,1629,,fireAttackPower,40
 SpEffectParam,1629,,atkOccurrenceSpEffectId,1632001
+SpEffectParam,20001041,,changeHpRate,10
+SpEffectParam,20001045,,changeHpRate,10
+SwordArtsParam,1181,,(copy from),501
+SwordArtsParam,1181,,(row name),[Ignite 2v2] Hoarfrost Stomp - Icerind Hatchet's own
+SwordArtsParam,1181,,swordArtsTypeNew,181

@@ -1,12 +1,12 @@
 Weapon,Affinity,Part,Field,Change,Note
 Celebrant's Cleaver,,charged R2,damage,+30%,
 Iron Cleaver,,charged R2,damage,+30%,
+Icerind Hatchet,,weapon,swordArtsParamId,=1181,"Its own Hoarfrost Stomp: skill 1181 in weapon_effects.csv, animations in weapon_files (a781)"
 Icerind Hatchet,,attack 3055,atkMag,40 > 60,1.02: the ice as it spreads
 Icerind Hatchet,,attack 3055,atkMag,100 > 200,1.02: the ice breaking
 Icerind Hatchet,,attack 3055,Bullet.life,0.3 > 0.2,1.02: spreads faster
 Icerind Hatchet,,attack 3055,Bullet.dmgHitRecordLifeTime,0.5 > 0.4,1.02: sooner until the ice can hit the same enemy again
 Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer Soldier's Axe"
-Stormhawk Axe,,weapon,correctAgility,=0,Heavy has no Dex scaling
 Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe
 Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,Rosus' Axe has 72 magic
 Death Knight's Twin Axes,,weapon,correctStrength,=50,
@@ -28,14 +28,15 @@ Black Knife,,weapon,add effect,1626001,Black Flame Blade's burn
 Black Knife,,weapon,residentSpEffectId,=87000020,"The flame, look only. To test, also in the left hand"
 Thiollier's Hidden Needle,,skill,FP L2,=9,
 Thiollier's Hidden Needle,,skill,stance,=18,
-Thiollier's Hidden Needle,,skill,motion value,=187,Impaling Thrust. Sleeping enemies still take 6.5% of their HP + 300 on top
+Thiollier's Hidden Needle,,skill,motion value,=187,"Impaling Thrust. Sleeping enemies take 10% of their HP + 300 on top (weapon_effects.csv: 20001041, 20001045)"
 Grafted Dragon,,skill,damage,+50%,"Starting value, towards Devonia's Vortex"
 Grafted Dragon,,skill,stance,+100%,"Starting value, towards Devonia's Vortex"
-Golem Fist,,charged R2,stamina cost,-50%,Starting value: the sheet has no number
+Golem Fist,,attack 105;115,stamina cost,=18,"Costs what Star Fist's does (20), as Golem Fist's stamina rate is 1.27 and Star Fist's 1.145"
+Golem Fist,,attack 307;315;318,stamina cost,=16,"Two-handed: Star Fist's 18, the same way"
 Veteran's Prosthesis,,skill,FP L2,=5,The follow-up is free in vanilla too
 Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, as Bloodhound's Finesse"
 Veteran's Prosthesis,,attack 3900;3910,stance,=20,The follow-up already does 25
-Golden Order Flail,,weapon,residentSpEffectId,=87000060,"Sweet spot bonus 12.5% to 25%: turns on 87000061, which the flail animations (a34) apply during it"
+Golden Order Flail,,weapon,residentSpEffectId,=87000060,"Sweet spot does twice the damage: turns on 87000061, which the flail animations (a34) apply during it"
 Golden Order Flail,,skill,FP L2,=8,
 Golden Order Flail,,attack 3960,motion value,=450,Tier 1
 Golden Order Flail,,attack 3960,stance,=30,Tier 1
@@ -43,9 +44,10 @@ Golden Order Flail,,attack 3930,motion value,=600,Tier 2
 Golden Order Flail,,attack 3930,stance,=35,Tier 2
 Golden Order Flail,,attack 3900,motion value,=900,Tier 3
 Golden Order Flail,,attack 3900,stance,=40,Tier 3
-Spear of the Impaler,,attack 100;300,damage,+20%,Starting value
-Spear of the Impaler,,attack 100;300,stance,=13.75,"Two hits: 27.5 in all, as Spectral Lance"
-Spear of the Impaler,,attack 105;305,damage,+70%,"Starting value, for thrust and ice spear together"
+Spear of the Impaler,,attack 100,motion value,42 > 92,"Past about 14 m, where a throw weakens: Spectral Lance's damage. Closer it's 111, already more than that"
+Spear of the Impaler,,attack 300,motion value,44 > 96,The same two-handed
+Spear of the Impaler,,attack 100;300,stance,=27.5,As Spectral Lance
+Spear of the Impaler,,attack 105;305,damage,+15%,"As Ice Spear's projectile, without its thrust"
 Spear of the Impaler,,attack 105;305,stance,=25,As Ice Spear
 Serpent-Hunter,,weapon,residentSpEffectId,=1908,The light blades from Rykard's fight
 Mohgwyn's Sacred Spear,,attack 3905;3906;3907;3915;3916;3917;3925;3926;3927,stance,+200%,"21 to 63. The Bloodflame Blade effect is in weapon_effects.csv (1627, 1629), and Lion's Claw's super armor in weapon_files (a834)"
@@ -81,7 +83,7 @@ Frenzyflame Perfume Bottle,,skill,damage,+50%,
 Lightning Perfume Bottle,,weapon,swordArtsParamId,=4050,Rolling Sparks
 Lightning Perfume Bottle,,skill,FP L2,=7,
 Lightning Perfume Bottle,,skill,damage,+50%,
-Deadly Poison Perfume Bottle,,weapon,add effect,87000050,Hitting a poisoned enemy makes it take 15% more damage for 5 seconds
+Deadly Poison Perfume Bottle,,weapon,add effect,87000050,An enemy it hits takes 15% more damage for as long as it's poisoned
 Halo Scythe,,weapon,saWeaponDamage,=5.5,A great katana's
 Obsidian Lamina,,weapon,attackBasePhysics,=155,Rakshasa's Great Katana
 Obsidian Lamina,,weapon,saWeaponDamage,=5.5,A greatsword's

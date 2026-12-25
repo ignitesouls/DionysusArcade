@@ -697,14 +697,21 @@ public static class WeaponBuffs
 
         private string ChangeMotionValue(IEnumerable<Param.Row> attacks, string change)
         {
-            (bool percent, double amount) = ParseChange(change);
+            bool swap = change.Contains('>');
+            (double from, double to) = swap ? ParseSwap(change) : default;
+            (bool percent, double amount) = swap ? (false, to) : ParseChange(change);
             var seen = new List<string>();
             foreach (Param.Row row in attacks)
             {
                 foreach (string field in MotionValues.Where(field => _attacks.Number(row, field) > 0))
                 {
                     double before = _attacks.Number(row, field);
-                    _attacks.Set(row, field, percent ? before * (1 + amount / 100) : change[0] == '=' ? amount : before + amount);
+                    if (swap && !SameValue(before, from))
+                    {
+                        continue;
+                    }
+                    _attacks.Set(row, field,
+                        percent ? before * (1 + amount / 100) : swap || change[0] == '=' ? amount : before + amount);
                     seen.Add($"{before:0.##} to {_attacks.Number(row, field):0.##}");
                 }
             }
@@ -776,6 +783,20 @@ public static class WeaponBuffs
         // "40 > 60": sets the field to 60 on the rows where it's 40 now, and leaves the others alone
         private static string SwapValue(Table table, IEnumerable<Param.Row> rows, string field, string change, string label)
         {
+            (double from, double to) = ParseSwap(change);
+            int count = 0;
+            foreach (Param.Row row in rows.Where(row => SameValue(table.Number(row, field), from)))
+            {
+                table.Set(row, field, to);
+                count++;
+            }
+            return count > 0
+                ? $"{label} {change} on {count} rows"
+                : throw new InvalidDataException($"none of its rows has {label} {from}.");
+        }
+
+        private static (double From, double To) ParseSwap(string change)
+        {
             string[] values = change.Split('>', StringSplitOptions.TrimEntries);
             if (values.Length != 2
                 || !double.TryParse(values[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double from)
@@ -783,16 +804,10 @@ public static class WeaponBuffs
             {
                 throw new InvalidDataException($"'{change}' isn't a swap of two values (like 40 > 60).");
             }
-
-            int count = 0;
-            foreach (Param.Row row in rows.Where(row => Math.Abs(table.Number(row, field) - from) < 0.0001))
-            {
-                table.Set(row, field, to);
-                count++;
-            }
-            return count > 0
-                ? $"{label} {change} on {count} rows"
-                : throw new InvalidDataException($"none of its rows has {label} {values[0]}.");
+            return (from, to);
         }
+
+        // Param floats are 32-bit, so 0.3 comes back as 0.30000001
+        private static bool SameValue(double value, double wanted) => Math.Abs(value - wanted) < 0.0001;
     }
 }

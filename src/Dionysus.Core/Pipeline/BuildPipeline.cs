@@ -61,6 +61,14 @@ public static class BuildPipeline
             .ToList();
         var weaponBuffReport = new List<string>();
 
+        // Patch sets whose boss fights never have golden eyes, and which NPC rows that changed
+        List<string> bossSlotLists = active
+            .SelectMany(m => m.PatchSets(options))
+            .Select(name => Path.Combine(resourcesRoot, "PatchSets", name, GoldenEyes.ListFile))
+            .Where(File.Exists)
+            .ToList();
+        var goldenEyesReport = new List<string>();
+
         // Native DLLs requested by the active modules
         List<string> natives = active.SelectMany(m => m.Natives(options)).Distinct().ToList();
 
@@ -76,6 +84,10 @@ public static class BuildPipeline
         {
             Files = new GameFiles(sources, paramPatches, textPatches, defsFolder, regulation =>
             {
+                foreach (string list in bossSlotLists)
+                {
+                    goldenEyesReport.AddRange(GoldenEyes.Remove(regulation, list, sources, defsFolder));
+                }
                 foreach (string setDir in weaponBuffSets)
                 {
                     weaponBuffReport.AddRange(WeaponBuffs.Apply(regulation, setDir,
@@ -88,9 +100,13 @@ public static class BuildPipeline
         };
 
         // Open the regulation now if there are patches, so they reach the package even when no module edits params
-        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0)
+        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0 || bossSlotLists.Count > 0)
         {
             _ = context.Params;
+        }
+        if (goldenEyesReport.Count > 0)
+        {
+            context.Report["Golden eyes"] = goldenEyesReport;
         }
         if (weaponBuffReport.Count > 0)
         {

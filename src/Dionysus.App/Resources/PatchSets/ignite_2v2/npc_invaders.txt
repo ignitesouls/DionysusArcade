@@ -1,0 +1,3 @@
+NPC invaders: when a seed puts a regular enemy in place of an NPC invader (Swordhand of Night Anna, before Metyr),
+Dionysus starts it without the game's invasion sign, so it doesn't get a phantom's health bar on top of its own.
+See NpcInvaders.cs. Delete this file to turn it off.

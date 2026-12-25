@@ -10,7 +10,8 @@ namespace Dionysus.Core.Modules;
 // text and events in Resources/PatchSets/<name>/. Add a line here and an option for each new set.
 // A set with a shuffle_checks.csv also deals out the race's special items (SpecialItemShuffle), and tells the
 // HFaM overlay where the shards went and what the seed's files are (SeedDataFile). A set with a
-// starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons).
+// starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons), and one with a
+// roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons).
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
@@ -54,6 +55,11 @@ public sealed class PatchSetModule : IModule
             if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, StartingWeapons.ListFile)))
             {
                 context.Report[$"Starting weapons ({name})"] = StartingWeapons.Apply(context, setDir, name);
+            }
+
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, RoundtableWeapons.ListFile)))
+            {
+                context.Report[$"Roundtable weapons ({name})"] = RoundtableWeapons.Apply(context, setDir, name);
             }
         }
     }

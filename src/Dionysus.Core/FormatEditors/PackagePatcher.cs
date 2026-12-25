@@ -52,6 +52,18 @@ public static class PackagePatcher
         {
             report.Add(RykardLava.Restore(packageDir));
         }
+
+        if (File.Exists(Path.Combine(setDir, NpcInvaders.MarkerFile)))
+        {
+            report.Add(NpcInvaders.Apply(packageDir));
+        }
+
+        string talkDir = Path.Combine(setDir, "talk");
+        if (Directory.Exists(talkDir))
+        {
+            report.AddRange(Directory.GetDirectories(talkDir).Select(mapTalk => ReplaceTalk(packageDir, mapTalk)));
+        }
+
         // Every map named in map_patches.csv or with a donor in map/
         string mapCsv = Path.Combine(setDir, "map_patches.csv");
         List<MapPatchRow> mapRows = File.Exists(mapCsv) ? CsvReaderUtils.Read<MapPatchRow>(mapCsv) : new List<MapPatchRow>();
@@ -78,6 +90,32 @@ public static class PackagePatcher
             report.Add(ConvertMessageBoxes(packageDir, vanillaDir));
         }
         return report;
+    }
+
+    // talk/<map>/<script>.esd: each dialogue script replaces the one with the same name in the package's
+    // script/talk/<map>.talkesdbnd.dcx. The archive's other scripts keep the randomizer's changes.
+    private static string ReplaceTalk(string packageDir, string mapTalk)
+    {
+        string name = Path.GetFileName(mapTalk) + ".talkesdbnd.dcx";
+        string target = Path.Combine(packageDir, "script", "talk", name);
+        List<string> scripts = Directory.GetFiles(mapTalk, "*.esd").ToList();
+        string list = string.Join(", ", scripts.Select(path => Path.GetFileName(path)));
+        if (!File.Exists(target))
+        {
+            return $"{name}: not in the package, so {list} wasn't put in";
+        }
+
+        BND4 archive = BND4.Read(File.ReadAllBytes(target));
+        foreach (string script in scripts)
+        {
+            string scriptName = Path.GetFileName(script);
+            BinderFile file = archive.Files.FirstOrDefault(f =>
+                Path.GetFileName(f.Name).Equals(scriptName, StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidDataException($"{name} has no script called {scriptName}.");
+            file.Bytes = File.ReadAllBytes(script);
+        }
+        File.WriteAllBytes(target, archive.Write());
+        return $"{name}: {list} replaced";
     }
 
     // blinking_messages.txt (its contents don't matter): every plain message box (DisplayGenericDialog, OK/Cancel

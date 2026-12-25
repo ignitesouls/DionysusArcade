@@ -10,7 +10,49 @@ namespace Dionysus.Core.Randomization;
 
 // One row of a patch set's starting_weapons.csv. Id is the weapon's base ID (no upgrade level or affinity).
 // List "replace": a starting class holding this weapon gets a pool weapon instead. List "pool": a replacement.
+// List "base only": like "replace", but only for Roundtable Hold (RoundtableWeapons); starting classes may have it.
 public sealed record StartingWeaponRow(int Id, string Name, string List);
+
+// starting_weapons.csv, sorted into its lists. Pool never holds a weapon from Replace.
+public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int> Replace, HashSet<int> BaseOnly, List<int> Pool)
+{
+    // weapons: EquipParamWeapon, to check that every replacement exists
+    public static WeaponSwapLists Load(string setDir, Param weapons)
+    {
+        List<StartingWeaponRow> rows = CsvReaderUtils.Read<StartingWeaponRow>(Path.Combine(setDir, StartingWeapons.ListFile));
+        var names = new Dictionary<int, string>();
+        foreach (StartingWeaponRow row in rows)
+        {
+            names.TryAdd(row.Id, row.Name);
+        }
+        List<int> Ids(string list) =>
+            rows.Where(r => r.List.Equals(list, StringComparison.OrdinalIgnoreCase)).Select(r => r.Id).Distinct().ToList();
+
+        HashSet<int> replace = Ids("replace").ToHashSet();
+        List<int> pool = Ids("pool").Where(id => !replace.Contains(id)).ToList();
+        if (pool.Count == 0)
+        {
+            throw new InvalidDataException($"{StartingWeapons.ListFile} has no pool weapons to swap in.");
+        }
+        List<int> missing = pool.Where(id => weapons[id] == null).ToList();
+        if (missing.Count > 0)
+        {
+            throw new InvalidDataException(
+                $"{StartingWeapons.ListFile}: these pool weapons aren't in EquipParamWeapon: {string.Join(", ", missing)}");
+        }
+        return new WeaponSwapLists(names, replace, Ids("base only").ToHashSet(), pool);
+    }
+
+    public string Name(int id) => Names.TryGetValue(id, out string? name) ? name : id.ToString(CultureInfo.InvariantCulture);
+
+    // The replacement at the old weapon's upgrade level, capped at +10 if it's a somber weapon
+    public static int AtLevelOf(Param weapons, int oldWeapon, int newBaseId)
+    {
+        Param.Column lastSomberLevel = weapons.Columns.First(c => c.Def.InternalName == "originEquipWep11"); // -1 past +10
+        bool somber = Convert.ToInt32(lastSomberLevel.GetValue(weapons[newBaseId]!), CultureInfo.InvariantCulture) == -1;
+        return newBaseId + Math.Min(oldWeapon % 100, somber ? 10 : 25);
+    }
+}
 
 // Matt's randomizer picks every starting class's weapons. This swaps out the ones the format keeps out of a race's
 // opening (the "replace" list) for random weapons from the "pool" list, after the randomizer has run.
@@ -38,29 +80,10 @@ public static class StartingWeapons
 
     public static List<string> Apply(BuildContext context, string setDir, string setName)
     {
-        List<StartingWeaponRow> rows = CsvReaderUtils.Read<StartingWeaponRow>(Path.Combine(setDir, ListFile));
-        var names = new Dictionary<int, string>();
-        foreach (StartingWeaponRow row in rows)
-        {
-            names.TryAdd(row.Id, row.Name);
-        }
-        HashSet<int> replace = rows.Where(r => r.List.Equals("replace", StringComparison.OrdinalIgnoreCase))
-            .Select(r => r.Id).ToHashSet();
-        List<int> pool = rows.Where(r => r.List.Equals("pool", StringComparison.OrdinalIgnoreCase))
-            .Select(r => r.Id).Where(id => !replace.Contains(id)).Distinct().ToList();
-        if (pool.Count == 0)
-        {
-            throw new InvalidDataException($"{ListFile} has no pool weapons to swap in.");
-        }
-
         Param chara = context.Params.CharaInit;
         Param weapons = context.Params.EquipWeapon;
-        List<int> missing = pool.Where(id => weapons[id] == null).ToList();
-        if (missing.Count > 0)
-        {
-            throw new InvalidDataException($"{ListFile}: these pool weapons aren't in EquipParamWeapon: {string.Join(", ", missing)}");
-        }
-        Param.Column lastSomberLevel = Column(weapons, "originEquipWep11"); // -1 for weapons that stop at +10
+        WeaponSwapLists lists = WeaponSwapLists.Load(setDir, weapons);
+        List<int> pool = lists.Pool;
 
         Random rng = context.Rng(setName + "_starting_weapons");
         var report = new List<string>();
@@ -75,20 +98,20 @@ public static class StartingWeapons
                 }
                 int weapon = Convert.ToInt32(slotColumn.GetValue(row), CultureInfo.InvariantCulture);
                 int baseId = weapon / 10000 * 10000;
-                if (weapon <= 0 || !replace.Contains(baseId))
+                if (weapon <= 0 || !lists.Replace.Contains(baseId))
                 {
                     continue;
                 }
 
                 int pick = pool[rng.Next(pool.Count)];
-                bool somber = Convert.ToInt32(lastSomberLevel.GetValue(weapons[pick]!), CultureInfo.InvariantCulture) == -1;
-                int level = Math.Min(weapon % 100, somber ? 10 : 25);
-                slotColumn.SetValue(row, pick + level);
+                int upgraded = WeaponSwapLists.AtLevelOf(weapons, weapon, pick);
+                int level = upgraded - pick;
+                slotColumn.SetValue(row, upgraded);
                 int deficit = StartingClassGenerator.WeaponStatDeficit(context.Params, pick,
                     StartingClassGenerator.ClassRequirementStats(context.Params, row.ID));
-                RenameInDescription(context, row.ID - FirstClass, Name(names, baseId),
-                    deficit > 0 ? $"{Name(names, pick)} (-{deficit})" : Name(names, pick));
-                report.Add($"Class {row.ID}, {slot}: {Name(names, baseId)} -> {Name(names, pick)}{(level > 0 ? $" +{level}" : "")}");
+                RenameInDescription(context, row.ID - FirstClass, lists.Name(baseId),
+                    deficit > 0 ? $"{lists.Name(pick)} (-{deficit})" : lists.Name(pick));
+                report.Add($"Class {row.ID}, {slot}: {lists.Name(baseId)} -> {lists.Name(pick)}{(level > 0 ? $" +{level}" : "")}");
             }
         }
 
@@ -115,9 +138,6 @@ public static class StartingWeapons
             context.MenuText.SetClassDescription(classIndex, renamed);
         }
     }
-
-    private static string Name(Dictionary<int, string> names, int id) =>
-        names.TryGetValue(id, out string? name) ? name : id.ToString(CultureInfo.InvariantCulture);
 
     private static Param.Column Column(Param param, string field) =>
         param.Columns.FirstOrDefault(c => c.Def.InternalName == field)

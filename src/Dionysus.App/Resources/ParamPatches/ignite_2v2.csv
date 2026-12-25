@@ -8,9 +8,5 @@ ShopLineupParam,101883,,equipId,10168
 ShopLineupParam,101883,,equipType,3
 ShopLineupParam,101883,,value,30000
 AtkParam_Npc,4710600,[Ignite 2v2] Rykard's ground fire (the randomizer removes it when Rykard is moved),(vanilla row),
-ShopLineupParam,101884,[Ignite 2v2] Buckler (a parry shield in every seed),(new row),
-ShopLineupParam,101884,,equipId,30000000
-ShopLineupParam,101884,,equipType,0
-ShopLineupParam,101884,,value,1000
 NpcParam,behaviorVariationId=52200,,modelDispMask12,0
 NpcParam,behaviorVariationId=52200,,modelDispMask13,0

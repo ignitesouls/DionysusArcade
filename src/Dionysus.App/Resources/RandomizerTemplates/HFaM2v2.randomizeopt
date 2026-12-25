@@ -1,6 +1,6 @@
 Game: ER
 Version: v0.12.2
-Options: allcraft allmaps bossbgm copydrops crashfix customenemy customitem dlc dlcblessing dlckeysilo dlcroundtable dlcstart enemy ignoresize item mats maxbb maxflask maxmemslot maxpouch maxwhetblade messmershard:18 nerfgargoyles nerflantern nohand phasehp playerlevel:60 racemode_health racemode_key racemode_scadu racemode_upgrades scale shardreq:7 sombermode tarnished v16 weaponprogression woodsfast bias:0 seed:625056816
+Options: allcraft allmaps bossbgm copydrops crashfix customenemy customitem dlc dlcblessing dlckeysilo dlcroundtable dlcstart enemy ignoresize item mats maxbb maxflask maxmemslot maxpouch maxwhetblade messmershard:18 nerfgargoyles nerflantern nohand phasehp playerlevel:60 racemode_health racemode_key racemode_scadu racemode_upgrades scale shardreq:3 sombermode tarnished v16 weaponprogression woodsfast bias:0 seed:625056816
 EnemyPreset: >+
   Classes:
     Basic: {}

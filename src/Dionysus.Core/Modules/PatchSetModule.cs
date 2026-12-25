@@ -13,8 +13,9 @@ namespace Dionysus.Core.Modules;
 // A set with a shuffle_checks.csv also deals out the race's special items (SpecialItemShuffle), and tells the
 // HFaM overlay where the shards went and what the seed's files are (SeedDataFile). A set with a
 // starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons), one with a
-// roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons), and one with a
-// boss_names.csv names the enemies that have no name of their own on their health bar (BossNames).
+// roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons), one with a
+// parry_shields.csv sells a random way to parry there (ParryShields), and one with a boss_names.csv names the enemies
+// that have no name of their own on their health bar (BossNames).
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
@@ -63,6 +64,12 @@ public sealed class PatchSetModule : IModule
             if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, RoundtableWeapons.ListFile)))
             {
                 context.Report[$"Roundtable weapons ({name})"] = RoundtableWeapons.Apply(context, setDir, name);
+            }
+
+            // After the swap above, so it can't take the shield out again
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, ParryShields.ListFile)))
+            {
+                context.Report[$"Parry shield ({name})"] = ParryShields.Apply(context, setDir, name);
             }
         }
     }

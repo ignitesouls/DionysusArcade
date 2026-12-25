@@ -200,7 +200,7 @@ public static class ParamPatcher
         param[id] ?? throw new InvalidDataException($"Row {id} does not exist.");
 
     // Creates a row with every field at its default value, keeping the rows sorted by ID
-    private static Param.Row AddRow(Param param, int id, string? name)
+    internal static Param.Row AddRow(Param param, int id, string? name)
     {
         if (param[id] != null)
         {

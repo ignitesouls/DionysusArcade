@@ -6,23 +6,22 @@ using Dionysus.Core.FormatEditors;
 namespace Dionysus.Core.Randomization;
 
 // One row of a patch set's parry_shields.csv.
-// List "parry": a shield whose own skill is a parry. List "no parry": a small or medium shield without one, which is
-// sold together with an ash of war. Id is the weapon's ID. List "ash": an ash of war with a parry, by its
-// EquipParamGem ID.
+// List "parry": a shield that is sold by itself. Its own skill is a parry, except for the Great Turtle Shell, which
+// needs an ash the player finds. List "no parry": a small or medium shield without a parry, which is sold together with
+// an ash of war. Id is the weapon's ID. List "ash": an ash of war with a parry, by its EquipParamGem ID.
 public sealed record ParryShieldRow(string List, int Id, string Name);
 
-// Makes sure every seed sells a way to parry in Roundtable Hold: one random shield from the list, plus a random
-// parrying ash of war if the shield can't parry by itself. Each is a new line in a random one of the two shops, always
-// for sale, so nothing the randomizer put there is replaced.
+// Sells a parry shield in Roundtable Hold in every seed: one random shield from the list, plus a random parrying ash of
+// war for a shield from the "no parry" list. Each is a new line in a random one of the two shops, always for sale and at
+// a random price, so nothing the randomizer put there is replaced.
 public static class ParryShields
 {
     public const string ListFile = "parry_shields.csv";
 
     private const int WeaponEquipType = 0;  // ShopLineupParam equipType for weapons
     private const int AshEquipType = 4;     // ShopLineupParam equipType for ashes of war
-    private const int ParryShieldPrice = 1000;
-    private const int PlainShieldPrice = 500;
-    private const int AshPrice = 500;
+    private const int LowestPrice = 300;    // each item's price is random, in steps of 100
+    private const int HighestPrice = 5000;
 
     // The ShopLineupParam rows each shop shows, from the talk scripts that open them
     private static readonly (string Name, int From, int To)[] Shops =
@@ -51,19 +50,16 @@ public static class ParryShields
         {
             throw new InvalidDataException($"{ListFile}: {shield.Name} ({shield.Id}) isn't in EquipParamWeapon.");
         }
-        if (parry.Contains(shield))
+        Sell(shield, WeaponEquipType);
+        if (plain.Contains(shield))
         {
-            Sell(shield, WeaponEquipType, ParryShieldPrice);
-        }
-        else
-        {
-            Sell(shield, WeaponEquipType, PlainShieldPrice);
-            Sell(ashes[rng.Next(ashes.Count)], AshEquipType, AshPrice);
+            Sell(ashes[rng.Next(ashes.Count)], AshEquipType);
         }
         return report;
 
-        void Sell(ParryShieldRow item, int equipType, int price)
+        void Sell(ParryShieldRow item, int equipType)
         {
+            int price = rng.Next(LowestPrice / 100, HighestPrice / 100 + 1) * 100;
             Param shopLineup = context.Params.ShopLineup;
             int first = rng.Next(Shops.Length);
             for (int i = 0; i < Shops.Length; i++)

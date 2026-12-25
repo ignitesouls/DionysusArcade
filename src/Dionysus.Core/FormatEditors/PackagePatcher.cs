@@ -39,6 +39,14 @@ public static class PackagePatcher
             report.Add(ApplyText(packageDir, vanillaDir, CsvReaderUtils.Read<PackageTextRow>(textCsv)));
         }
 
+        // An empty list leaves the game's own loading screen tips alone
+        string tipsCsv = Path.Combine(setDir, LoadingTips.ListFile);
+        List<LoadingTipRow> tips = File.Exists(tipsCsv) ? CsvReaderUtils.Read<LoadingTipRow>(tipsCsv) : new List<LoadingTipRow>();
+        if (tips.Count > 0)
+        {
+            report.Add(LoadingTips.Apply(packageDir, vanillaDir, tips));
+        }
+
         string eventDir = Path.Combine(setDir, "event");
         if (Directory.Exists(eventDir))
         {

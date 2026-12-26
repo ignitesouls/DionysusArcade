@@ -105,21 +105,16 @@ SpEffectParam,87000083,,vfxId,87000082
 SpEffectParam,87000083,,vfxId1,87000083
 SpEffectVfxParam,87000080,[Ignite 2v2] Rellana's Twin Blades - magic on the first blade (right hand),(new row),
 SpEffectVfxParam,87000080,,(copy from),8545
+SpEffectVfxParam,87000080,,effectType,0
 SpEffectVfxParam,87000080,,midstSfxId,451440
 SpEffectVfxParam,87000080,,midstSeId,303121
 SpEffectVfxParam,87000080,,midstDmyId,10300
 SpEffectVfxParam,87000080,,isUseOffsetEnchantSfxSize,0
-SpEffectVfxParam,87000080,,traceSfxIdOffsetType,19
-SpEffectVfxParam,87000080,,enchantStartDmyId_0,10300
+SpEffectVfxParam,87000080,,enchantStartDmyId_0,-1
 SpEffectVfxParam,87000080,,enchantStartDmyId_1,-1
-SpEffectVfxParam,87000080,,enchantStartDmyId_2,-1
-SpEffectVfxParam,87000080,,enchantStartDmyId_3,-1
-SpEffectVfxParam,87000080,,enchantStartDmyId_4,-1
-SpEffectVfxParam,87000080,,enchantStartDmyId_5,-1
-SpEffectVfxParam,87000080,,enchantStartDmyId_6,-1
-SpEffectVfxParam,87000080,,enchantStartDmyId_7,-1
-SpEffectVfxParam,87000081,[Ignite 2v2] Rellana's Twin Blades - fire on the second blade (right hand),(new row),
+SpEffectVfxParam,87000081,[Ignite 2v2] Rellana's Twin Blades - fire on the second blade and a magic glow on the first (right hand),(new row),
 SpEffectVfxParam,87000081,,(copy from),62
+SpEffectVfxParam,87000081,,soulParamIdForWepEnchant,1
 SpEffectVfxParam,87000081,,enchantStartDmyId_0,11300
 SpEffectVfxParam,87000081,,enchantStartDmyId_1,11310
 SpEffectVfxParam,87000081,,enchantStartDmyId_2,11320
@@ -130,21 +125,16 @@ SpEffectVfxParam,87000081,,enchantStartDmyId_6,-1
 SpEffectVfxParam,87000081,,enchantStartDmyId_7,-1
 SpEffectVfxParam,87000082,[Ignite 2v2] Rellana's Twin Blades - magic on the first blade (left hand),(new row),
 SpEffectVfxParam,87000082,,(copy from),8546
+SpEffectVfxParam,87000082,,effectType,0
 SpEffectVfxParam,87000082,,midstSfxId,451440
 SpEffectVfxParam,87000082,,midstSeId,303121
 SpEffectVfxParam,87000082,,midstDmyId,20300
 SpEffectVfxParam,87000082,,isUseOffsetEnchantSfxSize,0
-SpEffectVfxParam,87000082,,traceSfxIdOffsetType,19
-SpEffectVfxParam,87000082,,enchantStartDmyId_0,20300
+SpEffectVfxParam,87000082,,enchantStartDmyId_0,-1
 SpEffectVfxParam,87000082,,enchantStartDmyId_1,-1
-SpEffectVfxParam,87000082,,enchantStartDmyId_2,-1
-SpEffectVfxParam,87000082,,enchantStartDmyId_3,-1
-SpEffectVfxParam,87000082,,enchantStartDmyId_4,-1
-SpEffectVfxParam,87000082,,enchantStartDmyId_5,-1
-SpEffectVfxParam,87000082,,enchantStartDmyId_6,-1
-SpEffectVfxParam,87000082,,enchantStartDmyId_7,-1
-SpEffectVfxParam,87000083,[Ignite 2v2] Rellana's Twin Blades - fire on the second blade (left hand),(new row),
+SpEffectVfxParam,87000083,[Ignite 2v2] Rellana's Twin Blades - fire on the second blade and a magic glow on the first (left hand),(new row),
 SpEffectVfxParam,87000083,,(copy from),5100
+SpEffectVfxParam,87000083,,soulParamIdForWepEnchant,1
 SpEffectVfxParam,87000083,,enchantStartDmyId_0,21300
 SpEffectVfxParam,87000083,,enchantStartDmyId_1,21310
 SpEffectVfxParam,87000083,,enchantStartDmyId_2,21320

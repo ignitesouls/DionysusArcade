@@ -10,7 +10,7 @@ public sealed record RoundtableItemRow(string Param, int From, int To, string No
 
 // The options file keeps some weapons in the base game, so they never turn up in a DLC race. To the randomizer,
 // Roundtable Hold is base game too, so they can still be sold or found there. This swaps each of those for a random
-// weapon from the starting classes' pool (starting_weapons.csv), at the same upgrade level. A custom weapon counts as the
+// weapon from the "pool" list (starting_weapons.csv), at the same upgrade level. A custom weapon counts as the
 // weapon it's made from.
 public static class RoundtableWeapons
 {
@@ -24,13 +24,8 @@ public static class RoundtableWeapons
         WeaponSwapLists lists = WeaponSwapLists.Load(setDir, weapons);
 
         // Dealt from a shuffled deck, so no replacement comes up twice
-        Random rng = context.Rng(setName + "_roundtable_weapons");
-        List<int> deck = lists.Pool.Where(id => !lists.BaseOnly.Contains(id)).ToList();
-        for (int i = deck.Count - 1; i > 0; i--)
-        {
-            int j = rng.Next(i + 1);
-            (deck[i], deck[j]) = (deck[j], deck[i]);
-        }
+        List<int> deck = WeaponSwapLists.Shuffled(lists.Pool.Where(id => !lists.BaseOnly.Contains(id)),
+            context.Rng(setName + "_roundtable_weapons"));
 
         var report = new List<string>();
         foreach (RoundtableItemRow place in places)

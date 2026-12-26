@@ -9,12 +9,15 @@ using System.Text.RegularExpressions;
 namespace Dionysus.Core.Randomization;
 
 // One row of a patch set's starting_weapons.csv. Id is the weapon's base ID (no upgrade level or affinity).
-// List "replace": a starting class holding this weapon gets a pool weapon instead. List "pool": a replacement.
-// List "base only": like "replace", but only for Roundtable Hold (RoundtableWeapons); starting classes may have it.
+// List "replace": a starting class holding this weapon gets another one instead.
+// List "class pool": what the starting classes get. Without any, they get "pool" weapons.
+// List "pool": what Roundtable Hold gets (RoundtableWeapons).
+// List "base only": like "replace", but only for Roundtable Hold; starting classes may have it.
 public sealed record StartingWeaponRow(int Id, string Name, string List);
 
-// starting_weapons.csv, sorted into its lists. Pool never holds a weapon from Replace.
-public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int> Replace, HashSet<int> BaseOnly, List<int> Pool)
+// starting_weapons.csv, sorted into its lists. Pool and ClassPool never hold a weapon from Replace.
+public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int> Replace, HashSet<int> BaseOnly, List<int> Pool,
+    List<int> ClassPool)
 {
     // weapons: EquipParamWeapon, to check that every replacement exists
     public static WeaponSwapLists Load(string setDir, Param weapons)
@@ -34,16 +37,33 @@ public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int>
         {
             throw new InvalidDataException($"{StartingWeapons.ListFile} has no pool weapons to swap in.");
         }
-        List<int> missing = pool.Where(id => weapons[id] == null).ToList();
+        List<int> classPool = Ids("class pool").Where(id => !replace.Contains(id)).ToList();
+        if (classPool.Count == 0)
+        {
+            classPool = pool;
+        }
+        List<int> missing = pool.Concat(classPool).Distinct().Where(id => weapons[id] == null).ToList();
         if (missing.Count > 0)
         {
             throw new InvalidDataException(
                 $"{StartingWeapons.ListFile}: these pool weapons aren't in EquipParamWeapon: {string.Join(", ", missing)}");
         }
-        return new WeaponSwapLists(names, replace, Ids("base only").ToHashSet(), pool);
+        return new WeaponSwapLists(names, replace, Ids("base only").ToHashSet(), pool, classPool);
     }
 
     public string Name(int id) => Names.TryGetValue(id, out string? name) ? name : id.ToString(CultureInfo.InvariantCulture);
+
+    // A list in random order. Taking weapons from it one by one gives no weapon twice until all of them are used.
+    public static List<int> Shuffled(IEnumerable<int> ids, Random rng)
+    {
+        List<int> deck = ids.ToList();
+        for (int i = deck.Count - 1; i > 0; i--)
+        {
+            int j = rng.Next(i + 1);
+            (deck[i], deck[j]) = (deck[j], deck[i]);
+        }
+        return deck;
+    }
 
     // The replacement at the old weapon's upgrade level, capped at +10 if it's a somber weapon
     public static int AtLevelOf(Param weapons, int oldWeapon, int newBaseId)
@@ -55,8 +75,9 @@ public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int>
 }
 
 // Matt's randomizer picks every starting class's weapons. This swaps out the ones the format keeps out of a race's
-// opening (the "replace" list) for random weapons from the "pool" list, after the randomizer has run. It gives weapons
-// that come with an ash of war (like Iron Ball) as custom weapons, so those are looked up too.
+// opening (the "replace" list) for random weapons from the "class pool" list, after the randomizer has run. In Ignite 2v2
+// that is the buffed weapons (weapon_buffs.csv). The randomizer gives weapons that come with an ash of war (like Iron
+// Ball) as custom weapons, so those are looked up too.
 // The upgrade level stays the same, capped at +10 for a somber weapon; the affinity goes back to standard.
 // The class's line on the character creation screen (English) gets the new weapon's name too, with how many
 // stat points the class is short of it, worked out the way Dionysus' own starting classes do.
@@ -74,9 +95,7 @@ public static class StartingWeapons
         Param weapons = context.Params.EquipWeapon;
         Param customs = context.Params.EquipCustomWeapon;
         WeaponSwapLists lists = WeaponSwapLists.Load(setDir, weapons);
-        List<int> pool = lists.Pool;
-
-        Random rng = context.Rng(setName + "_starting_weapons");
+        List<int> deck = WeaponSwapLists.Shuffled(lists.ClassPool, context.Rng(setName + "_starting_weapons"));
         var report = new List<string>();
         foreach (Param.Row row in chara.Rows.Where(r => IsStartingClass(r.ID)).ToList())
         {
@@ -92,7 +111,7 @@ public static class StartingWeapons
                     continue;
                 }
 
-                int pick = pool[rng.Next(pool.Count)];
+                int pick = deck[report.Count % deck.Count];
                 int upgraded = WeaponSwapLists.AtLevelOf(weapons, weapon, pick);
                 int level = upgraded - pick;
                 CustomWeapons.PutWeapon(chara, row, slot, upgraded);

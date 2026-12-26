@@ -6,7 +6,8 @@ using SoulsFormats;
 
 namespace Dionysus.Core.FormatEditors;
 
-// One line of a patch set's weapon_buffs.csv. A line with only a Weapon puts it in the pool without a buff yet.
+// One line of a patch set's weapon_buffs.csv. A line with only a Weapon puts it in the pool without a buff yet; with a
+// Note too, its buff is somewhere else (weapon_files), and the note says where.
 public sealed record WeaponBuffRow(string Weapon, string Affinity, string Part, string Field, string Change, string Note);
 
 // One line of weapon_skills.csv: a skill (SwordArtsParam ID) and the attacks its animations use, as behavior judge IDs
@@ -21,7 +22,7 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //             normal attacks          every attack except the skill
 //             skill                   the weapon's own skill, from weapon_skills.csv
 //             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
-//   Field     weapon:   damage, scaling, add effect, swap effect, or any EquipParamWeapon field
+//   Field     weapon:   damage, scaling, add effect, swap effect, ash of war, or any EquipParamWeapon field
 //             attacks:  damage, motion value, stance, stamina damage, stamina cost, any AtkParam_Pc field, or
 //                       Bullet.<any Bullet field>
 //             skill:    all of those, plus FP L2, FP R1 and FP R2 (what the skill costs on each button)
@@ -36,6 +37,8 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //                 before the lines that change the new attack
 //   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon
 //   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
+//   ash of war    "=412000" (EquipParamGem ID): wherever the weapon is found, it has this ash on it (CustomWeapons). It
+//                 comes before the weapon's skill lines, which are then about the ash's skill
 //
 // Effects vanilla doesn't have come from weapon_effects.csv, a param patch file (see ParamPatcher) applied first.
 //
@@ -107,16 +110,35 @@ public static class WeaponBuffs
         ["FP R1"] = "useMagicPoint_R1", ["FP R2"] = "useMagicPoint_R2",
     };
 
-    public static List<string> Apply(BND4 regulation, string setDir, string weaponNamesFile, string defsFolder)
+    private const string AshField = "ash of war";
+
+    // The weapons a patch set gives an ash of war: weapon ID -> EquipParamGem ID
+    public static Dictionary<int, int> Ashes(string setDir, string weaponNamesFile)
     {
-        List<WeaponBuffRow> lines = CsvReaderUtils.Read<WeaponBuffRow>(Path.Combine(setDir, BuffsFile));
-        Dictionary<int, WeaponSkillRow> skills = CsvReaderUtils.Read<WeaponSkillRow>(Path.Combine(setDir, SkillsFile))
-            .ToDictionary(skill => skill.SkillId);
+        Dictionary<string, int> ids = WeaponIds(weaponNamesFile);
+        return CsvReaderUtils.Read<WeaponBuffRow>(Path.Combine(setDir, BuffsFile))
+            .Where(line => line.Field.Trim().Equals(AshField, StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(line => ids[line.Weapon.Trim()], line => AshId(line.Change));
+    }
+
+    private static int AshId(string change) => int.Parse(change.Trim().TrimStart('='), CultureInfo.InvariantCulture);
+
+    private static Dictionary<string, int> WeaponIds(string weaponNamesFile)
+    {
         var ids = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (GameItemModel item in CsvReaderUtils.Read<GameItemModel>(weaponNamesFile))
         {
             ids.TryAdd(item.Name.Trim(), item.ID);
         }
+        return ids;
+    }
+
+    public static List<string> Apply(BND4 regulation, string setDir, string weaponNamesFile, string defsFolder)
+    {
+        List<WeaponBuffRow> lines = CsvReaderUtils.Read<WeaponBuffRow>(Path.Combine(setDir, BuffsFile));
+        Dictionary<int, WeaponSkillRow> skills = CsvReaderUtils.Read<WeaponSkillRow>(Path.Combine(setDir, SkillsFile))
+            .ToDictionary(skill => skill.SkillId);
+        Dictionary<string, int> ids = WeaponIds(weaponNamesFile);
 
         string effects = Path.Combine(setDir, EffectsFile);
         if (File.Exists(effects))
@@ -151,6 +173,10 @@ public static class WeaponBuffs
                 if ((line.Part + line.Field + line.Change).Trim().Length > 0)
                 {
                     changes.Add(editor.Apply(id, line));
+                }
+                else if (line.Note.Trim().Length > 0)
+                {
+                    changes.Add(line.Note.Trim()); // a buff that is all in weapon_files
                 }
             }
             catch (Exception ex)
@@ -256,6 +282,7 @@ public static class WeaponBuffs
     {
         public required int Id { get; init; }
         public required List<Param.Row> Rows { get; init; }            // one per affinity it has
+        public required int Skill { get; set; }                         // its SwordArtsParam ID, or its ash of war's
         public int Variation { get; set; }                              // the behavior variation it uses now
         public bool OwnsVariation { get; set; }
         public Dictionary<int, Param.Row> Behaviors { get; } = new();   // judge -> its own BehaviorParam_PC row
@@ -268,7 +295,7 @@ public static class WeaponBuffs
         private readonly IReadOnlyDictionary<int, WeaponSkillRow> _skills;
         private readonly IReadOnlySet<int> _pool;
         private readonly IReadOnlyDictionary<int, string> _names;
-        private readonly Table _weapons, _behaviors, _attacks, _bullets, _reinforce, _skillRows, _effects;
+        private readonly Table _weapons, _behaviors, _attacks, _bullets, _reinforce, _skillRows, _effects, _ashes;
         private readonly Dictionary<int, Weapon> _known = new();
         private readonly HashSet<int> _usedVariations;
 
@@ -285,6 +312,7 @@ public static class WeaponBuffs
             _reinforce = new Table(regulation, defs, "ReinforceParamWeapon");
             _skillRows = new Table(regulation, defs, "SwordArtsParam");
             _effects = new Table(regulation, defs, "SpEffectParam"); // only read, to catch mistyped IDs
+            _ashes = new Table(regulation, defs, "EquipParamGem");   // only read
             _usedVariations = _weapons.Rows.Select(row => _weapons.Int(row, "behaviorVariationId"))
                 .Concat(_behaviors.Rows.Select(row => _behaviors.Int(row, "variationId")))
                 .ToHashSet();
@@ -369,7 +397,13 @@ public static class WeaponBuffs
             {
                 throw new InvalidDataException($"EquipParamWeapon has no row {id}.");
             }
-            weapon = new Weapon { Id = id, Rows = rows, Variation = _weapons.Int(rows[0], "behaviorVariationId") };
+            weapon = new Weapon
+            {
+                Id = id,
+                Rows = rows,
+                Skill = _weapons.Int(rows[0], "swordArtsParamId"),
+                Variation = _weapons.Int(rows[0], "behaviorVariationId"),
+            };
             _known[id] = weapon;
             return weapon;
         }
@@ -407,7 +441,20 @@ public static class WeaponBuffs
             {
                 return what + SwapEffect(rows, change);
             }
-            return what + Change(_weapons, rows, field, change, WeaponGroups);
+            if (field.Equals(AshField, StringComparison.OrdinalIgnoreCase))
+            {
+                if (affinity.Length > 0)
+                {
+                    throw new InvalidDataException("the ash is the same for every affinity, so leave Affinity blank.");
+                }
+                Param.Row ash = _ashes.Find(AshId(change))
+                    ?? throw new InvalidDataException($"there is no ash of war {change.TrimStart('=')} (EquipParamGem).");
+                weapon.Skill = _ashes.Int(ash, "swordArtsParamId");
+                return $"comes with ash of war {ash.ID} (skill {weapon.Skill})";
+            }
+            string report = what + Change(_weapons, rows, field, change, WeaponGroups);
+            weapon.Skill = field == "swordArtsParamId" ? _weapons.Int(weapon.Rows[0], field) : weapon.Skill;
+            return report;
         }
 
         private int EffectId(string text)
@@ -465,7 +512,7 @@ public static class WeaponBuffs
 
         private string ChangeFpCost(Weapon weapon, string label, string field, string change)
         {
-            int skill = _weapons.Int(weapon.Rows[0], "swordArtsParamId");
+            int skill = weapon.Skill;
             Param.Row row = _skillRows.Find(skill) ?? throw new InvalidDataException($"SwordArtsParam has no row {skill}.");
             List<string> others = _weapons.Rows
                 .Where(other => _weapons.Int(other, "swordArtsParamId") == skill && !_pool.Contains(other.ID) && _names.ContainsKey(other.ID))
@@ -507,7 +554,7 @@ public static class WeaponBuffs
             }
             else if (part.Equals("skill", StringComparison.OrdinalIgnoreCase))
             {
-                int skill = _weapons.Int(weapon.Rows[0], "swordArtsParamId");
+                int skill = weapon.Skill;
                 judges = _skills.TryGetValue(skill, out WeaponSkillRow? row)
                     ? ParseJudges(row.Attacks).Where(judge => Lookup(weapon, judge) != null).ToList()
                     : throw new InvalidDataException($"its skill ({skill}) isn't in {SkillsFile} yet.");

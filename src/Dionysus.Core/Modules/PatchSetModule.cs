@@ -15,7 +15,8 @@ namespace Dionysus.Core.Modules;
 // starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons), one with a
 // roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons), one with a
 // parry_shields.csv sells a random way to parry there (ParryShields), and one with a boss_names.csv names the enemies
-// that have no name of their own on their health bar (BossNames).
+// that have no name of their own on their health bar (BossNames). Weapons that weapon_buffs.csv gives an ash of war are
+// handed out with it (CustomWeapons).
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
@@ -67,6 +68,16 @@ public sealed class PatchSetModule : IModule
             if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, ParryShields.ListFile)))
             {
                 context.Report[$"Parry shield ({name})"] = ParryShields.Apply(context, setDir, name);
+            }
+
+            // Last, so it catches the weapons the steps above handed out
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, WeaponBuffs.BuffsFile)))
+            {
+                List<string> ashes = CustomWeapons.AddAshes(context, setDir);
+                if (ashes.Count > 0)
+                {
+                    context.Report[$"Weapons with an ash of war ({name})"] = ashes;
+                }
             }
         }
     }

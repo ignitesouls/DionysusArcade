@@ -55,7 +55,8 @@ public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int>
 }
 
 // Matt's randomizer picks every starting class's weapons. This swaps out the ones the format keeps out of a race's
-// opening (the "replace" list) for random weapons from the "pool" list, after the randomizer has run.
+// opening (the "replace" list) for random weapons from the "pool" list, after the randomizer has run. It gives weapons
+// that come with an ash of war (like Iron Ball) as custom weapons, so those are looked up too.
 // The upgrade level stays the same, capped at +10 for a somber weapon; the affinity goes back to standard.
 // The class's line on the character creation screen (English) gets the new weapon's name too, with how many
 // stat points the class is short of it, worked out the way Dionysus' own starting classes do.
@@ -63,25 +64,15 @@ public static class StartingWeapons
 {
     public const string ListFile = "starting_weapons.csv";
 
-    // Each weapon slot, and the field saying whether it holds a custom weapon (EquipParamCustomWeapon) instead
-    private static readonly (string Slot, string Type)[] Slots =
-    {
-        ("equip_Wep_Right", "wepParamType_Right1"),
-        ("equip_Subwep_Right", "wepParamType_Right2"),
-        ("equip_Subwep_Right3", "wepParamType_Right3"),
-        ("equip_Wep_Left", "wepParamType_Left1"),
-        ("equip_Subwep_Left", "wepParamType_Left2"),
-        ("equip_Subwep_Left3", "wepParamType_Left3"),
-    };
-
     // The 12 starting classes. Other CharaInitParam rows set up NPCs, so they're left alone.
     private const int FirstClass = ParamsEditor.VagabondCharaInitId;
-    private static bool IsStartingClass(int id) => id >= FirstClass && id < FirstClass + ParamsEditor.TotalStartingClasses;
+    internal static bool IsStartingClass(int id) => id >= FirstClass && id < FirstClass + ParamsEditor.TotalStartingClasses;
 
     public static List<string> Apply(BuildContext context, string setDir, string setName)
     {
         Param chara = context.Params.CharaInit;
         Param weapons = context.Params.EquipWeapon;
+        Param customs = context.Params.EquipCustomWeapon;
         WeaponSwapLists lists = WeaponSwapLists.Load(setDir, weapons);
         List<int> pool = lists.Pool;
 
@@ -89,16 +80,14 @@ public static class StartingWeapons
         var report = new List<string>();
         foreach (Param.Row row in chara.Rows.Where(r => IsStartingClass(r.ID)).ToList())
         {
-            foreach (var (slot, type) in Slots)
+            foreach (CustomWeapons.Slot slot in CustomWeapons.StartingClass)
             {
-                Param.Column slotColumn = Column(chara, slot);
-                if (Convert.ToInt32(Column(chara, type).GetValue(row), CultureInfo.InvariantCulture) == 1)
+                if (CustomWeapons.WeaponIn(chara, row, slot, customs) is not { } weapon)
                 {
-                    continue; // a custom weapon ID, not a weapon ID
+                    continue;
                 }
-                int weapon = Convert.ToInt32(slotColumn.GetValue(row), CultureInfo.InvariantCulture);
                 int baseId = weapon / 10000 * 10000;
-                if (weapon <= 0 || !lists.Replace.Contains(baseId))
+                if (!lists.Replace.Contains(baseId))
                 {
                     continue;
                 }
@@ -106,12 +95,12 @@ public static class StartingWeapons
                 int pick = pool[rng.Next(pool.Count)];
                 int upgraded = WeaponSwapLists.AtLevelOf(weapons, weapon, pick);
                 int level = upgraded - pick;
-                slotColumn.SetValue(row, upgraded);
+                CustomWeapons.PutWeapon(chara, row, slot, upgraded);
                 int deficit = StartingClassGenerator.WeaponStatDeficit(context.Params, pick,
                     StartingClassGenerator.ClassRequirementStats(context.Params, row.ID));
                 RenameInDescription(context, row.ID - FirstClass, lists.Name(baseId),
                     deficit > 0 ? $"{lists.Name(pick)} (-{deficit})" : lists.Name(pick));
-                report.Add($"Class {row.ID}, {slot}: {lists.Name(baseId)} -> {lists.Name(pick)}{(level > 0 ? $" +{level}" : "")}");
+                report.Add($"Class {row.ID}, {slot.Id}: {lists.Name(baseId)} -> {lists.Name(pick)}{(level > 0 ? $" +{level}" : "")}");
             }
         }
 
@@ -138,8 +127,4 @@ public static class StartingWeapons
             context.MenuText.SetClassDescription(classIndex, renamed);
         }
     }
-
-    private static Param.Column Column(Param param, string field) =>
-        param.Columns.FirstOrDefault(c => c.Def.InternalName == field)
-        ?? throw new InvalidDataException($"{param.ParamType} has no field '{field}'.");
 }

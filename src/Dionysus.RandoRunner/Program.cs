@@ -12,13 +12,14 @@ namespace Dionysus.RandoRunner;
 internal static class Program
 {
     // Usage: Dionysus.RandoRunner <randomizer folder> <lib folder> <options.randomizeopt> <output folder> <eldenring.exe>
+    //        [slot tag rules, see SlotTags]
     // Progress goes to stderr as "STATUS ..." lines; the spoiler log goes to <output>/spoiler_logs.
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length != 5)
+        if (args.Length is not (5 or 6))
         {
-            Console.Error.WriteLine("Usage: Dionysus.RandoRunner <randomizer> <lib> <options> <output> <eldenring.exe>");
+            Console.Error.WriteLine("Usage: Dionysus.RandoRunner <randomizer> <lib> <options> <output> <eldenring.exe> [slot tags]");
             return 2;
         }
         try
@@ -37,6 +38,7 @@ internal static class Program
     private static void Run(string[] a)
     {
         string randomizerDir = a[0], libDir = a[1], optionsPath = a[2], outDir = a[3], gameExe = a[4];
+        string? slotTagRules = a.Length > 5 ? a[5] : null;
 
         // Matt's DLLs, and the native libraries that came with them
         Environment.SetEnvironmentVariable("PATH", $"{libDir};{randomizerDir};{Environment.GetEnvironmentVariable("PATH")}");
@@ -110,6 +112,7 @@ internal static class Program
         string logPath = Path.Combine(logDir, $"{DateTime.Now:yyyy-MM-dd_HH.mm.ss}_log_{seed}_{hash}.txt");
 
         TextWriter stdout = Console.Out;
+        using (new SlotTags(randomizerDir, slotTagRules))
         using (StreamWriter log = File.CreateText(logPath))
         {
             Console.SetOut(log);

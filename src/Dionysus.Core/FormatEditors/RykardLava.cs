@@ -5,10 +5,15 @@ namespace Dionysus.Core.FormatEditors;
 
 // Rykard's lava, when Matt's randomizer moves him or the God-Devouring Serpent. Two things go missing:
 //
-// The lava pool around him. His NPC row gives him SpEffects 11943 (every second, behavior 1070: a lava pool about
-// 16 m across centred on him, which puts SpEffect 11954 on anyone in it) and 11948 (every 2 s, behavior 1071: fire
-// damage around him). The randomizer clears both as soon as the moved fight starts. This turns those clears back
-// into SetSpEffect. The Serpent's clears when it dies at the phase change stay, as in Volcano Manor.
+// The lava pool around the God-Devouring Serpent. Its NPC row has SpEffects 11943 (every second, behavior 1070: the
+// lava pool, 16 m in every direction, which puts SpEffect 11954 on anyone in it) and 11948 (every 2 s, behavior 1071:
+// fire damage). The randomizer clears both in a moved fight, for the Serpent when the arena is set up and for Rykard
+// when his phase starts. This turns those clears back into SetSpEffect, and sets both again when the boss's AI is
+// switched on. The Serpent's clears when it dies at the phase change stay, as in Volcano Manor.
+//
+// The pool itself (Bullet 4710600) starts at a point of the Serpent's body, drops, and spreads where it lands. On
+// ground that isn't flat, that point can be under the ground, and the pool then spreads far below the arena. In
+// ParamPatches\ignite_2v2.csv, 4710600 first rises about 5 m through anything, and the new Bullet 4710603 drops.
 //
 // The lava waves. In Volcano Manor, map event 16002830 waits for his big lava attack (SpEffect 11942), sets
 // SpEffect 11947, then fires four bullets from an emitter in his arena (asset 16001800). The randomizer copies that
@@ -24,6 +29,7 @@ public static class RykardLava
     private const int DummyPoly = 100;
     private static readonly int[] Bullets = { 247100510, 247100810, 247100820, 247100830 };
     private static readonly int[] PoolSpEffects = { 11943, 11948 };
+    private static readonly string[] OwnBosses = { "16000800", "16000801" };
 
     // Instructions that skip a number of lines: inserting lines after one would change where it lands
     private static readonly HashSet<(int Bank, int Id)> Skips = new()
@@ -43,17 +49,31 @@ public static class RykardLava
 
         var waves = new List<string>();
         var pools = new List<string>();
+        var starts = new List<string>();
         var skipped = new List<string>();
         foreach (string path in Directory.GetFiles(eventDir, "m*.emevd.dcx"))
         {
             string file = Path.GetFileName(path);
             EMEVD emevd = EMEVD.Read(File.ReadAllBytes(path));
             bool changed = false;
+            var lavaBosses = new HashSet<uint>();
             foreach (EMEVD.Event ev in emevd.Events)
             {
                 foreach (string entity in KeepPool(ev))
                 {
                     pools.Add($"{file} event {ev.ID} ({entity})");
+                    changed = true;
+                    if (uint.TryParse(entity, out uint id))
+                    {
+                        lavaBosses.Add(id);
+                    }
+                }
+            }
+            foreach (EMEVD.Event ev in emevd.Events)
+            {
+                foreach (uint boss in SetPoolAtStart(ev, lavaBosses))
+                {
+                    starts.Add($"{file} event {ev.ID} ({boss})");
                     changed = true;
                 }
 
@@ -72,14 +92,10 @@ public static class RykardLava
                 uint rykard = BitConverter.ToUInt32(start.ArgData, 0);
                 var bullets = Bullets.Select(bullet =>
                     new EMEVD.Instruction(2003, 5, new object[] { rykard, rykard, DummyPoly, bullet, 0, 0, 0 })).ToList();
-                ev.Instructions.InsertRange(index + 1, bullets);
 
-                // Later lines moved down; and if Rykard's ID is an event argument, the new lines take it too
+                // If Rykard's ID is an event argument, the new lines take it too
                 var passedIn = ev.Parameters.Where(p => p.InstructionIndex == index && p.TargetStartByte == 0).ToList();
-                foreach (EMEVD.Parameter parameter in ev.Parameters.Where(p => p.InstructionIndex > index))
-                {
-                    parameter.InstructionIndex += bullets.Count;
-                }
+                InsertAfter(ev, index, bullets);
                 foreach (EMEVD.Parameter parameter in passedIn)
                 {
                     for (int i = 1; i <= bullets.Count; i++)
@@ -106,7 +122,8 @@ public static class RykardLava
         var parts = new List<string>();
         if (pools.Count > 0)
         {
-            parts.Add($"Rykard's lava pool kept in {string.Join(", ", pools)}");
+            parts.Add($"Rykard's lava pool kept in {string.Join(", ", pools)}"
+                + (starts.Count > 0 ? $", and set again at the start of the fight in {string.Join(", ", starts)}" : ""));
         }
         if (waves.Count > 0)
         {
@@ -119,9 +136,10 @@ public static class RykardLava
         return string.Join("; ", parts);
     }
 
-    // ClearSpEffect(X, 11943 or 11948) becomes SetSpEffect(X, ...) when the same event has already enabled X (the
-    // fight setup or start), unless X is about to die or be disabled (the Serpent's phase change). Same arguments,
-    // same line count, so nothing else in the event moves. Returns the entities changed.
+    // ClearSpEffect(X, 11943 or 11948) becomes SetSpEffect(X, ...), unless X is about to die or be disabled (the
+    // Serpent's phase change). In Volcano Manor the phase change plays a cutscene first, so for its own two bosses the
+    // event must also have enabled X before. Same arguments, same line count, so nothing else in the event moves.
+    // Returns the entities changed.
     private static List<string> KeepPool(EMEVD.Event ev)
     {
         var changed = new List<string>();
@@ -132,11 +150,11 @@ public static class RykardLava
                 continue;
             }
             string who = EntityKey(ev, i);
-            bool enabledBefore = Enumerable.Range(0, i)
+            bool fightStarts = !OwnBosses.Contains(who) || Enumerable.Range(0, i)
                 .Any(j => Enables(ev.Instructions[j]) && EntityKey(ev, j) == who);
             bool removedAfter = Enumerable.Range(i + 1, Math.Min(3, ev.Instructions.Count - i - 1))
                 .Any(j => Removes(ev.Instructions[j]) && EntityKey(ev, j) == who);
-            if (!enabledBefore || removedAfter)
+            if (!fightStarts || removedAfter)
             {
                 continue;
             }
@@ -147,6 +165,37 @@ public static class RykardLava
             }
         }
         return changed;
+    }
+
+    // Right after a kept boss's AI is switched on: SetSpEffect for both pool effects. Setting one that is still on
+    // does nothing. Returns the bosses found.
+    private static List<uint> SetPoolAtStart(EMEVD.Event ev, HashSet<uint> bosses)
+    {
+        var found = new List<uint>();
+        for (int i = ev.Instructions.Count - 1; i >= 0; i--)
+        {
+            EMEVD.Instruction line = ev.Instructions[i];
+            if (line.Bank != 2004 || line.ID != 1 || line.ArgData.Length < 5 || line.ArgData[4] != 1
+                || !uint.TryParse(EntityKey(ev, i), out uint boss) || !bosses.Contains(boss)
+                || ev.Instructions.Take(i + 1).Any(earlier => Skips.Contains((earlier.Bank, earlier.ID))))
+            {
+                continue;
+            }
+            InsertAfter(ev, i, PoolSpEffects
+                .Select(effect => new EMEVD.Instruction(2004, 8, new object[] { boss, effect })).ToList());
+            found.Add(boss);
+        }
+        return found;
+    }
+
+    // Adds lines after one line. The event arguments of later lines move down with them.
+    private static void InsertAfter(EMEVD.Event ev, int index, List<EMEVD.Instruction> lines)
+    {
+        ev.Instructions.InsertRange(index + 1, lines);
+        foreach (EMEVD.Parameter parameter in ev.Parameters.Where(p => p.InstructionIndex > index))
+        {
+            parameter.InstructionIndex += lines.Count;
+        }
     }
 
     // The entity an instruction's first argument names: the literal ID, or which event argument fills it

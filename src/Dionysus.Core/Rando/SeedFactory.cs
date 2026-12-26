@@ -23,12 +23,15 @@ public static class SeedFactory
             barNotes.ForEach(note => progress($"BAR: {note}"));
 
             string output = Path.Combine(work, "output");
-            MattRandomizer.Run(randomizerDir, libDir, optionsFile, output, gameExe, progress);
+            string slotTagRules = Path.ChangeExtension(templatePath, ".slottags.txt");
+            MattRandomizer.Run(randomizerDir, libDir, optionsFile, output, gameExe,
+                File.Exists(slotTagRules) ? slotTagRules : null, progress);
 
             progress("Importing the seed...");
             string name = RandomizerSeeds.Import(output, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_seed{seed}").Name;
 
-            // Keep the options file with the seed: it's shareable, and reproduces the seed in Matt's own window
+            // Keep the options file with the seed: it's shareable, and reproduces the seed in Matt's own window (except
+            // for templates with a .slottags.txt, which Matt's window doesn't know about)
             string optionsCopy = Path.Combine(RandomizerSeeds.Folder, name, "options");
             Directory.CreateDirectory(optionsCopy);
             File.Copy(optionsFile, Path.Combine(optionsCopy, Path.GetFileName(optionsFile)));

@@ -6,7 +6,7 @@ Icerind Hatchet,,attack 3055,atkMag,40 > 60,1.02: the ice as it spreads
 Icerind Hatchet,,attack 3055,atkMag,100 > 200,1.02: the ice breaking
 Icerind Hatchet,,attack 3055,Bullet.life,0.3 > 0.2,1.02: spreads faster
 Icerind Hatchet,,attack 3055,Bullet.dmgHitRecordLifeTime,0.5 > 0.4,1.02: sooner until the ice can hit the same enemy again
-Forked-Tongue Hatchet,,weapon,correctLuck,=50,90 at max level (x1.8). Bleed scales with it too
+Forked-Tongue Hatchet,,weapon,correctLuck,=50,"The same as Bloody Helice: 50, which is 90 at max level (x1.8). Bleed scales with it too"
 Forked-Tongue Hatchet,,weapon,attackElementCorrectId,=10013,"Lets Arcane add to its physical damage, as on Reduvia"
 Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer Soldier's Axe"
 Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe

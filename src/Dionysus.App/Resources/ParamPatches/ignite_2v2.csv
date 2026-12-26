@@ -8,5 +8,12 @@ ShopLineupParam,101883,,equipId,10168
 ShopLineupParam,101883,,equipType,3
 ShopLineupParam,101883,,value,30000
 AtkParam_Npc,4710600,[Ignite 2v2] Rykard's ground fire (the randomizer removes it when Rykard is moved),(vanilla row),
+Bullet,4710603,[Ignite 2v2] The Serpent's lava pool: falls to the ground,(new row),
+Bullet,4710603,,(copy from),4710600
+Bullet,4710600,,life,0.13
+Bullet,4710600,,gravityInRange,-600
+Bullet,4710600,,gravityOutRange,-600
+Bullet,4710600,,isPenetrateMap,1
+Bullet,4710600,,HitBulletID,4710603
 NpcParam,behaviorVariationId=52200,,modelDispMask12,0
 NpcParam,behaviorVariationId=52200,,modelDispMask13,0

@@ -1,0 +1,8 @@
+﻿<UserControl x:Class="Dionysus.App.DetailsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="Collapsed">
+    <Expander x:Name="DetailsExpander" IsExpanded="False" Margin="0,0,0,12">
+        <TextBlock x:Name="DetailsText" TextWrapping="Wrap"/>
+    </Expander>
+</UserControl>

@@ -1,0 +1,7 @@
+# Location tags changed in Matt's item slot lists while a seed is made from HFaM2v2.randomizeopt, and put back after.
+# One rule per line. See SlotTags.cs in Dionysus.RandoRunner.
+#
+# Enia's 51 remembrance slots: the ones that sell a base game item count as base game locations, so nothing forced into
+# the DLC could go there. In Ignite 2v2 every remembrance is in the DLC, so all of her slots count as DLC. The template
+# only allows the Ashes of War forced into the DLC in them.
+bosssoulshop: partdlc > dlc

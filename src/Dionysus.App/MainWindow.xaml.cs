@@ -367,7 +367,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         StatusText.Text = $"Imported seed \"{result.Name}\" ({result.FileCount} game files"
             + (result.HelperFound ? "" : "; no RandomizerHelper found, so Dionysus's own copy will be used")
             + (result.SpoilerFound ? "" : "; no spoiler log found") + ").";
-        ReportText.Text = "Not imported (randomizer program files): " + string.Join(", ", result.Skipped);
+        CustomDetailsPanel.Show("Files not imported",
+            result.Skipped.Count > 0 ? "Randomizer program files: " + string.Join(", ", result.Skipped) : "");
     }
 
     // ---------- Modes and profiles ----------
@@ -705,7 +706,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (result != null)
         {
             SeedBox.Text = result.Seed.ToString();
-            ReportText.Text = FormatReport(result);
+            CustomDetailsPanel.Show("Build details", FormatReport(result));
         }
     }
 
@@ -717,7 +718,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (result != null)
         {
             ModeSeedBox.Text = result.Seed.ToString();
-            ModeReportText.Text = FormatReport(result);
+            ModeDetailsPanel.Show("Build details", FormatReport(result));
         }
     }
 

@@ -32,8 +32,7 @@ ignite_animations/tae
          skill             the blade of light is fired
   a788   Serpent-Hunter's  a788_040000 and 040010: SpEffect 87000200 or 87000201, which sets state 187 for as long as the
          skill             wind lasts. Vanilla's wind hits, sounds and visuals in there need that state, and get it in
-                           Rykard's fight. Vanilla's visuals (4506xx) don't show anywhere else, so Storm Blade's (440080,
-                           440081) and Storm Assault's (440180) are on the blade and around the player too
+                           Rykard's fight. The visuals are in serpent_hunter/package
   a918   Rellana's skill   a918_040050: SpEffects 87000080 and 87000082 one second into the stance, and event 330, which
                            charges the stance's FP
 
@@ -54,3 +53,9 @@ hoslow_whips/package/parts
                            4 are the off-hand whip's, as a043_434000 is in vanilla. a999_000000 is the coiled whip at
                            rest, so a999_400000 is a copy of it for the off-hand whip, and skeleton.hkx has the same pose
                            for when no animation plays (it was the whip laid out straight)
+
+serpent_hunter/package/sfx
+  The wind of the Serpent-Hunter's skill (effects 450643 to 450659, 450675, 450676, and the one model of their own they
+  use). Vanilla only has them in sfxbnd_c4710, the effects of Rykard's model, which the game loads when he is on the map.
+  Each character loads sfxbnd_c<its model number>, so the same small bundle is here for the player (c0000) and for
+  Torrent (c8000). Vanilla has neither file

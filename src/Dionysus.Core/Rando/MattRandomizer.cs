@@ -50,7 +50,9 @@ public static class MattRandomizer
         return (randomizerDir, libDir);
     }
 
-    public static void Run(string randomizerDir, string libDir, string optionsFile, string outDir, string gameExe, Action<string> progress)
+    // slotTagRules: a template's .slottags.txt, or null (see SlotTags in Dionysus.RandoRunner)
+    public static void Run(string randomizerDir, string libDir, string optionsFile, string outDir, string gameExe,
+        string? slotTagRules, Action<string> progress)
     {
         if (!File.Exists(RunnerExe)) throw new FileNotFoundException($"The randomizer runner is missing: {RunnerExe}");
         if (!File.Exists(gameExe)) throw new FileNotFoundException("Set eldenring.exe in Settings first.");
@@ -64,6 +66,10 @@ public static class MattRandomizer
         foreach (string arg in new[] { randomizerDir, libDir, optionsFile, outDir, gameExe })
         {
             start.ArgumentList.Add(arg);
+        }
+        if (slotTagRules != null)
+        {
+            start.ArgumentList.Add(slotTagRules);
         }
 
         using Process process = Process.Start(start)!;

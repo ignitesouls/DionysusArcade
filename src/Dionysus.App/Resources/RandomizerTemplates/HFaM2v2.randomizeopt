@@ -802,8 +802,6 @@ ItemPreset: >+
       ID: weapon:22000000
     - Name: Bloodhound Claws
       ID: weapon:22020000
-    - Name: Venomous Fang
-      ID: weapon:22010000
     - Name: Raptor Talons
       ID: weapon:22030000
     - Name: Backhand Blade
@@ -820,6 +818,12 @@ ItemPreset: >+
       ID: weapon:66520000
     - Name: Regalia of Eochaid
       ID: weapon:2220000
+    - Name: Icerind Hatchet
+      ID: weapon:14080000
+    - Name: Sword of Night and Flame
+      ID: weapon:2140000
+    - Name: Black Knife
+      ID: weapon:1010000
     Requires: []
     Excludes:
     - Tag: dlc
@@ -1076,34 +1080,10 @@ ItemPreset: >+
       ID: goods:830
     - Name: Pickled Turtle Neck
       ID: goods:1100
-    - Name: Immunizing Cured Meat
-      ID: goods:1110
-    - Name: Invigorating Cured Meat
-      ID: goods:1120
-    - Name: Clarifying Cured Meat
-      ID: goods:1130
-    - Name: Dappled Cured Meat
-      ID: goods:1140
-    - Name: Spellproof Dried Liver
-      ID: goods:1150
-    - Name: Fireproof Dried Liver
-      ID: goods:1160
-    - Name: Lightningproof Dried Liver
-      ID: goods:1170
-    - Name: Holyproof Dried Liver
-      ID: goods:1180
     - Name: Gold-Pickled Fowl Foot
       ID: goods:1200
     - Name: Exalted Flesh
       ID: goods:1210
-    - Name: Immunizing White Cured Meat
-      ID: goods:1310
-    - Name: Invigorating White Cured Meat
-      ID: goods:1320
-    - Name: Clarifying White Cured Meat
-      ID: goods:1330
-    - Name: Dappled White Cured Meat
-      ID: goods:1340
     - Name: Blood Grease
       ID: goods:1440
     - Name: Drawstring Blood Grease
@@ -1124,24 +1104,8 @@ ItemPreset: >+
       ID: goods:1740
     - Name: Fan Daggers
       ID: goods:1750
-    - Name: Dragonscale Flesh
-      ID: goods:2001105
-    - Name: Fingerprint Nostrum
-      ID: goods:2001110
-    - Name: Spellproof Pickled Liver
-      ID: goods:2001120
-    - Name: Fireproof Pickled Liver
-      ID: goods:2001130
-    - Name: Lightningproof Pickled Liver
-      ID: goods:2001140
-    - Name: Holyproof Pickled Liver
-      ID: goods:2001150
     - Name: Well-Pickled Turtle Neck
       ID: goods:2001170
-    - Name: Scorpion Stew
-      ID: goods:2001200
-    - Name: Gourmet Scorpion Stew
-      ID: goods:2001201
     - Name: Sacred Bloody Flesh
       ID: goods:2001210
     - Name: Golden Horn Tender
@@ -1162,8 +1126,20 @@ ItemPreset: >+
       ID: goods:2001530
     - Name: Festive Grease
       ID: goods:2001600
-    - Name: Innard Meat
-      ID: goods:2001700
+    - Name: Smithing Stone [8]
+      ID: goods:10107
+    - Name: Smithing Stone [7]
+      ID: goods:10106
+    - Name: Smithing Stone [6]
+      ID: goods:10105
+    - Name: Somber Smithing Stone [9]
+      ID: goods:10200
+    - Name: Somber Smithing Stone [8]
+      ID: goods:10167
+    - Name: Somber Smithing Stone [7]
+      ID: goods:10166
+    - Name: Somber Smithing Stone [6]
+      ID: goods:10165
     Requires: []
     Excludes:
     - Tag: nodlc

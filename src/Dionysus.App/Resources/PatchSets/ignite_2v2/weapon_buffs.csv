@@ -6,8 +6,6 @@ Icerind Hatchet,,attack 3055,atkMag,40 > 60,1.02: the ice as it spreads
 Icerind Hatchet,,attack 3055,atkMag,100 > 200,1.02: the ice breaking
 Icerind Hatchet,,attack 3055,Bullet.life,0.3 > 0.2,1.02: spreads faster
 Icerind Hatchet,,attack 3055,Bullet.dmgHitRecordLifeTime,0.5 > 0.4,1.02: sooner until the ice can hit the same enemy again
-Forked-Tongue Hatchet,,weapon,correctLuck,=50,"The same as Bloody Helice: 50, which is 90 at max level (x1.8). Bleed scales with it too"
-Forked-Tongue Hatchet,,weapon,attackElementCorrectId,=10013,"Lets Arcane add to its physical damage, as on Reduvia"
 Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer Soldier's Axe"
 Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe
 Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,Rosus' Axe has 72 magic
@@ -38,7 +36,7 @@ Veteran's Prosthesis,,skill,FP L2,=5,The follow-up is free in vanilla too
 Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, as Bloodhound's Finesse"
 Veteran's Prosthesis,,attack 3900;3910,stance,=15,The follow-up already does 25
 Veteran's Prosthesis,,skill,damage,+50%,"All of it, on top of the first kick's 195"
-Golden Order Flail,,normal attacks,extra hit,=82,"Sweet spot does twice the damage: a second hit at the same time, which the flail animations (a34) play during it. The game's own sweet spot is +12.5%, and applies to both"
+Golden Order Flail,,normal attacks,extra hit,=100,"Sweet spot does twice the damage it did: a second hit just like the first at the same time, which the flail animations (a34) play during it. A weaker one does much less, as the target's defense takes more off it"
 Golden Order Flail,,skill,FP L2,=8,
 Golden Order Flail,,attack 3960,motion value,=450,Tier 1
 Golden Order Flail,,attack 3960,stance,=30,Tier 1
@@ -70,6 +68,7 @@ Dryleaf Arts,,normal attacks,damage,+22%,Backhand Blade's base damage over this 
 Dryleaf Arts,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
 Dane's Footwork,,normal attacks,damage,+22%,Backhand Blade's base damage over this one's; everything except the skill
 Dane's Footwork,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
+Rivers of Blood,,,,,"As in patch 1.03: its values are in ParamPatches/ignite_2v2.csv, its skill's animations in weapon_files (a777)"
 Star-Lined Sword,,weapon,add effect,87000010,Frost 70
 Star-Lined Sword,,weapon,spEffectMsgId1,=6601,Shows the frost in the menu
 Rellana's Twin Blades,,skill,FP L2,=5,"The buff from holding the stance is in weapon_files (a918) and weapon_effects.csv (87000080 to 87000083)"
@@ -79,7 +78,6 @@ Milady,,weapon,ash of war,=412000,Wing Stance
 Leda's Sword,,attack 6500,stance,=17,The chop
 Leda's Sword,,attack 6502;6503;6504;6505;6506,stance,=2.2,Ten needles: 22
 Leda's Sword,,attack 6502,Bullet.spEffectIDForShooter,=20501430,Firing the needles applies Golden Grease
-Idus Sword,,attack 180;181;183;184;380;381;383;384,stance,=20,"Guard counters: two swings, 40 in all"
 Idus Sword,,weapon,residentSpEffectId,=87000040,"Twiggy Cracked Tear's glow, look only"
 Idus Sword,,weapon,residentSpEffectId1,=102000,Deflecting Hardtear while equipped
 Firespark Perfume Bottle,,weapon,ash of war,=405000,Rolling Sparks

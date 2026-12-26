@@ -198,7 +198,7 @@ public static class WeaponBuffs
         report.AddRange(pool.Where(w => w.Value.Count > 0).Select(w => $"{w.Key}: {string.Join("; ", w.Value)}"));
         if (waiting.Count > 0)
         {
-            report.Add($"No buff yet ({waiting.Count}): {string.Join(", ", waiting)}");
+            report.Add($"Buffed outside {BuffsFile} ({waiting.Count}): {string.Join(", ", waiting)}");
         }
         return report;
     }

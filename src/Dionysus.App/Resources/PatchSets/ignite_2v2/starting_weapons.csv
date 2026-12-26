@@ -39,7 +39,7 @@ Id,Name,List
 21080000,Star Fist,replace
 22000000,Hookclaws,replace
 22020000,Bloodhound Claws,replace
-22010000,Venomous Fang,replace
+22010000,Venomous Fang,pool
 22030000,Raptor Talons,replace
 64500000,Backhand Blade,replace
 64530000,Reverse-Bladed Sword,replace
@@ -229,7 +229,7 @@ Id,Name,List
 14140000,Stormhawk Axe,pool
 14500000,Smithscript Axe,pool
 14510000,Death Knight's Twin Axes,pool
-14540000,Forked-Tongue Hatchet,pool
+14540000,Forked-Tongue Hatchet,replace
 15030000,Crescent Moon Axe,pool
 15040000,Axe of Godrick,pool
 15110000,Winged Greathorn,pool
@@ -332,7 +332,7 @@ Id,Name,List
 2140000,Sword of Night and Flame,base only
 14060000,Celebrant's Cleaver,class pool
 14080000,Icerind Hatchet,class pool
-14540000,Forked-Tongue Hatchet,class pool
+9040000,Rivers of Blood,class pool
 14140000,Stormhawk Axe,class pool
 14510000,Death Knight's Twin Axes,class pool
 68500000,Beast Claw,class pool

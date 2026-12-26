@@ -127,7 +127,8 @@ public static class WeaponBuffs
 
     private static int AshId(string change) => int.Parse(change.Trim().TrimStart('='), CultureInfo.InvariantCulture);
 
-    private static Dictionary<string, int> WeaponIds(string weaponNamesFile)
+    // Every weapon's ID by its name
+    internal static Dictionary<string, int> WeaponIds(string weaponNamesFile)
     {
         var ids = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (GameItemModel item in CsvReaderUtils.Read<GameItemModel>(weaponNamesFile))

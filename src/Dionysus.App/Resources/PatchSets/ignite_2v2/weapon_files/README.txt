@@ -42,10 +42,12 @@ ignite_animations/tae
          Blood's skill     blood; before it, one hit covered blade and blood, as it does again with the 1.03 values in
                            ParamPatches/ignite_2v2.csv
   a918   Rellana's skill   a918_040050: SpEffects 87000080 and 87000082 one second into the stance, and event 330, which
-                           charges the stance's FP. Their look: only one weapon enchant (SpEffectVfxParam effectType 1
-                           or 2) seems to show per hand, and vanilla never has two in one effect. So the fire row is the
-                           enchant and lights the first blade blue (soulParamIdForWepEnchant 1), and her own magic
-                           effect is a character effect (effectType 0) on that blade's point
+                           charges the stance's FP. Their look: Messmerfire Grease on the second blade and Royal Magic
+                           Grease on the first. Only one weapon enchant (SpEffectVfxParam effectType 1 or 2) seems to
+                           show per hand, so the fire row is that hand's enchant, and also gives the first blade the
+                           magic grease's glow (soulParamIdForWepEnchant 27). The magic row is the other hand's enchant
+                           when the weapon is in the right hand (effectType 2 with 10xxx points), and a character effect
+                           (effectType 0) when it is in the left, to see in game which of the two shows
 
 Other weapons use most of these animations too. An animation can't check which weapon is held, but an effect can: the
 buffed weapon has a passive effect that does nothing except set a state, and the effect in the animation needs that state

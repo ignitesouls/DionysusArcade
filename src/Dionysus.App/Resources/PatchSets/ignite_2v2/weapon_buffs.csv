@@ -98,7 +98,8 @@ Lightning Perfume Bottle,,skill,FP L2,=7,
 Lightning Perfume Bottle,,skill,damage,+50%,
 Deadly Poison Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Deadly Poison Perfume Bottle,,weapon,add effect,87000050,An enemy it hits takes 15% more damage for as long as it's poisoned
-Halo Scythe,,weapon,saWeaponDamage,=5.5,A great katana's
+Halo Scythe,,weapon,saWeaponDamage,=5.5,A greatsword's
+Halo Scythe,,R2,stance,+20%,A greatsword's
 Obsidian Lamina,,weapon,attackBasePhysics,=155,Rakshasa's Great Katana
 Obsidian Lamina,,weapon,saWeaponDamage,=5.5,A greatsword's
 Obsidian Lamina,,R2,stance,+20%,A greatsword's

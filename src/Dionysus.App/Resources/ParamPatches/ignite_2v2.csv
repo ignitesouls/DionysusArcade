@@ -133,3 +133,9 @@ EquipParamWeapon,9040000,,physGuardCutRate,47
 EquipParamWeapon,9040000,,magGuardCutRate,31
 EquipParamWeapon,9040000,,thunGuardCutRate,31
 EquipParamWeapon,9040000,,darkGuardCutRate,31
+TalkParam,109010000-109139999,,lipSyncStart,-1
+TalkParam,109010000-109139999,,talkAnimationId,-1
+TalkParam,114010000-114189999,,lipSyncStart,-1
+TalkParam,114010000-114189999,,talkAnimationId,-1
+TalkParam,118010000-118139999,,lipSyncStart,-1
+TalkParam,118010000-118139999,,talkAnimationId,-1

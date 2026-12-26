@@ -1,4 +1,5 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
+using Andre.Formats;
 using Dionysus.Core.FormatEditors;
 using EldenRingParamsEditor;
 using SoulsFormats;
@@ -19,6 +20,8 @@ public sealed class GameFiles
     private readonly string _defsFolder;
     private readonly Action<BND4>? _editRegulation;
     private readonly Dictionary<string, OpenFile> _open = new(StringComparer.OrdinalIgnoreCase);
+
+    private BND4? _regulation; // the patched one, once Params has opened it
 
     private sealed record OpenFile(object Editor, Action<string> Write);
 
@@ -44,9 +47,21 @@ public sealed class GameFiles
             // The last source is the bundled vanilla files, for patch lines that restore vanilla rows
             ParamPatcher.Apply(regulation, _paramPatches, _defsFolder, Path.Combine(_sources[^1], RegulationPath));
             _editRegulation?.Invoke(regulation);
+            _regulation = regulation;
             return ParamsEditor.FromRegulationBnd(regulation);
         },
         (editor, path) => editor.WriteToRegulationPath(path));
+
+    // A param ParamsEditor doesn't have, to look things up in. Changes to it aren't saved.
+    public Param ReadParam(string name)
+    {
+        _ = Params;
+        BinderFile file = _regulation!.Files.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == name)
+            ?? throw new InvalidDataException($"The regulation has no param '{name}'.");
+        Param param = Param.Read(file.Bytes);
+        param.ApplyParamdef(PARAMDEF.XmlDeserialize(Path.Combine(_defsFolder, name + ".xml")));
+        return param;
+    }
 
     // The common event file. Modules add lines to it; patch sets merge into the written copy afterwards.
     public EMEVD CommonEvents => Open<EMEVD>(CommonEventsPath,

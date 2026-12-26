@@ -14,9 +14,11 @@ namespace Dionysus.Core.Modules;
 // HFaM overlay where the shards went and what the seed's files are (SeedDataFile). A set with a
 // starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons), one with a
 // roundtable_items.csv swaps base-game-only weapons out of Roundtable Hold (RoundtableWeapons), one with a
-// parry_shields.csv sells a random way to parry there (ParryShields), and one with a boss_names.csv names the enemies
-// that have no name of their own on their health bar (BossNames). Weapons that weapon_buffs.csv gives an ash of war are
-// handed out with it (CustomWeapons).
+// parry_shields.csv sells a random way to parry there if there is none yet (ParryShields), one with a
+// backup_weapons.csv sells two or three plain weapons there (BackupWeapons), one with a pickup_glow.csv changes the
+// color of items on the floor (PickupGlow), and one with a boss_names.csv names the enemies that have no name of their
+// own on their health bar (BossNames). Weapons that weapon_buffs.csv gives an ash of war are handed out with it
+// (CustomWeapons).
 public sealed class PatchSetModule : IModule
 {
     private const string HfamOverlayFolder = "HfamOverlay";
@@ -70,7 +72,12 @@ public sealed class PatchSetModule : IModule
                 context.Report[$"Parry shield ({name})"] = ParryShields.Apply(context, setDir, name);
             }
 
-            // Last, so it catches the weapons the steps above handed out
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, BackupWeapons.ListFile)))
+            {
+                context.Report[$"Backup weapons ({name})"] = BackupWeapons.Apply(context, setDir, name);
+            }
+
+            // After everything above, so it catches the weapons those steps handed out
             if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, WeaponBuffs.BuffsFile)))
             {
                 List<string> ashes = CustomWeapons.AddAshes(context, setDir);
@@ -78,6 +85,12 @@ public sealed class PatchSetModule : IModule
                 {
                     context.Report[$"Weapons with an ash of war ({name})"] = ashes;
                 }
+            }
+
+            // Last, once every item is in its place
+            if (context.Options.GetBool(key) && File.Exists(Path.Combine(setDir, PickupGlow.ListFile)))
+            {
+                context.Report[$"Item glow ({name})"] = PickupGlow.Apply(context, setDir);
             }
         }
     }

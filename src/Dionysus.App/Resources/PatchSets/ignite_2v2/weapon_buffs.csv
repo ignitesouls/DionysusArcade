@@ -36,9 +36,9 @@ Golem Fist,,attack 307,stamina cost,=18,Two-handed: 42 in all to 18
 Golem Fist,,attack 315;318,stamina cost,=9,"The second one two-handed, one fist each: 36 in all to 18"
 Veteran's Prosthesis,,skill,FP L2,=5,The follow-up is free in vanilla too
 Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, as Bloodhound's Finesse"
-Veteran's Prosthesis,,attack 3900;3910,stance,=20,The follow-up already does 25
+Veteran's Prosthesis,,attack 3900;3910,stance,=15,The follow-up already does 25
 Veteran's Prosthesis,,skill,damage,+50%,"All of it, on top of the first kick's 195"
-Golden Order Flail,,weapon,residentSpEffectId,=87000060,"Sweet spot does twice the damage: turns on 87000061, which the flail animations (a34) apply during it"
+Golden Order Flail,,normal attacks,extra hit,=82,"Sweet spot does twice the damage: a second hit at the same time, which the flail animations (a34) play during it. The game's own sweet spot is +12.5%, and applies to both"
 Golden Order Flail,,skill,FP L2,=8,
 Golden Order Flail,,attack 3960,motion value,=450,Tier 1
 Golden Order Flail,,attack 3960,stance,=30,Tier 1

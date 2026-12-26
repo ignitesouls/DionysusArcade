@@ -17,3 +17,119 @@ Bullet,4710600,,isPenetrateMap,1
 Bullet,4710600,,HitBulletID,4710603
 NpcParam,behaviorVariationId=52200,,modelDispMask12,0
 NpcParam,behaviorVariationId=52200,,modelDispMask13,0
+AtkParam_Pc,303400300,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,hit0_DmyPoly1,16
+AtkParam_Pc,303400300,,hit0_DmyPoly2,182
+AtkParam_Pc,303400300,,atkPhysCorrection,102
+AtkParam_Pc,303400300,,atkMagCorrection,102
+AtkParam_Pc,303400300,,atkFireCorrection,102
+AtkParam_Pc,303400300,,atkThunCorrection,102
+AtkParam_Pc,303400300,,spAttribute,22
+AtkParam_Pc,303400300,,atkDarkCorrection,102
+AtkParam_Pc,303400300,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400300,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400300,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400301,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,hit0_DmyPoly1,16
+AtkParam_Pc,303400301,,hit0_DmyPoly2,182
+AtkParam_Pc,303400301,,atkPhysCorrection,105
+AtkParam_Pc,303400301,,atkMagCorrection,105
+AtkParam_Pc,303400301,,atkFireCorrection,105
+AtkParam_Pc,303400301,,atkThunCorrection,105
+AtkParam_Pc,303400301,,spAttribute,22
+AtkParam_Pc,303400301,,atkDarkCorrection,105
+AtkParam_Pc,303400301,,statusAilmentAtkPowerCorrectRate,100
+AtkParam_Pc,303400301,,statusAilmentAtkPowerCorrectRate_byPoint,100
+AtkParam_Pc,303400301,,atkSuperArmorCorrection,100
+AtkParam_Pc,303400302,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,hit0_DmyPoly1,16
+AtkParam_Pc,303400302,,hit0_DmyPoly2,182
+AtkParam_Pc,303400302,,atkPhysCorrection,94
+AtkParam_Pc,303400302,,atkMagCorrection,94
+AtkParam_Pc,303400302,,atkFireCorrection,94
+AtkParam_Pc,303400302,,atkThunCorrection,94
+AtkParam_Pc,303400302,,spAttribute,22
+AtkParam_Pc,303400302,,atkDarkCorrection,94
+AtkParam_Pc,303400302,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400302,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400302,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400303,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,hit0_DmyPoly1,16
+AtkParam_Pc,303400303,,hit0_DmyPoly2,182
+AtkParam_Pc,303400303,,atkPhysCorrection,96
+AtkParam_Pc,303400303,,atkMagCorrection,96
+AtkParam_Pc,303400303,,atkFireCorrection,96
+AtkParam_Pc,303400303,,atkThunCorrection,96
+AtkParam_Pc,303400303,,spAttribute,22
+AtkParam_Pc,303400303,,atkDarkCorrection,96
+AtkParam_Pc,303400303,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400303,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400303,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400304,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,hit0_DmyPoly1,16
+AtkParam_Pc,303400304,,hit0_DmyPoly2,182
+AtkParam_Pc,303400304,,atkPhysCorrection,115
+AtkParam_Pc,303400304,,atkMagCorrection,115
+AtkParam_Pc,303400304,,atkFireCorrection,115
+AtkParam_Pc,303400304,,atkThunCorrection,115
+AtkParam_Pc,303400304,,spAttribute,22
+AtkParam_Pc,303400304,,atkDarkCorrection,115
+AtkParam_Pc,303400304,,statusAilmentAtkPowerCorrectRate,100
+AtkParam_Pc,303400304,,statusAilmentAtkPowerCorrectRate_byPoint,100
+AtkParam_Pc,303400304,,atkSuperArmorCorrection,100
+AtkParam_Pc,303400305,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,hit0_DmyPoly1,16
+AtkParam_Pc,303400305,,hit0_DmyPoly2,182
+AtkParam_Pc,303400305,,atkPhysCorrection,165
+AtkParam_Pc,303400305,,atkMagCorrection,165
+AtkParam_Pc,303400305,,atkFireCorrection,165
+AtkParam_Pc,303400305,,atkThunCorrection,165
+AtkParam_Pc,303400305,,spAttribute,22
+AtkParam_Pc,303400305,,atkDarkCorrection,165
+AtkParam_Pc,303400305,,statusAilmentAtkPowerCorrectRate,100
+AtkParam_Pc,303400305,,statusAilmentAtkPowerCorrectRate_byPoint,100
+AtkParam_Pc,303400310,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,atkPhysCorrection,74
+AtkParam_Pc,303400310,,atkMagCorrection,74
+AtkParam_Pc,303400310,,atkFireCorrection,74
+AtkParam_Pc,303400310,,atkThunCorrection,74
+AtkParam_Pc,303400310,,atkDarkCorrection,74
+AtkParam_Pc,303400310,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400310,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400310,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400311,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,atkPhysCorrection,78
+AtkParam_Pc,303400311,,atkMagCorrection,78
+AtkParam_Pc,303400311,,atkFireCorrection,78
+AtkParam_Pc,303400311,,atkThunCorrection,78
+AtkParam_Pc,303400311,,atkDarkCorrection,78
+AtkParam_Pc,303400311,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400311,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400311,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400312,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,atkPhysCorrection,76
+AtkParam_Pc,303400312,,atkMagCorrection,76
+AtkParam_Pc,303400312,,atkFireCorrection,76
+AtkParam_Pc,303400312,,atkThunCorrection,76
+AtkParam_Pc,303400312,,atkDarkCorrection,76
+AtkParam_Pc,303400312,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400312,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400312,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400313,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,atkPhysCorrection,78
+AtkParam_Pc,303400313,,atkMagCorrection,78
+AtkParam_Pc,303400313,,atkFireCorrection,78
+AtkParam_Pc,303400313,,atkThunCorrection,78
+AtkParam_Pc,303400313,,atkDarkCorrection,78
+AtkParam_Pc,303400313,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400313,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400313,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400314,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,atkPhysCorrection,85
+AtkParam_Pc,303400314,,atkMagCorrection,85
+AtkParam_Pc,303400314,,atkFireCorrection,85
+AtkParam_Pc,303400314,,atkThunCorrection,85
+AtkParam_Pc,303400314,,atkDarkCorrection,85
+AtkParam_Pc,303400314,,statusAilmentAtkPowerCorrectRate,75
+AtkParam_Pc,303400314,,statusAilmentAtkPowerCorrectRate_byPoint,75
+AtkParam_Pc,303400314,,atkSuperArmorCorrection,75
+AtkParam_Pc,303400315,[Ignite 2v2] Rivers of Blood as in patch 1.03 - Corpse Piler,atkPhysCorrection,100
+AtkParam_Pc,303400315,,atkMagCorrection,100
+AtkParam_Pc,303400315,,atkFireCorrection,100
+AtkParam_Pc,303400315,,atkThunCorrection,100
+AtkParam_Pc,303400315,,atkDarkCorrection,100
+AtkParam_Pc,303400315,,statusAilmentAtkPowerCorrectRate,100
+AtkParam_Pc,303400315,,statusAilmentAtkPowerCorrectRate_byPoint,100
+EquipParamWeapon,9040000,,physGuardCutRate,47
+EquipParamWeapon,9040000,,magGuardCutRate,31
+EquipParamWeapon,9040000,,thunGuardCutRate,31
+EquipParamWeapon,9040000,,darkGuardCutRate,31

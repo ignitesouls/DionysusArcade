@@ -69,25 +69,6 @@ SpEffectParam,87000050,,magicDamageCutRate,1.15
 SpEffectParam,87000050,,fireDamageCutRate,1.15
 SpEffectParam,87000050,,thunderDamageCutRate,1.15
 SpEffectParam,87000050,,darkDamageCutRate,1.15
-SpEffectParam,87000060,[Ignite 2v2] Golden Order Flail - Marker for the sweet spot,(new row),
-SpEffectParam,87000060,,(copy from),100280
-SpEffectParam,87000060,,effectEndurance,-1
-SpEffectParam,87000060,,stateInfo,179
-SpEffectParam,87000061,[Ignite 2v2] Golden Order Flail - Sweet spot does twice the damage,(new row),
-SpEffectParam,87000061,,(copy from),100280
-SpEffectParam,87000061,,invocationConditionsStateChange1,179
-SpEffectParam,87000061,,effectEndurance,0.134
-SpEffectParam,87000061,,spCategory,0
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Physics,1.7778
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Magic,1.7778
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Fire,1.7778
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Thunder,1.7778
-SpEffectParam,87000061,,atkPlayerDmgCorrectRate_Dark,1.7778
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Physics,1.7778
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Magic,1.7778
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Fire,1.7778
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Thunder,1.7778
-SpEffectParam,87000061,,atkEnemyDmgCorrectRate_Dark,1.7778
 SpEffectParam,87000070,[Ignite 2v2] Black Steel Twinblade - Marker for its hyperarmor,(new row),
 SpEffectParam,87000070,,(copy from),100280
 SpEffectParam,87000070,,effectEndurance,-1
@@ -123,11 +104,16 @@ SpEffectParam,87000083,,fireAttackPower,60
 SpEffectParam,87000083,,vfxId,87000082
 SpEffectParam,87000083,,vfxId1,87000083
 SpEffectVfxParam,87000080,[Ignite 2v2] Rellana's Twin Blades - magic on the first blade (right hand),(new row),
-SpEffectVfxParam,87000080,,(copy from),8655
+SpEffectVfxParam,87000080,,(copy from),8545
+SpEffectVfxParam,87000080,,midstSfxId,451440
+SpEffectVfxParam,87000080,,midstSeId,303121
+SpEffectVfxParam,87000080,,midstDmyId,10300
+SpEffectVfxParam,87000080,,isUseOffsetEnchantSfxSize,0
+SpEffectVfxParam,87000080,,traceSfxIdOffsetType,19
 SpEffectVfxParam,87000080,,enchantStartDmyId_0,10300
-SpEffectVfxParam,87000080,,enchantStartDmyId_1,10310
-SpEffectVfxParam,87000080,,enchantStartDmyId_2,10320
-SpEffectVfxParam,87000080,,enchantStartDmyId_3,10330
+SpEffectVfxParam,87000080,,enchantStartDmyId_1,-1
+SpEffectVfxParam,87000080,,enchantStartDmyId_2,-1
+SpEffectVfxParam,87000080,,enchantStartDmyId_3,-1
 SpEffectVfxParam,87000080,,enchantStartDmyId_4,-1
 SpEffectVfxParam,87000080,,enchantStartDmyId_5,-1
 SpEffectVfxParam,87000080,,enchantStartDmyId_6,-1
@@ -143,11 +129,16 @@ SpEffectVfxParam,87000081,,enchantStartDmyId_5,-1
 SpEffectVfxParam,87000081,,enchantStartDmyId_6,-1
 SpEffectVfxParam,87000081,,enchantStartDmyId_7,-1
 SpEffectVfxParam,87000082,[Ignite 2v2] Rellana's Twin Blades - magic on the first blade (left hand),(new row),
-SpEffectVfxParam,87000082,,(copy from),8656
+SpEffectVfxParam,87000082,,(copy from),8546
+SpEffectVfxParam,87000082,,midstSfxId,451440
+SpEffectVfxParam,87000082,,midstSeId,303121
+SpEffectVfxParam,87000082,,midstDmyId,20300
+SpEffectVfxParam,87000082,,isUseOffsetEnchantSfxSize,0
+SpEffectVfxParam,87000082,,traceSfxIdOffsetType,19
 SpEffectVfxParam,87000082,,enchantStartDmyId_0,20300
-SpEffectVfxParam,87000082,,enchantStartDmyId_1,20310
-SpEffectVfxParam,87000082,,enchantStartDmyId_2,20320
-SpEffectVfxParam,87000082,,enchantStartDmyId_3,20330
+SpEffectVfxParam,87000082,,enchantStartDmyId_1,-1
+SpEffectVfxParam,87000082,,enchantStartDmyId_2,-1
+SpEffectVfxParam,87000082,,enchantStartDmyId_3,-1
 SpEffectVfxParam,87000082,,enchantStartDmyId_4,-1
 SpEffectVfxParam,87000082,,enchantStartDmyId_5,-1
 SpEffectVfxParam,87000082,,enchantStartDmyId_6,-1
@@ -206,94 +197,160 @@ SpEffectParam,87000110,[Ignite 2v2] Mohgwyn's Sacred Spear - Marker for +10,(new
 SpEffectParam,87000110,,(copy from),100280
 SpEffectParam,87000110,,effectEndurance,-1
 SpEffectParam,87000110,,stateInfo,237
-SpEffectParam,87000120,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +0 in the right hand,(new row),
+SpEffectParam,87000120,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +0 (right hand),(new row),
 SpEffectParam,87000120,,(copy from),1626
-SpEffectParam,87000120,,invocationConditionsStateChange2,190
-SpEffectParam,87000120,,cycleOccurrenceSpEffectId,87000160
-SpEffectParam,87000121,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +1 in the right hand,(new row),
+SpEffectParam,87000120,,invocationConditionsStateChange1,190
+SpEffectParam,87000120,,cycleOccurrenceSpEffectId,87000400
+SpEffectParam,87000400,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +0: if in the right hand,(new row),
+SpEffectParam,87000400,,(copy from),1626
+SpEffectParam,87000400,,cycleOccurrenceSpEffectId,87000160
+SpEffectParam,87000121,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +1 (right hand),(new row),
 SpEffectParam,87000121,,(copy from),1626
-SpEffectParam,87000121,,invocationConditionsStateChange2,191
-SpEffectParam,87000121,,cycleOccurrenceSpEffectId,87000161
-SpEffectParam,87000122,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +2 in the right hand,(new row),
+SpEffectParam,87000121,,invocationConditionsStateChange1,191
+SpEffectParam,87000121,,cycleOccurrenceSpEffectId,87000401
+SpEffectParam,87000401,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +1: if in the right hand,(new row),
+SpEffectParam,87000401,,(copy from),1626
+SpEffectParam,87000401,,cycleOccurrenceSpEffectId,87000161
+SpEffectParam,87000122,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +2 (right hand),(new row),
 SpEffectParam,87000122,,(copy from),1626
-SpEffectParam,87000122,,invocationConditionsStateChange2,201
-SpEffectParam,87000122,,cycleOccurrenceSpEffectId,87000162
-SpEffectParam,87000123,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +3 in the right hand,(new row),
+SpEffectParam,87000122,,invocationConditionsStateChange1,201
+SpEffectParam,87000122,,cycleOccurrenceSpEffectId,87000402
+SpEffectParam,87000402,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +2: if in the right hand,(new row),
+SpEffectParam,87000402,,(copy from),1626
+SpEffectParam,87000402,,cycleOccurrenceSpEffectId,87000162
+SpEffectParam,87000123,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +3 (right hand),(new row),
 SpEffectParam,87000123,,(copy from),1626
-SpEffectParam,87000123,,invocationConditionsStateChange2,202
-SpEffectParam,87000123,,cycleOccurrenceSpEffectId,87000163
-SpEffectParam,87000124,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +4 in the right hand,(new row),
+SpEffectParam,87000123,,invocationConditionsStateChange1,202
+SpEffectParam,87000123,,cycleOccurrenceSpEffectId,87000403
+SpEffectParam,87000403,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +3: if in the right hand,(new row),
+SpEffectParam,87000403,,(copy from),1626
+SpEffectParam,87000403,,cycleOccurrenceSpEffectId,87000163
+SpEffectParam,87000124,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +4 (right hand),(new row),
 SpEffectParam,87000124,,(copy from),1626
-SpEffectParam,87000124,,invocationConditionsStateChange2,207
-SpEffectParam,87000124,,cycleOccurrenceSpEffectId,87000164
-SpEffectParam,87000125,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +5 in the right hand,(new row),
+SpEffectParam,87000124,,invocationConditionsStateChange1,207
+SpEffectParam,87000124,,cycleOccurrenceSpEffectId,87000404
+SpEffectParam,87000404,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +4: if in the right hand,(new row),
+SpEffectParam,87000404,,(copy from),1626
+SpEffectParam,87000404,,cycleOccurrenceSpEffectId,87000164
+SpEffectParam,87000125,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +5 (right hand),(new row),
 SpEffectParam,87000125,,(copy from),1626
-SpEffectParam,87000125,,invocationConditionsStateChange2,213
-SpEffectParam,87000125,,cycleOccurrenceSpEffectId,87000165
-SpEffectParam,87000126,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +6 in the right hand,(new row),
+SpEffectParam,87000125,,invocationConditionsStateChange1,213
+SpEffectParam,87000125,,cycleOccurrenceSpEffectId,87000405
+SpEffectParam,87000405,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +5: if in the right hand,(new row),
+SpEffectParam,87000405,,(copy from),1626
+SpEffectParam,87000405,,cycleOccurrenceSpEffectId,87000165
+SpEffectParam,87000126,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +6 (right hand),(new row),
 SpEffectParam,87000126,,(copy from),1626
-SpEffectParam,87000126,,invocationConditionsStateChange2,221
-SpEffectParam,87000126,,cycleOccurrenceSpEffectId,87000166
-SpEffectParam,87000127,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +7 in the right hand,(new row),
+SpEffectParam,87000126,,invocationConditionsStateChange1,221
+SpEffectParam,87000126,,cycleOccurrenceSpEffectId,87000406
+SpEffectParam,87000406,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +6: if in the right hand,(new row),
+SpEffectParam,87000406,,(copy from),1626
+SpEffectParam,87000406,,cycleOccurrenceSpEffectId,87000166
+SpEffectParam,87000127,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +7 (right hand),(new row),
 SpEffectParam,87000127,,(copy from),1626
-SpEffectParam,87000127,,invocationConditionsStateChange2,222
-SpEffectParam,87000127,,cycleOccurrenceSpEffectId,87000167
-SpEffectParam,87000128,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +8 in the right hand,(new row),
+SpEffectParam,87000127,,invocationConditionsStateChange1,222
+SpEffectParam,87000127,,cycleOccurrenceSpEffectId,87000407
+SpEffectParam,87000407,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +7: if in the right hand,(new row),
+SpEffectParam,87000407,,(copy from),1626
+SpEffectParam,87000407,,cycleOccurrenceSpEffectId,87000167
+SpEffectParam,87000128,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +8 (right hand),(new row),
 SpEffectParam,87000128,,(copy from),1626
-SpEffectParam,87000128,,invocationConditionsStateChange2,223
-SpEffectParam,87000128,,cycleOccurrenceSpEffectId,87000168
-SpEffectParam,87000129,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +9 in the right hand,(new row),
+SpEffectParam,87000128,,invocationConditionsStateChange1,223
+SpEffectParam,87000128,,cycleOccurrenceSpEffectId,87000408
+SpEffectParam,87000408,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +8: if in the right hand,(new row),
+SpEffectParam,87000408,,(copy from),1626
+SpEffectParam,87000408,,cycleOccurrenceSpEffectId,87000168
+SpEffectParam,87000129,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +9 (right hand),(new row),
 SpEffectParam,87000129,,(copy from),1626
-SpEffectParam,87000129,,invocationConditionsStateChange2,224
-SpEffectParam,87000129,,cycleOccurrenceSpEffectId,87000169
-SpEffectParam,87000130,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +10 in the right hand,(new row),
+SpEffectParam,87000129,,invocationConditionsStateChange1,224
+SpEffectParam,87000129,,cycleOccurrenceSpEffectId,87000409
+SpEffectParam,87000409,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +9: if in the right hand,(new row),
+SpEffectParam,87000409,,(copy from),1626
+SpEffectParam,87000409,,cycleOccurrenceSpEffectId,87000169
+SpEffectParam,87000130,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +10 (right hand),(new row),
 SpEffectParam,87000130,,(copy from),1626
-SpEffectParam,87000130,,invocationConditionsStateChange2,237
-SpEffectParam,87000130,,cycleOccurrenceSpEffectId,87000170
-SpEffectParam,87000140,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +0 in the left hand,(new row),
+SpEffectParam,87000130,,invocationConditionsStateChange1,237
+SpEffectParam,87000130,,cycleOccurrenceSpEffectId,87000410
+SpEffectParam,87000410,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +10: if in the right hand,(new row),
+SpEffectParam,87000410,,(copy from),1626
+SpEffectParam,87000410,,cycleOccurrenceSpEffectId,87000170
+SpEffectParam,87000140,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +0 (left hand),(new row),
 SpEffectParam,87000140,,(copy from),1628
-SpEffectParam,87000140,,invocationConditionsStateChange2,190
-SpEffectParam,87000140,,cycleOccurrenceSpEffectId,87000180
-SpEffectParam,87000141,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +1 in the left hand,(new row),
+SpEffectParam,87000140,,invocationConditionsStateChange1,190
+SpEffectParam,87000140,,cycleOccurrenceSpEffectId,87000420
+SpEffectParam,87000420,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +0: if in the left hand,(new row),
+SpEffectParam,87000420,,(copy from),1628
+SpEffectParam,87000420,,cycleOccurrenceSpEffectId,87000180
+SpEffectParam,87000141,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +1 (left hand),(new row),
 SpEffectParam,87000141,,(copy from),1628
-SpEffectParam,87000141,,invocationConditionsStateChange2,191
-SpEffectParam,87000141,,cycleOccurrenceSpEffectId,87000181
-SpEffectParam,87000142,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +2 in the left hand,(new row),
+SpEffectParam,87000141,,invocationConditionsStateChange1,191
+SpEffectParam,87000141,,cycleOccurrenceSpEffectId,87000421
+SpEffectParam,87000421,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +1: if in the left hand,(new row),
+SpEffectParam,87000421,,(copy from),1628
+SpEffectParam,87000421,,cycleOccurrenceSpEffectId,87000181
+SpEffectParam,87000142,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +2 (left hand),(new row),
 SpEffectParam,87000142,,(copy from),1628
-SpEffectParam,87000142,,invocationConditionsStateChange2,201
-SpEffectParam,87000142,,cycleOccurrenceSpEffectId,87000182
-SpEffectParam,87000143,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +3 in the left hand,(new row),
+SpEffectParam,87000142,,invocationConditionsStateChange1,201
+SpEffectParam,87000142,,cycleOccurrenceSpEffectId,87000422
+SpEffectParam,87000422,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +2: if in the left hand,(new row),
+SpEffectParam,87000422,,(copy from),1628
+SpEffectParam,87000422,,cycleOccurrenceSpEffectId,87000182
+SpEffectParam,87000143,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +3 (left hand),(new row),
 SpEffectParam,87000143,,(copy from),1628
-SpEffectParam,87000143,,invocationConditionsStateChange2,202
-SpEffectParam,87000143,,cycleOccurrenceSpEffectId,87000183
-SpEffectParam,87000144,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +4 in the left hand,(new row),
+SpEffectParam,87000143,,invocationConditionsStateChange1,202
+SpEffectParam,87000143,,cycleOccurrenceSpEffectId,87000423
+SpEffectParam,87000423,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +3: if in the left hand,(new row),
+SpEffectParam,87000423,,(copy from),1628
+SpEffectParam,87000423,,cycleOccurrenceSpEffectId,87000183
+SpEffectParam,87000144,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +4 (left hand),(new row),
 SpEffectParam,87000144,,(copy from),1628
-SpEffectParam,87000144,,invocationConditionsStateChange2,207
-SpEffectParam,87000144,,cycleOccurrenceSpEffectId,87000184
-SpEffectParam,87000145,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +5 in the left hand,(new row),
+SpEffectParam,87000144,,invocationConditionsStateChange1,207
+SpEffectParam,87000144,,cycleOccurrenceSpEffectId,87000424
+SpEffectParam,87000424,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +4: if in the left hand,(new row),
+SpEffectParam,87000424,,(copy from),1628
+SpEffectParam,87000424,,cycleOccurrenceSpEffectId,87000184
+SpEffectParam,87000145,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +5 (left hand),(new row),
 SpEffectParam,87000145,,(copy from),1628
-SpEffectParam,87000145,,invocationConditionsStateChange2,213
-SpEffectParam,87000145,,cycleOccurrenceSpEffectId,87000185
-SpEffectParam,87000146,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +6 in the left hand,(new row),
+SpEffectParam,87000145,,invocationConditionsStateChange1,213
+SpEffectParam,87000145,,cycleOccurrenceSpEffectId,87000425
+SpEffectParam,87000425,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +5: if in the left hand,(new row),
+SpEffectParam,87000425,,(copy from),1628
+SpEffectParam,87000425,,cycleOccurrenceSpEffectId,87000185
+SpEffectParam,87000146,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +6 (left hand),(new row),
 SpEffectParam,87000146,,(copy from),1628
-SpEffectParam,87000146,,invocationConditionsStateChange2,221
-SpEffectParam,87000146,,cycleOccurrenceSpEffectId,87000186
-SpEffectParam,87000147,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +7 in the left hand,(new row),
+SpEffectParam,87000146,,invocationConditionsStateChange1,221
+SpEffectParam,87000146,,cycleOccurrenceSpEffectId,87000426
+SpEffectParam,87000426,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +6: if in the left hand,(new row),
+SpEffectParam,87000426,,(copy from),1628
+SpEffectParam,87000426,,cycleOccurrenceSpEffectId,87000186
+SpEffectParam,87000147,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +7 (left hand),(new row),
 SpEffectParam,87000147,,(copy from),1628
-SpEffectParam,87000147,,invocationConditionsStateChange2,222
-SpEffectParam,87000147,,cycleOccurrenceSpEffectId,87000187
-SpEffectParam,87000148,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +8 in the left hand,(new row),
+SpEffectParam,87000147,,invocationConditionsStateChange1,222
+SpEffectParam,87000147,,cycleOccurrenceSpEffectId,87000427
+SpEffectParam,87000427,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +7: if in the left hand,(new row),
+SpEffectParam,87000427,,(copy from),1628
+SpEffectParam,87000427,,cycleOccurrenceSpEffectId,87000187
+SpEffectParam,87000148,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +8 (left hand),(new row),
 SpEffectParam,87000148,,(copy from),1628
-SpEffectParam,87000148,,invocationConditionsStateChange2,223
-SpEffectParam,87000148,,cycleOccurrenceSpEffectId,87000188
-SpEffectParam,87000149,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +9 in the left hand,(new row),
+SpEffectParam,87000148,,invocationConditionsStateChange1,223
+SpEffectParam,87000148,,cycleOccurrenceSpEffectId,87000428
+SpEffectParam,87000428,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +8: if in the left hand,(new row),
+SpEffectParam,87000428,,(copy from),1628
+SpEffectParam,87000428,,cycleOccurrenceSpEffectId,87000188
+SpEffectParam,87000149,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +9 (left hand),(new row),
 SpEffectParam,87000149,,(copy from),1628
-SpEffectParam,87000149,,invocationConditionsStateChange2,224
-SpEffectParam,87000149,,cycleOccurrenceSpEffectId,87000189
-SpEffectParam,87000150,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +10 in the left hand,(new row),
+SpEffectParam,87000149,,invocationConditionsStateChange1,224
+SpEffectParam,87000149,,cycleOccurrenceSpEffectId,87000429
+SpEffectParam,87000429,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +9: if in the left hand,(new row),
+SpEffectParam,87000429,,(copy from),1628
+SpEffectParam,87000429,,cycleOccurrenceSpEffectId,87000189
+SpEffectParam,87000150,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill: if +10 (left hand),(new row),
 SpEffectParam,87000150,,(copy from),1628
-SpEffectParam,87000150,,invocationConditionsStateChange2,237
-SpEffectParam,87000150,,cycleOccurrenceSpEffectId,87000190
+SpEffectParam,87000150,,invocationConditionsStateChange1,237
+SpEffectParam,87000150,,cycleOccurrenceSpEffectId,87000430
+SpEffectParam,87000430,[Ignite 2v2] Mohgwyn's Sacred Spear - Skill at +10: if in the left hand,(new row),
+SpEffectParam,87000430,,(copy from),1628
+SpEffectParam,87000430,,cycleOccurrenceSpEffectId,87000190
 SpEffectParam,87000160,[Ignite 2v2] Mohgwyn's Sacred Spear - Bloodflame Blade at +0 (right hand),(new row),
 SpEffectParam,87000160,,(copy from),1632000
 SpEffectParam,87000160,,bAdjustFaithAblity,0
@@ -490,7 +547,6 @@ SpEffectParam,87000201,,effectEndurance,2.3
 SpEffectParam,87000201,,spCategory,20
 SpEffectParam,87000300,[Ignite 2v2] Dryleaf Arts and Dane's Footwork - Blue Dancer Charm at 10%,(new row),
 SpEffectParam,87000300,,(copy from),321100
-SpEffectParam,87000300,,iconId,-1
 SpEffectParam,87000300,,physicsAttackPowerRate,1.1
 SpEffectParam,87000300,,slashAttackPowerRate,1.1
 SpEffectParam,87000300,,blowAttackPowerRate,1.1
@@ -498,7 +554,6 @@ SpEffectParam,87000300,,thrustAttackPowerRate,1.1
 SpEffectParam,87000300,,neutralAttackPowerRate,1.1
 SpEffectParam,87000310,[Ignite 2v2] Perfume Bottles - Perfumer's Talisman,(new row),
 SpEffectParam,87000310,,(copy from),322200
-SpEffectParam,87000310,,iconId,-1
 SpEffectParam,87000320,[Ignite 2v2] Urumi - 1500 runes per hit,(new row),
 SpEffectParam,87000320,,(copy from),5151200
 SpEffectParam,87000320,,changeHpRate,0

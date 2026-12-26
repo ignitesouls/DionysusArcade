@@ -23,8 +23,8 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //             skill                   the weapon's own skill, from weapon_skills.csv
 //             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
 //   Field     weapon:   damage, scaling, add effect, swap effect, ash of war, or any EquipParamWeapon field
-//             attacks:  damage, motion value, stance, stamina damage, stamina cost, any AtkParam_Pc field, or
-//                       Bullet.<any Bullet field>
+//             attacks:  damage, motion value, stance, stamina damage, stamina cost, copy attack, extra hit, any
+//                       AtkParam_Pc field, or Bullet.<any Bullet field>
 //             skill:    all of those, plus FP L2, FP R1 and FP R2 (what the skill costs on each button)
 //   Change    +15%  -10%  +15  -5  =value   (damage, scaling and stamina damage take percentages only)
 //             40 > 60                 only where the value is 40 now, for attacks whose hits differ
@@ -35,6 +35,9 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //   copy attack   "805, second blade" makes the attack a copy of the weapon's attack 805, done by one blade of a pair
 //                 (first blade or second blade). For the two-handed moves of a weapon that becomes paired; it comes
 //                 before the lines that change the new attack
+//   extra hit     "=82" gives each of the attacks a second hit with 82% of its motion value, as attack 5100 + its number,
+//                 that only does damage: no stance, status, stamina or effects. The animations have to play it (a34 does
+//                 during a flail's sweet spot); weapons without these attacks aren't affected by that
 //   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon
 //   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
 //   ash of war    "=412000" (EquipParamGem ID): wherever the weapon is found, it has this ash on it (CustomWeapons). It
@@ -93,7 +96,8 @@ public static class WeaponBuffs
         "atkPhysCorrection", "atkMagCorrection", "atkFireCorrection", "atkThunCorrection", "atkDarkCorrection",
     };
 
-    // Stance damage is the weapon's saWeaponDamage x the first field / 100 + the second
+    // Stance damage is the weapon's saWeaponDamage x the first field / 100. The second is only added to it on the few
+    // attacks that have isAddBaseAtk on
     private const string StancePercent = "atkSuperArmorCorrection", StanceFlat = "atkSuperArmor";
 
     // Which model of a paired weapon a hit follows: AtkParam_Pc's points are 10000 higher for the first, 11000 for the second
@@ -350,6 +354,11 @@ public static class WeaponBuffs
             if (field.Equals("copy attack", StringComparison.OrdinalIgnoreCase))
             {
                 return $"{part} " + CopyAttack(weapon, JudgesOf(weapon, part), line.Change.Trim());
+            }
+
+            if (field.Equals("extra hit", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{part} " + AddExtraHits(weapon, JudgesOf(weapon, part), line.Change.Trim());
             }
 
             // This weapon's own copies of the attacks, each once, however many of the line's attacks share it
@@ -660,6 +669,60 @@ public static class WeaponBuffs
             return $"copied from {from} ({words[1]})";
         }
 
+        // Attack 5100 + a normal attack's number. The game's own 5000s are extra hits too: they are the wind of the
+        // Serpent-Hunter, the only weapon with rows from 5100 up.
+        private const int ExtraHits = 5100;
+        private static readonly string[] NotOnExtraHits =
+        {
+            "atkStamCorrection", "atkStam", StancePercent, StanceFlat, "statusAilmentAtkPowerCorrectRate",
+            "statusAilmentAtkPowerCorrectRate_byPoint", "hitStopTime", "knockbackDist",
+        };
+
+        private string AddExtraHits(Weapon weapon, List<int> judges, string change)
+        {
+            (bool percent, double share) = ParseChange(change);
+            if (percent || change[0] != '=' || share <= 0)
+            {
+                throw new InvalidDataException($"'{change}' isn't the size of an extra hit (like =82: 82% of the attack's motion value).");
+            }
+
+            TakeVariation(weapon);
+            int count = 0;
+            foreach (int judge in judges.Where(judge => judge < 900)) // the 900s are backstabs and the like
+            {
+                Param.Row? source = Lookup(weapon, judge);
+                if (source == null || _behaviors.Int(source, "refType") != 0
+                    || _attacks.Find(_behaviors.Int(source, "refId")) is not { } hit)
+                {
+                    continue; // not a melee hit
+                }
+
+                Param.Row attack = _attacks.Copy(hit);
+                foreach (string field in MotionValues)
+                {
+                    _attacks.Set(attack, field, _attacks.Number(hit, field) * share / 100);
+                }
+                foreach (string field in NotOnExtraHits)
+                {
+                    _attacks.Set(attack, field, 0);
+                }
+                for (int slot = 0; slot < 5; slot++)
+                {
+                    _attacks.Set(attack, $"spEffectId{slot}", -1);
+                }
+                _attacks.Set(attack, "disableHitSpEffect", 1);
+
+                Param.Row behavior = _behaviors.Copy(source, RowId(ExtraHits + judge, weapon.Variation));
+                _behaviors.Set(behavior, "variationId", weapon.Variation);
+                _behaviors.Set(behavior, "stamina", 0);
+                _behaviors.Set(behavior, "refId", attack.ID);
+                count++;
+            }
+            return count > 0
+                ? $"a second hit with {share:0.##}% of the motion value for {count} attacks"
+                : throw new InvalidDataException("none of these attacks is a melee hit.");
+        }
+
         // Gives the weapon a behavior variation no other weapon uses, with everything its old one had. It stays in the
         // same hundred, so attacks it has no row for still come from its class.
         private void TakeVariation(Weapon weapon)
@@ -778,8 +841,8 @@ public static class WeaponBuffs
         {
             (bool percent, double amount) = ParseChange(change);
             double multiplier = _weapons.Number(weapon.Rows[0], "saWeaponDamage");
-            double Stance(Param.Row row) =>
-                multiplier * _attacks.Number(row, StancePercent) / 100 + _attacks.Number(row, StanceFlat);
+            double Stance(Param.Row row) => multiplier * _attacks.Number(row, StancePercent) / 100
+                + (_attacks.Int(row, "isAddBaseAtk") == 1 ? _attacks.Number(row, StanceFlat) : 0);
 
             var seen = new List<string>();
             foreach (Param.Row row in attacks.Where(row => Stance(row) > 0))
@@ -790,14 +853,15 @@ public static class WeaponBuffs
                     _attacks.Set(row, StancePercent, _attacks.Number(row, StancePercent) * (1 + amount / 100));
                     _attacks.Set(row, StanceFlat, _attacks.Number(row, StanceFlat) * (1 + amount / 100));
                 }
-                else if (change[0] == '=')
+                else if (multiplier > 0)
                 {
-                    _attacks.Set(row, StancePercent, 0);
-                    _attacks.Set(row, StanceFlat, amount);
+                    // An exact number goes in the percentage, which every weapon attack uses
+                    _attacks.Set(row, StancePercent, (change[0] == '=' ? amount : before + amount) / multiplier * 100);
+                    _attacks.Set(row, StanceFlat, 0);
                 }
                 else
                 {
-                    _attacks.Set(row, StanceFlat, _attacks.Number(row, StanceFlat) + amount);
+                    _attacks.Set(row, StanceFlat, change[0] == '=' ? amount : before + amount);
                 }
                 seen.Add($"{before:0.##} to {Stance(row):0.##}");
             }

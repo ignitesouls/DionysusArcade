@@ -47,7 +47,7 @@ ignite_animations/tae
                            show per hand, so the fire row is that hand's enchant, and also gives the first blade the
                            magic grease's glow (soulParamIdForWepEnchant 27). The magic row is the other hand's enchant
                            when the weapon is in the right hand (effectType 2 with 10xxx points), and a character effect
-                           (effectType 0) when it is in the left, to see in game which of the two shows
+                           (effectType 0) when it is in the left. Both show in game
 
 Other weapons use most of these animations too. An animation can't check which weapon is held, but an effect can: the
 buffed weapon has a passive effect that does nothing except set a state, and the effect in the animation needs that state
@@ -74,3 +74,7 @@ serpent_hunter/package/sfx
   use). Vanilla only has them in sfxbnd_c4710, the effects of Rykard's model, which the game loads when he is on the map.
   Each character loads sfxbnd_c<its model number>, so the same small bundle is here for the player (c0000) and for
   Torrent (c8000). Vanilla has neither file
+  The player's file also holds the colors of items on the floor (pickup_glow.csv): effects 6104 red, 6105 pink and 6106
+  orange, made from the game's purple one (6102). The game adds light for its own, which is lost on snow. In ours, the
+  halo and the streaks are solid, and one layer takes the other colors out of what is behind it. 6204 to 6206 and 6304 to
+  6306 are copies, as the game has each of its own three times

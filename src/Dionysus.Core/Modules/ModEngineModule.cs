@@ -6,6 +6,8 @@ namespace Dionysus.Core.Modules;
 // Native DLLs and extra mods loaded through Mod Engine 3
 public sealed class ModEngineModule : IModule
 {
+    public const string OwnSave = "me3.own_save";
+
     public string Id => "me3";
     public string DisplayName => "Mod Engine";
     public string Category => "Setup";
@@ -21,6 +23,10 @@ public sealed class ModEngineModule : IModule
         new BoolOption("me3.winter", "Winter environments", false,
             "SpeedFog's winter look: snow on the ground, roofs and plants. It's a separate mod (mods/winter), so deleting " +
             "that folder turns it off. Needs its files in Resources/ExtraMods/winter."),
+        new BoolOption(OwnSave, "Own save file for every seed", false,
+            "The first launch of a seed makes a save file for it: a copy of the player's normal one, with their settings, " +
+            "key bindings and character presets, but none of their characters. The launcher also offers to delete the " +
+            "save files of earlier seeds. The normal save is never changed."),
     };
 
     public bool IsActive(OptionSet options) => Options.Any(o => options.GetBool(o.Key));

@@ -10,16 +10,20 @@ namespace Dionysus.Core.Randomization;
 public sealed record PickupGlowRow(string From, string To);
 
 // Changes the color of items lying on the floor. The game picks it by the item's rarity, unless the item lot has a
-// rarity of its own (lotItem_Rarity), so this gives the lots one. The items themselves don't change, and it needs no
-// new files. Winter needs it: white items can't be seen on snow.
+// rarity of its own (lotItem_Rarity), so this gives the lots one. The items themselves don't change. Winter needs it:
+// the game's own colors are only light, and can't be seen on snow.
 public static class PickupGlow
 {
     public const string ListFile = "pickup_glow.csv";
 
-    // The rarity that gives each color. Rarity 0 is a smaller white glow. Orange isn't any item's own.
+    // The rarity that gives each color. The game shows effect 6100 + rarity, and takes a rarity up to 10. Rarity 0 is a
+    // smaller white glow. Red, pink and orange are our own effects, dark enough for snow: they are in sfxbnd_c0000
+    // (weapon_files/serpent_hunter). The game has an orange too, but no item has it as its own.
     private static readonly Dictionary<string, int> Colors = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["white"] = 1, ["purple"] = 2, ["gold"] = 3, ["orange"] = 9,
+        ["white"] = 1, ["purple"] = 2, ["gold"] = 3,
+        ["red"] = 4, ["pink"] = 5, ["orange"] = 6,
+        ["game's orange"] = 9,
     };
 
     public static List<string> Apply(BuildContext context, string setDir)

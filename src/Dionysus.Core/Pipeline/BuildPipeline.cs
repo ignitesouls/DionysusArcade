@@ -159,7 +159,7 @@ public static class BuildPipeline
             context.Report["Extra mods"] = extraReport;
         }
 
-        WriteMe3Profile(me3Dir, natives, extraCopied);
+        WriteMe3Profile(me3Dir, natives, extraCopied, options.GetBool(ModEngineModule.OwnSave) ? SaveFileName(context) : null);
 
         foreach (IModule module in active)
         {
@@ -217,12 +217,29 @@ public static class BuildPipeline
         return report;
     }
 
+    // The save file of this build's seed, named after the build seed and the randomizer seed if there is one, so building
+    // the same seed again keeps its characters. bin/prepare-save.ps1 makes the file, and finds old ones by "dionysus-".
+    private static string SaveFileName(BuildContext context)
+    {
+        string name = $"dionysus-{context.Randomizer.GetBaseSeed()}";
+        if (context.Outputs.TryGetValue("rando_seed", out string? randoSeed) && randoSeed.Length > 0)
+        {
+            name += "-" + string.Concat(randoSeed.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '_'));
+        }
+        return name + ".sl2";
+    }
+
     // Writes the Mod Engine 3 profile for this build: the package folder, the extra mods and the requested natives.
     // Mod Engine skips a package whose folder is missing, so an extra mod can be deleted without touching the profile.
-    private static void WriteMe3Profile(string me3Dir, IReadOnlyList<string> natives, IReadOnlyList<string> extraMods)
+    private static void WriteMe3Profile(string me3Dir, IReadOnlyList<string> natives, IReadOnlyList<string> extraMods,
+        string? saveFile)
     {
         var profile = new StringBuilder();
         profile.AppendLine("profileVersion = \"v1\"");
+        if (saveFile != null)
+        {
+            profile.AppendLine($"savefile = \"{saveFile}\"");
+        }
         profile.AppendLine();
         profile.AppendLine("[[supports]]");
         profile.AppendLine("game = \"eldenring\"");

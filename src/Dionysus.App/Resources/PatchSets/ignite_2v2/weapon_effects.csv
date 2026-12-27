@@ -570,3 +570,24 @@ WepAbsorpPosParam,1043,,right_1,2052
 WepAbsorpPosParam,1043,,left_1,2051
 WepAbsorpPosParam,1043,,rightHang_1,2052
 WepAbsorpPosParam,1043,,leftHang_1,2051
+BehaviorParam_PC,300202900,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202900,,(copy from),300107900
+BehaviorParam_PC,300202900,,variationId,202
+BehaviorParam_PC,300202901,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202901,,(copy from),300107901
+BehaviorParam_PC,300202901,,variationId,202
+BehaviorParam_PC,300202905,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202905,,(copy from),300107905
+BehaviorParam_PC,300202905,,variationId,202
+BehaviorParam_PC,300202906,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202906,,(copy from),300107906
+BehaviorParam_PC,300202906,,variationId,202
+BehaviorParam_PC,300202910,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202910,,(copy from),300107910
+BehaviorParam_PC,300202910,,variationId,202
+BehaviorParam_PC,300202911,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202911,,(copy from),300107911
+BehaviorParam_PC,300202911,,variationId,202
+BehaviorParam_PC,300202912,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
+BehaviorParam_PC,300202912,,(copy from),300107912
+BehaviorParam_PC,300202912,,variationId,202

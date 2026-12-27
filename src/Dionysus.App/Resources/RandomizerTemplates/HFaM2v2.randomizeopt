@@ -824,8 +824,6 @@ ItemPreset: >+
       ID: weapon:2140000
     - Name: Black Knife
       ID: weapon:1010000
-    - Name: Forked-Tongue Hatchet
-      ID: weapon:14540000
     Requires: []
     Excludes:
     - Tag: dlc

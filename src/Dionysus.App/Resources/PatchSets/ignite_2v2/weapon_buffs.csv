@@ -6,6 +6,8 @@ Icerind Hatchet,,attack 3055,atkMag,40 > 60,1.02: the ice as it spreads
 Icerind Hatchet,,attack 3055,atkMag,100 > 200,1.02: the ice breaking
 Icerind Hatchet,,attack 3055,Bullet.life,0.3 > 0.2,1.02: spreads faster
 Icerind Hatchet,,attack 3055,Bullet.dmgHitRecordLifeTime,0.5 > 0.4,1.02: sooner until the ice can hit the same enemy again
+Forked-Tongue Hatchet,,weapon,correctLuck,=50,"The same as Bloody Helice: 50, which is 90 at max level (x1.8). Bleed scales with it too"
+Forked-Tongue Hatchet,,weapon,attackElementCorrectId,=10013,"Lets Arcane add to its physical damage, as on Reduvia"
 Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer Soldier's Axe"
 Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe
 Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,Rosus' Axe has 72 magic
@@ -143,3 +145,20 @@ Hoslow's Petal Whip,,attack 345,copy attack,"885, second blade",
 Hoslow's Petal Whip,,attack 350,copy attack,"890, first blade",Jumping
 Hoslow's Petal Whip,,attack 355,copy attack,"895, second blade",
 Hoslow's Petal Whip,,attack 200;205;210;215;220;225;230;235,stance,+100%,"The paired light chain, both whips"
+Lazuli Glintstone Sword,,weapon,correctStrength,=98,"S: 176 at max level (x1.8), and S starts at 175"
+Lazuli Glintstone Sword,,weapon,correctAgility,=98,
+Lazuli Glintstone Sword,,weapon,correctMagic,=98,
+Lazuli Glintstone Sword,,weapon,swordArtsParamId,=1017,"Glintstone Dart, Glintstone Kris's skill, with its attacks in weapon_effects.csv (300202900 to 300202912)"
+Stone-Sheathed Sword,,weapon,attackBasePhysics,=101,"247 at +10, as a Heavy Longsword at +25"
+Stone-Sheathed Sword,,weapon,correctStrength,=75,"Str 135 at max, as a Heavy Longsword. Its Dex scaling stays"
+Smithscript Dagger,,weapon,ash of war,=403000,Scattershot Throw
+Smithscript Dagger,,weapon,spEffectBehaviorId0,=6401,"Bleed 50, with the values the game gives its other weapons with 50 (Flail)"
+Smithscript Dagger,Cold,weapon,spEffectBehaviorId0,=6400,45
+Smithscript Dagger,Poison,weapon,spEffectBehaviorId0,=6400,45
+Smithscript Dagger,Occult,weapon,spEffectBehaviorId0,=6400,45
+Smithscript Dagger,Blood,weapon,spEffectBehaviorId0,=105050,57 to 82 with its level
+Smithscript Dagger,,weapon,spEffectMsgId0,=6501,Shows the bleed in the menu
+Smithscript Dagger,Cold,weapon,spEffectMsgId0,=6601,Frost first and then bleed
+Smithscript Dagger,Cold,weapon,spEffectMsgId1,=6501,
+Smithscript Dagger,Poison,weapon,spEffectMsgId0,=6401,Poison first and then bleed
+Smithscript Dagger,Poison,weapon,spEffectMsgId1,=6501,

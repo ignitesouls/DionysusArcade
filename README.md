@@ -33,7 +33,7 @@ Dionysus Arcade is an Elden Ring modding app for playing a growing collection of
 
 - [Wospins](https://www.twitch.tv/wospins): creator of menuinputdelayfix.dll, which was later incorporated into RandomizerCrashFix.dll.
 - [thefifthmatt](https://www.twitch.tv/thefifthmatt): creator of the Item & Enemy Randomizer, RandomizerCrashFix.dll and RandomizerHelper.dll.
-- [Sparklemouse](https://www.twitch.tv/sprklmouse): creator of the Elden Battleship logo.
+- [Sparklemouse](https://www.twitch.tv/sprklmouse): creator of the Elden Battleship logo. Art of the candy corn Scadutree Fragment by Sparklemouse.
 - [Forsa](https://www.twitch.tv/forsa): creator of the original chr file with the stand-up animations removed and fast grace-lighting animations.
 - [rbignon](https://github.com/rbignon/speedfog): creator of SpeedFog, whose winter environments Dionysus can load.
 - [Ebunny](https://pixabay.com/users/ebunny-22480773/): creator of the Battleship Theme Song

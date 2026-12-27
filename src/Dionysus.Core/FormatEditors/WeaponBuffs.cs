@@ -54,7 +54,7 @@ public static class WeaponBuffs
     public const string BuffsFile = "weapon_buffs.csv";
     public const string SkillsFile = "weapon_skills.csv";
     public const string EffectsFile = "weapon_effects.csv";
-    public const int PoolSize = 39;
+    public const int PoolSize = 43;
 
     private const int FirstNewRow = 870000000; // new AtkParam_Pc and Bullet rows; vanilla has none here
     private const int NormalAttacks = 1;       // BehaviorParam_PC IDs are group * 100000000 + variation * 1000 + judge

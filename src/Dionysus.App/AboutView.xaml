@@ -89,7 +89,7 @@
             <TextBlock Style="{StaticResource Body}">Creator of Item and Enemy Randomizer, RandomizerCrashFix.dll and RandomizerHelper.dll.</TextBlock>
 
             <TextBlock Style="{StaticResource CreditName}"><Hyperlink NavigateUri="https://www.twitch.tv/sprklmouse">Sparklemouse</Hyperlink></TextBlock>
-            <TextBlock Style="{StaticResource Body}">Creator of the Elden Battleship logo among many others for the Ignite Community.</TextBlock>
+            <TextBlock Style="{StaticResource Body}">Creator of the Elden Battleship logo among many others for the Ignite Community. Art of the candy corn Scadutree Fragment by Sparklemouse.</TextBlock>
 
             <TextBlock Style="{StaticResource CreditName}"><Hyperlink NavigateUri="https://www.twitch.tv/forsa">Forsa</Hyperlink></TextBlock>
             <TextBlock Style="{StaticResource Body}">Creator of the original chr file with the stand-up animations removed and fast grace-lighting animations.</TextBlock>

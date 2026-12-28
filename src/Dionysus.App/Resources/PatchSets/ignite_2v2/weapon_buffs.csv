@@ -190,11 +190,9 @@ Smithscript Dagger,,weapon,weakE_DamageRate,=1.15,No enemy has this one. Dragon 
 Smithscript Dagger,,weapon,spEffectBehaviorId0,=6400,"Bleed 45. A weapon only has three slots, so the other three effects are on its attacks"
 Smithscript Dagger,,weapon,spEffectBehaviorId1,=87000500,Scarlet rot 45
 Smithscript Dagger,,weapon,spEffectBehaviorId2,=87000501,Frost 45
-Smithscript Dagger,,normal attacks,add effect,87000600,"Crystal Dart: imps, Burial Watchdogs and golems turn on everyone around them after enough hits. First, so that every hit has room for it"
 Smithscript Dagger,,normal attacks,add effect,87000502,Deadly poison 45
 Smithscript Dagger,,normal attacks,add effect,87000503,Eternal sleep 45
 Smithscript Dagger,,normal attacks,add effect,87000504,Madness 45
-Smithscript Dagger,,skill,add effect,87000600,
 Smithscript Dagger,,skill,add effect,87000502,
 Smithscript Dagger,,skill,add effect,87000503,
 Smithscript Dagger,,skill,add effect,87000504,

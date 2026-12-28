@@ -606,26 +606,3 @@ SpEffectParam,87000503,,sleepAttackPower,45
 SpEffectParam,87000504,[Ignite 2v2] Smithscript Dagger - Madness 45,(new row),
 SpEffectParam,87000504,,(copy from),6750
 SpEffectParam,87000504,,madnessAttackPower,45
-SpEffectParam,87000600,[Ignite 2v2] Smithscript Dagger - Crystal Dart: one hit counts one,(new row),
-SpEffectParam,87000600,,(copy from),6930
-SpEffectParam,87000600,,stateInfo,304
-SpEffectParam,87000600,,accumuVal,1
-SpEffectParam,87000601,[Ignite 2v2] Smithscript Dagger - Crystal Dart: enough hits (back to zero),(new row),
-SpEffectParam,87000601,,(copy from),6920
-SpEffectParam,87000601,,effectEndurance,0.1
-SpEffectParam,87000601,,motionInterval,0.2
-SpEffectParam,87000601,,stateInfo,304
-SpEffectParam,87000601,,accumuVal,-999
-SpEffectParam,87000601,,cycleOccurrenceSpEffectId,87000602
-SpEffectParam,87000602,[Ignite 2v2] Smithscript Dagger - Crystal Dart: sparks for a second and then the confusion,(new row),
-SpEffectParam,87000602,,(copy from),6915
-SpEffectParam,87000602,,replaceSpEffectId,6910
-SpEffectParam,6920,,stateInfo,304
-SpEffectParam,6920,,accumuOverVal,3
-SpEffectParam,6920,,accumuOverFireId,87000601
-SpEffectParam,6921,,stateInfo,304
-SpEffectParam,6921,,accumuOverVal,5
-SpEffectParam,6921,,accumuOverFireId,87000601
-SpEffectParam,6922,,stateInfo,304
-SpEffectParam,6922,,accumuOverVal,8
-SpEffectParam,6922,,accumuOverFireId,87000601

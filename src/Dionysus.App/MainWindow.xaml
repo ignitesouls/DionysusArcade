@@ -41,6 +41,9 @@
                             <TextBlock x:Name="ModeNameText" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,4"/>
                             <TextBlock x:Name="ModeDescriptionText" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,16"/>
 
+                            <!-- Filled in for a mode with an "ask" list -->
+                            <StackPanel x:Name="ModeChoicesPanel" Margin="0,0,0,12" Visibility="Collapsed"/>
+
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <TextBlock Text="Seed:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <ui:TextBox x:Name="ModeSeedBox" Width="200" PlaceholderText="Empty for random"/>

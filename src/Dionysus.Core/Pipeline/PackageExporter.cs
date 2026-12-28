@@ -14,7 +14,7 @@ public sealed record ExportResult(string ZipPath, string PackageHash, int FileCo
 public static class PackageExporter
 {
     // The game languages that get text files (package/msg/<language>); the rest of the game uses vanilla text
-    private static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "rusru", "frafr" };
+    internal static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "rusru", "frafr" };
 
     public const string DefaultLauncher = "launch-dionysus.bat";
 

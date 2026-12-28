@@ -12,6 +12,7 @@ public static class ModuleRegistry
         new PatchSetModule(),
         new StartingGracesModule(),
         new StartingClassesModule(),
+        new FeaturedClassesModule(), // after everything that changes starting classes
         new ItemShuffleModule(),
         new TweaksModule(),
         new TalismanShopModule(),

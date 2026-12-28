@@ -13,6 +13,9 @@ public sealed class AppSettings
 
     public string? LastMode { get; set; }
 
+    // What was picked in the dropdowns on the modes' pages, by option key
+    public Dictionary<string, string> ModeChoices { get; set; } = new();
+
     public string BattleshipToken { get; set; } = "";
 
     public bool BossHpOverlay { get; set; } = true;

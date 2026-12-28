@@ -22,6 +22,8 @@ public partial class App : Application
         // so always run from the app's own folder, however the app was launched.
         Directory.SetCurrentDirectory(AppPaths.AppFolder);
         RandomizerTemplates.BuiltInFolder = Path.Combine(AppPaths.ResourcesRoot, "RandomizerTemplates");
+        Dionysus.Core.Randomization.FeaturedClasses.ListPath = Path.Combine(AppPaths.ResourcesRoot, "PatchSets", "ignite_2v2",
+            Dionysus.Core.Randomization.FeaturedClasses.ListFile);
         RandomizerTemplates.UserFolder = Path.Combine(AppPaths.DataFolder, "RandomizerTemplates");
         RandomizerSeeds.Folder = Path.Combine(AppPaths.DataFolder, "Seeds");
         RandomizerSeeds.BarConfigFolder = Path.Combine(AppPaths.ResourcesRoot, "BAR", "Configurations");

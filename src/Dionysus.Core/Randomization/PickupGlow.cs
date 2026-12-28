@@ -2,23 +2,25 @@
 using Andre.Formats;
 using Dionysus.Core.Data;
 using Dionysus.Core.FormatEditors;
+using Dionysus.Core.Workspace;
 using System.Globalization;
 
 namespace Dionysus.Core.Randomization;
 
-// One row of a patch set's pickup_glow.csv: items on the floor that glow in the From color get the To color.
+// One row of an extra mod's pickup_glow.csv: items on the floor that glow in the From color get the To color.
 public sealed record PickupGlowRow(string From, string To);
 
 // Changes the color of items lying on the floor. The game picks it by the item's rarity, unless the item lot has a
 // rarity of its own (lotItem_Rarity), so this gives the lots one. The items themselves don't change. Winter needs it:
-// the game's own colors are only light, and can't be seen on snow.
+// the game's own colors are only light, and can't be seen on snow. So it belongs to the winter mod (ExtraModChanges):
+// a seed without that mod has the game's colors.
 public static class PickupGlow
 {
     public const string ListFile = "pickup_glow.csv";
 
     // The rarity that gives each color. The game shows effect 6100 + rarity, and takes a rarity up to 10. Rarity 0 is a
-    // smaller white glow. Red, pink and orange are our own effects, dark enough for snow: they are in sfxbnd_c0000
-    // (weapon_files/serpent_hunter). The game has an orange too, but no item has it as its own.
+    // smaller white glow. Red, pink and orange are effects of our own that show on snow, in the winter mod's sfxbnd_c0000.
+    // The game has an orange that no item uses: ours is that one with black around it.
     private static readonly Dictionary<string, int> Colors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["white"] = 1, ["purple"] = 2, ["gold"] = 3,
@@ -26,7 +28,7 @@ public static class PickupGlow
         ["game's orange"] = 9,
     };
 
-    public static List<string> Apply(BuildContext context, string setDir)
+    public static List<string> Apply(GameFiles files, string setDir)
     {
         Dictionary<int, int> changes = CsvReaderUtils.Read<PickupGlowRow>(Path.Combine(setDir, ListFile))
             .ToDictionary(row => Color(row.From), row => Color(row.To));
@@ -35,16 +37,16 @@ public static class PickupGlow
             return new List<string> { "No change" };
         }
 
-        Param customs = context.Params.EquipCustomWeapon;
-        Param weapons = context.Params.EquipWeapon;
-        Param goods = context.Params.EquipGoods;
-        Param armor = context.Params.EquipProtector;
-        Param talismans = context.Files.ReadParam("EquipParamAccessory");
-        Param ashes = context.Files.ReadParam("EquipParamGem");
+        Param customs = files.Params.EquipCustomWeapon;
+        Param weapons = files.Params.EquipWeapon;
+        Param goods = files.Params.EquipGoods;
+        Param armor = files.Params.EquipProtector;
+        Param talismans = files.ReadParam("EquipParamAccessory");
+        Param ashes = files.ReadParam("EquipParamGem");
 
         // Map lots without a flag of their own are plants and other things that grow back. They don't glow like this.
-        int floor = Change(context.Params.ItemLotMap, onlyWithFlag: true);
-        int dropped = Change(context.Params.ItemLotEnemy, onlyWithFlag: false);
+        int floor = Change(files.Params.ItemLotMap, onlyWithFlag: true);
+        int dropped = Change(files.Params.ItemLotEnemy, onlyWithFlag: false);
         return new List<string>
         {
             string.Join(", ", changes.Select(c => $"{Name(c.Key)} to {Name(c.Value)}"))

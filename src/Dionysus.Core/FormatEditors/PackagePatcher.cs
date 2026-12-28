@@ -14,13 +14,13 @@ public sealed record PackageTextRow(string File, int Id, string Value);
 // Field "Remove" (Value left empty) deletes the matching entries instead of changing them.
 public sealed record MapPatchRow(string Map, string PartType, string Name, string Field, string Value);
 
-// Applies a patch set's text, events and map changes to a finished package
+// Applies a patch set's text, events and map changes to a finished package. ExtraModChanges uses parts of it on a mod's folder.
 public static class PackagePatcher
 {
     // Regions and parts in a patch set's donor maps (map/*.msb.dcx) are copied only if their name starts with this
     public const string DonorPrefix = "DIO_";
 
-    private static readonly string[] TextArchives = { "menu_dlc02.msgbnd.dcx", "item_dlc02.msgbnd.dcx" };
+    internal static readonly string[] TextArchives = { "menu_dlc02.msgbnd.dcx", "item_dlc02.msgbnd.dcx" };
 
     // isExcluded says whether a game path is left out of this build (the player's preferences, for example)
     public static List<string> Apply(string packageDir, string vanillaDir, string setDir, Func<string, bool>? isExcluded = null)
@@ -36,7 +36,7 @@ public static class PackagePatcher
         string textCsv = Path.Combine(setDir, "text.csv");
         if (File.Exists(textCsv))
         {
-            report.Add(ApplyText(packageDir, vanillaDir, CsvReaderUtils.Read<PackageTextRow>(textCsv)));
+            report.AddRange(ApplyTextList(packageDir, vanillaDir, textCsv));
         }
 
         // An empty list leaves the game's own loading screen tips alone
@@ -44,7 +44,11 @@ public static class PackagePatcher
         List<LoadingTipRow> tips = File.Exists(tipsCsv) ? CsvReaderUtils.Read<LoadingTipRow>(tipsCsv) : new List<LoadingTipRow>();
         if (tips.Count > 0)
         {
-            report.Add(LoadingTips.Apply(packageDir, vanillaDir, tips));
+            foreach (string language in GameLanguages.In(packageDir))
+            {
+                report.Add(LoadingTips.Apply(packageDir, vanillaDir, language,
+                    GameLanguages.Translated<LoadingTipRow>(tipsCsv, language) ?? tips));
+            }
         }
 
         string eventDir = Path.Combine(setDir, "event");
@@ -321,15 +325,31 @@ public static class PackagePatcher
         });
     }
 
+    // A text.csv, in every language the package has
+    internal static List<string> ApplyTextList(string packageDir, string vanillaDir, string textCsv)
+    {
+        var report = new List<string>();
+        List<PackageTextRow> english = CsvReaderUtils.Read<PackageTextRow>(textCsv);
+        foreach (string language in GameLanguages.In(packageDir))
+        {
+            // Lines without a translation stay English. That beats the game's own text, which says something else.
+            List<PackageTextRow> translated = GameLanguages.Translated<PackageTextRow>(textCsv, language) ?? new();
+            report.Add(ApplyText(packageDir, vanillaDir, language, english
+                .Select(row => translated.FirstOrDefault(t => t.Id == row.Id
+                    && t.File.Equals(row.File, StringComparison.OrdinalIgnoreCase)) ?? row).ToList()));
+        }
+        return report;
+    }
+
     // Each row goes to whichever archive (menu or item text) contains its text file.
     // The package's archive is used if it has one, otherwise the vanilla copy in Resources/Vanilla.
-    private static string ApplyText(string packageDir, string vanillaDir, List<PackageTextRow> rows)
+    private static string ApplyText(string packageDir, string vanillaDir, string language, List<PackageTextRow> rows)
     {
         var archives = new List<(string Name, BND4 Bnd)>();
         foreach (string name in TextArchives)
         {
-            string packaged = Path.Combine(packageDir, "msg", "engus", name);
-            string vanilla = Path.Combine(vanillaDir, "msg", "engus", name);
+            string packaged = Path.Combine(packageDir, "msg", language, name);
+            string vanilla = Path.Combine(vanillaDir, "msg", language, name);
             string? source = File.Exists(packaged) ? packaged : File.Exists(vanilla) ? vanilla : null;
             if (source != null)
             {
@@ -343,6 +363,10 @@ public static class PackagePatcher
             var match = archives
                 .SelectMany(a => a.Bnd.Files.Select(f => (Archive: a.Name, File: f)))
                 .FirstOrDefault(x => Path.GetFileName(x.File.Name).Equals(group.Key, StringComparison.OrdinalIgnoreCase));
+            if (match.File == null && language != GameLanguages.English)
+            {
+                continue; // the package may have only some of a language's text
+            }
             if (match.File == null)
             {
                 string available = string.Join(", ", archives
@@ -364,15 +388,15 @@ public static class PackagePatcher
 
         foreach (var (name, bnd) in archives.Where(a => changed.Contains(a.Name)))
         {
-            string target = Path.Combine(packageDir, "msg", "engus", name);
+            string target = Path.Combine(packageDir, "msg", language, name);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.WriteAllBytes(target, bnd.Write());
         }
-        return $"{rows.Count} text entries ({string.Join(", ", changed)})";
+        return $"{language}: {rows.Count} text entries ({string.Join(", ", changed)})";
     }
 
     // Adds or replaces events by ID, and adds the donor's event 0 lines to the real event 0
-    private static string MergeEvents(string packageDir, string donorPath)
+    internal static string MergeEvents(string packageDir, string donorPath)
     {
         string name = Path.GetFileName(donorPath);
         string target = Path.Combine(packageDir, "event", name);

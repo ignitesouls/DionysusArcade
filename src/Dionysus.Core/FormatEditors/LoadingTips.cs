@@ -6,7 +6,8 @@ namespace Dionysus.Core.FormatEditors;
 // One row of a patch set's loading_tips.csv: a loading screen tip. A \n in Text starts a new line.
 public sealed record LoadingTipRow(string Title, string Text);
 
-// Replaces every tip on the game's loading screens with the ones in loading_tips.csv (English only for now). The game
+// Replaces every tip on the game's loading screens with the ones in loading_tips.csv, in every language the package has
+// text for (loading_tips.fr.csv is the French version, and languages without one get the English tips). The game
 // picks a tip by its ID, so the new ones are dealt out over the game's own IDs and each fills about as many of them.
 public static class LoadingTips
 {
@@ -16,10 +17,14 @@ public static class LoadingTips
     private const string TitleText = "LoadingTitle"; // LoadingTitle.fmg, LoadingTitle_dlc01.fmg, LoadingTitle_dlc02.fmg
     private const string BodyText = "LoadingText";   // the same for the text under the title
 
-    public static string Apply(string packageDir, string vanillaDir, List<LoadingTipRow> tips)
+    public static string Apply(string packageDir, string vanillaDir, string language, List<LoadingTipRow> tips)
     {
-        string packaged = Path.Combine(packageDir, "msg", "engus", TextArchive);
-        string vanilla = Path.Combine(vanillaDir, "msg", "engus", TextArchive);
+        string packaged = Path.Combine(packageDir, "msg", language, TextArchive);
+        string vanilla = Path.Combine(vanillaDir, "msg", language, TextArchive);
+        if (language != GameLanguages.English && !File.Exists(packaged) && !File.Exists(vanilla))
+        {
+            return $"{language}: no menu text in the package, so its loading screen tips stay";
+        }
         BND4 archive = BND4.Read(File.ReadAllBytes(File.Exists(packaged) ? packaged : vanilla));
 
         List<(BinderFile File, FMG Text)> titles = Read(archive, TitleText);
@@ -37,7 +42,7 @@ public static class LoadingTips
 
         Directory.CreateDirectory(Path.GetDirectoryName(packaged)!);
         File.WriteAllBytes(packaged, archive.Write());
-        return $"{tips.Count} loading screen tips";
+        return $"{language}: {tips.Count} loading screen tips";
     }
 
     private static List<(BinderFile File, FMG Text)> Read(BND4 archive, string name) =>

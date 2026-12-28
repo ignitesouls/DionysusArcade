@@ -9,6 +9,7 @@ public class MenuBndEditorService
 {
     private readonly BND4 menuBnd;
     private readonly FMG lineHelp;
+    private FMG? menuText; // only opened to change a class's name
     public static readonly int[] LineHelpClassDescriptionIDs = { 297130, 297131, 297132, 297133, 297134, 297135, 297138, 297136, 297137, 297139, 297140, 297141 };
 
     private MenuBndEditorService(BND4 bnd)
@@ -29,6 +30,20 @@ public class MenuBndEditorService
         lineHelp[lineHelpFmgIndex] = classDescription;
     }
 
+    // The first screen's names are a run of their own, in the order of the classes
+    private const int FirstClassName = 288100;
+
+    // Changes class i's name on both screens that show it
+    public void SetClassName(int i, string name)
+    {
+        menuText ??= FMG.Read(MenuTextFile().Bytes);
+        menuText[FirstClassName + i] = name;
+        menuText[LineHelpClassDescriptionIDs[i]] = name; // the character creator's names have the same IDs as its lines
+    }
+
+    private BinderFile MenuTextFile() => menuBnd.Files.FirstOrDefault(f => Path.GetFileName(f.Name) == "GR_MenuText.fmg")
+        ?? throw new InvalidDataException("The menu text has no GR_MenuText.fmg.");
+
     public static MenuBndEditorService ReadFromMenuBndFilePath(string menuBndFilePathIn) =>
         new(BND4.Read(File.ReadAllBytes(menuBndFilePathIn)));
 
@@ -43,6 +58,11 @@ public class MenuBndEditorService
             {
                 file.Bytes = lineHelp.Write();
             }
+        }
+
+        if (menuText != null)
+        {
+            MenuTextFile().Bytes = menuText.Write();
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(menuBndFilePathOut)!);

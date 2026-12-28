@@ -23,7 +23,7 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //             skill                   the weapon's own skill, from weapon_skills.csv
 //             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
 //   Field     weapon:   damage, scaling, add effect, swap effect, ash of war, or any EquipParamWeapon field
-//             attacks:  damage, motion value, stance, stamina damage, stamina cost, copy attack, extra hit, any
+//             attacks:  damage, motion value, stance, stamina damage, stamina cost, copy attack, extra hit, add effect, any
 //                       AtkParam_Pc field, or Bullet.<any Bullet field>
 //             skill:    all of those, plus FP L2, FP R1 and FP R2 (what the skill costs on each button)
 //   Change    +15%  -10%  +15  -5  =value   (damage, scaling and stamina damage take percentages only)
@@ -38,7 +38,8 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //   extra hit     "=82" gives each of the attacks a second hit with 82% of its motion value, as attack 5100 + its number,
 //                 that only does damage: no stance, status, stamina or effects. The animations have to play it (a34 does
 //                 during a flail's sweet spot); weapons without these attacks aren't affected by that
-//   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon
+//   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon. A weapon only has three; for attacks,
+//                 it goes on the attacks themselves, which have five each
 //   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
 //   ash of war    "=412000" (EquipParamGem ID): wherever the weapon is found, it has this ash on it (CustomWeapons). It
 //                 comes before the weapon's skill lines, which are then about the ash's skill
@@ -59,7 +60,7 @@ public static class WeaponBuffs
     private const int FirstNewRow = 870000000; // new AtkParam_Pc and Bullet rows; vanilla has none here
     private const int NormalAttacks = 1;       // BehaviorParam_PC IDs are group * 100000000 + variation * 1000 + judge
 
-    private static readonly string[] Affinities =
+    internal static readonly string[] Affinities =
     {
         "Standard", "Heavy", "Keen", "Quality", "Fire", "Flame Art", "Lightning", "Sacred", "Magic", "Cold", "Poison",
         "Blood", "Occult",
@@ -388,6 +389,10 @@ public static class WeaponBuffs
             {
                 return $"{part} " + ChangeMotionValue(attacks, line.Change.Trim());
             }
+            if (field.Equals("add effect", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{part} " + AddAttackEffect(attacks, line.Change.Trim());
+            }
 
             const string bulletPrefix = "Bullet.";
             bool onBullets = field.StartsWith(bulletPrefix, StringComparison.OrdinalIgnoreCase);
@@ -512,6 +517,30 @@ public static class WeaponBuffs
                 }
             }
             throw new InvalidDataException($"row {row.ID} has no free on-hit effect slot.");
+        }
+
+        // An on-hit effect on the attacks themselves. Grabs and critical hits have effects of their own and are left alone,
+        // and so are attacks that do no damage, like a kick.
+        private string AddAttackEffect(IEnumerable<Param.Row> attacks, string change)
+        {
+            int effect = EffectId(change.TrimStart('='));
+            int count = 0;
+            foreach (Param.Row attack in attacks)
+            {
+                if (_attacks.Int(attack, "throwFlag") != 0
+                    || AttackGroups["damage"].All(field => _attacks.Number(attack, field) == 0))
+                {
+                    continue;
+                }
+                string slot = Enumerable.Range(0, 5).Select(i => $"spEffectId{i}")
+                    .FirstOrDefault(field => _attacks.Int(attack, field) <= 0)
+                    ?? throw new InvalidDataException($"attack row {attack.ID} has no free effect slot.");
+                _attacks.Set(attack, slot, effect);
+                count++;
+            }
+            return count > 0
+                ? $"effect {effect} on {count} hits"
+                : throw new InvalidDataException("none of these attacks does damage.");
         }
 
         // ---------- Its skill's FP cost ----------

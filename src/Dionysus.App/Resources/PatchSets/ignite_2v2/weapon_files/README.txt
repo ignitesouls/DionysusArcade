@@ -74,7 +74,4 @@ serpent_hunter/package/sfx
   use). Vanilla only has them in sfxbnd_c4710, the effects of Rykard's model, which the game loads when he is on the map.
   Each character loads sfxbnd_c<its model number>, so the same small bundle is here for the player (c0000) and for
   Torrent (c8000). Vanilla has neither file
-  The player's file also holds the colors of items on the floor (pickup_glow.csv): effects 6104 red, 6105 pink and 6106
-  orange, made from the game's purple one (6102). The game adds light for its own, which is lost on snow. In ours, the
-  halo and the streaks are solid, and one layer takes the other colors out of what is behind it. 6204 to 6206 and 6304 to
-  6306 are copies, as the game has each of its own three times
+  The winter mod has its own copy of the player's file, with the colors of items on the floor (ExtraMods/README.md)

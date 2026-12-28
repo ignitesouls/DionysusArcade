@@ -60,7 +60,6 @@ public static class CustomWeapons
 
         Param customs = context.Params.EquipCustomWeapon;
         var made = new Dictionary<int, int>(); // weapon ID with affinity and level -> its custom weapon
-        int next = FirstNewRow;
 
         int lots = Swap(context.Params.ItemLotMap, ItemLot) + Swap(context.Params.ItemLotEnemy, ItemLot);
         int shops = Swap(context.Params.ShopLineup, new[] { Shop });
@@ -93,16 +92,23 @@ public static class CustomWeapons
             {
                 return id;
             }
-            while (customs[next] != null)
-            {
-                next++;
-            }
-            Param.Row row = ParamPatcher.AddRow(customs, next, $"{weapon} with ash of war {ash}");
-            Set(customs, row, "baseWepId", weapon / 100 * 100);
-            Set(customs, row, "reinforceLv", weapon % 100);
-            Set(customs, row, "gemId", ash);
-            return made[weapon] = next;
+            return made[weapon] = AddCustomWeapon(customs, weapon, ash);
         }
+    }
+
+    // A new custom weapon: this weapon, with its affinity and upgrade level, with this ash of war on it. Returns its ID.
+    public static int AddCustomWeapon(Param customs, int weapon, int ash)
+    {
+        int id = FirstNewRow;
+        while (customs[id] != null)
+        {
+            id++;
+        }
+        Param.Row row = ParamPatcher.AddRow(customs, id, $"{weapon} with ash of war {ash}");
+        Set(customs, row, "baseWepId", weapon / 100 * 100);
+        Set(customs, row, "reinforceLv", weapon % 100);
+        Set(customs, row, "gemId", ash);
+        return id;
     }
 
     private const int FirstNewRow = 8700000; // vanilla's go up to 4.8 million, and the randomizer adds its own at 8.1 million
@@ -113,10 +119,10 @@ public static class CustomWeapons
         Set(param, row, slot.Type, type);
     }
 
-    private static int Int(Param param, Param.Row row, string field) =>
+    internal static int Int(Param param, Param.Row row, string field) =>
         Convert.ToInt32(Column(param, field).GetValue(row), CultureInfo.InvariantCulture);
 
-    private static void Set(Param param, Param.Row row, string field, int value)
+    internal static void Set(Param param, Param.Row row, string field, int value)
     {
         Param.Column column = Column(param, field);
         column.SetValue(row, ParamPatcher.ParseValue(column, value.ToString(CultureInfo.InvariantCulture)));

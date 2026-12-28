@@ -591,3 +591,18 @@ BehaviorParam_PC,300202911,,variationId,202
 BehaviorParam_PC,300202912,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
 BehaviorParam_PC,300202912,,(copy from),300107912
 BehaviorParam_PC,300202912,,variationId,202
+SpEffectParam,87000500,[Ignite 2v2] Smithscript Dagger - Scarlet rot 45,(new row),
+SpEffectParam,87000500,,(copy from),6600
+SpEffectParam,87000500,,diseaseAttackPower,45
+SpEffectParam,87000501,[Ignite 2v2] Smithscript Dagger - Frost 45,(new row),
+SpEffectParam,87000501,,(copy from),6700
+SpEffectParam,87000501,,freezeAttackPower,45
+SpEffectParam,87000502,[Ignite 2v2] Smithscript Dagger - Deadly poison 45 (as Serpentbone Blade),(new row),
+SpEffectParam,87000502,,(copy from),6511
+SpEffectParam,87000502,,poizonAttackPower,45
+SpEffectParam,87000503,[Ignite 2v2] Smithscript Dagger - Eternal sleep 45 (as Thiollier's Hidden Needle),(new row),
+SpEffectParam,87000503,,(copy from),20001039
+SpEffectParam,87000503,,sleepAttackPower,45
+SpEffectParam,87000504,[Ignite 2v2] Smithscript Dagger - Madness 45,(new row),
+SpEffectParam,87000504,,(copy from),6750
+SpEffectParam,87000504,,madnessAttackPower,45

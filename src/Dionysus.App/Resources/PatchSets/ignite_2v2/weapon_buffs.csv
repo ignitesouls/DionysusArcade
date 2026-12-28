@@ -51,6 +51,10 @@ Spear of the Impaler,,attack 300,motion value,44 > 96,The same two-handed
 Spear of the Impaler,,attack 100;300,stance,=15,
 Spear of the Impaler,,attack 105;305,damage,+15%,"As Ice Spear's projectile, without its thrust"
 Spear of the Impaler,,attack 105;305,stance,=38,
+Spear of the Impaler,,attack 100;110,stamina cost,=23,"Costs what a greatsword's does (25), as this spear's stamina rate is 1.105"
+Spear of the Impaler,,attack 300;310,stamina cost,=27,"Two-handed: 30, as a greatsword"
+Spear of the Impaler,,attack 105;115,stamina cost,=32,"Charged: 35, as a greatsword"
+Spear of the Impaler,,attack 305;315,stamina cost,=36,"Charged, two-handed: 40, as a greatsword"
 Serpent-Hunter,,attack 5900,motion value,=312,"The skill's wind hits, on in Rykard's fight (state 187) and now during the skill (a788). A target takes the wind hit or the normal one (5950), so they do the same"
 Serpent-Hunter,,attack 5900,atkPhys,=100,As 5950
 Serpent-Hunter,,attack 5900,stance,=49.5,As 5950
@@ -151,14 +155,19 @@ Lazuli Glintstone Sword,,weapon,correctMagic,=98,
 Lazuli Glintstone Sword,,weapon,swordArtsParamId,=1017,"Glintstone Dart, Glintstone Kris's skill, with its attacks in weapon_effects.csv (300202900 to 300202912)"
 Stone-Sheathed Sword,,weapon,attackBasePhysics,=101,"247 at +10, as a Heavy Longsword at +25"
 Stone-Sheathed Sword,,weapon,correctStrength,=75,"Str 135 at max, as a Heavy Longsword. Its Dex scaling stays"
-Smithscript Dagger,,weapon,ash of war,=403000,Scattershot Throw
-Smithscript Dagger,,weapon,spEffectBehaviorId0,=6401,"Bleed 50, with the values the game gives its other weapons with 50 (Flail)"
-Smithscript Dagger,Cold,weapon,spEffectBehaviorId0,=6400,45
-Smithscript Dagger,Poison,weapon,spEffectBehaviorId0,=6400,45
-Smithscript Dagger,Occult,weapon,spEffectBehaviorId0,=6400,45
-Smithscript Dagger,Blood,weapon,spEffectBehaviorId0,=105050,57 to 82 with its level
-Smithscript Dagger,,weapon,spEffectMsgId0,=6501,Shows the bleed in the menu
-Smithscript Dagger,Cold,weapon,spEffectMsgId0,=6601,Frost first and then bleed
-Smithscript Dagger,Cold,weapon,spEffectMsgId1,=6501,
-Smithscript Dagger,Poison,weapon,spEffectMsgId0,=6401,Poison first and then bleed
-Smithscript Dagger,Poison,weapon,spEffectMsgId1,=6501,
+Smithscript Dagger,,weapon,gemMountType,=0,"No ashes of war and no affinities, as weapons with a skill of their own"
+Smithscript Dagger,,weapon,disableGemAttr,=1,
+Smithscript Dagger,,weapon,swordArtsParamId,=4030,Scattershot Throw
+Smithscript Dagger,,weapon,throwAtkRate,=100,Critical 200
+Smithscript Dagger,,weapon,spEffectBehaviorId0,=6400,"Bleed 45. A weapon only has three slots, so the other three effects are on its attacks"
+Smithscript Dagger,,weapon,spEffectBehaviorId1,=87000500,Scarlet rot 45
+Smithscript Dagger,,weapon,spEffectBehaviorId2,=87000501,Frost 45
+Smithscript Dagger,,normal attacks,add effect,87000502,Deadly poison 45
+Smithscript Dagger,,normal attacks,add effect,87000503,Eternal sleep 45
+Smithscript Dagger,,normal attacks,add effect,87000504,Madness 45
+Smithscript Dagger,,skill,add effect,87000502,
+Smithscript Dagger,,skill,add effect,87000503,
+Smithscript Dagger,,skill,add effect,87000504,
+Smithscript Dagger,,weapon,spEffectMsgId0,=6860,"What the menu says, from text.csv"
+Smithscript Dagger,,weapon,spEffectMsgId1,=6861,
+Smithscript Dagger,,weapon,spEffectMsgId2,=6862,

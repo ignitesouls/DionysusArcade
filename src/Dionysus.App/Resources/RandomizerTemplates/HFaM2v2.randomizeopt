@@ -325,6 +325,12 @@ ItemPreset: >+
 
   - Name: Furlcalling Finger Remedy
     ID: goods:150
+  - Name: 'Spectral Steed Regalia: Tree Sentinel'
+    ID: goods:2009600
+  - Name: 'Spectral Steed Regalia: Carian Silver'
+    ID: goods:2009610
+  - Name: 'Spectral Steed Regalia: Funereal Night'
+    ID: goods:2009620
   Placements:
 
   - Type: KeyItems

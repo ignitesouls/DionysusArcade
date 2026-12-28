@@ -21,6 +21,8 @@ public static class BuildPipeline
     public const string ProfileFile = "dionysus.me3";
     private const string PackageFolder = "package";
     private const string ExtraModsFolder = "mods";
+    private const string ExtraModFilesFolder = "files";
+    private const string ExtraModChangesFolder = "changes";
 
     public static BuildResult Run(string resourcesRoot, int? seed, IReadOnlyDictionary<string, object?> overrides)
     {
@@ -166,6 +168,18 @@ public static class BuildPipeline
             module.Finish(context);
         }
 
+        // The very last step: extra mods that change files the seed has too start from the seed's finished ones
+        foreach (string mod in extraCopied)
+        {
+            List<string> changes = ExtraModChanges.Apply(resourcesRoot, packageDir,
+                Path.Combine(resourcesRoot, "ExtraMods", mod, ExtraModChangesFolder),
+                Path.Combine(me3Dir, ExtraModsFolder, mod));
+            if (changes.Count > 0)
+            {
+                context.Report[$"Extra mod {mod}"] = changes;
+            }
+        }
+
         // Paths the randomizer panel shows: the mod folder, and the overlay DLL if this build loads one
         context.Outputs["modfolder"] = packageDir;
         string? overlay = natives.FirstOrDefault(n =>
@@ -178,8 +192,8 @@ public static class BuildPipeline
         return new BuildResult(context.Randomizer.GetBaseSeed(), context.Report, context.Outputs);
     }
 
-    // Copies Resources/ExtraMods/<name> to mods/<name> in the Mod Engine folder. A mod whose files aren't there is
-    // left out of the build instead of failing it.
+    // Copies Resources/ExtraMods/<name>/files to mods/<name> in the Mod Engine folder. A mod whose files aren't there is
+    // left out of the build instead of failing it. Its changes to the seed's own files come later (ExtraModChanges).
     private static List<string> CopyExtraMods(string resourcesRoot, string me3Dir, IReadOnlyList<string> names,
         out List<string> copied)
     {
@@ -191,7 +205,7 @@ public static class BuildPipeline
         var report = new List<string>();
         foreach (string name in names)
         {
-            string source = Path.Combine(resourcesRoot, "ExtraMods", name);
+            string source = Path.Combine(resourcesRoot, "ExtraMods", name, ExtraModFilesFolder);
             string target = Path.Combine(modsDir, name);
             if (Directory.Exists(source))
             {
@@ -202,7 +216,7 @@ public static class BuildPipeline
                 : new List<string>();
             if (files.Count == 0)
             {
-                report.Add($"{name}: left out, there are no files in Resources/ExtraMods/{name} (see the README there)");
+                report.Add($"{name}: left out, there are no files in Resources/ExtraMods/{name}/{ExtraModFilesFolder} (see ExtraMods/README.md)");
                 continue;
             }
 
@@ -211,7 +225,7 @@ public static class BuildPipeline
             List<string> shared = files.Where(f => File.Exists(Path.Combine(packageDir, f))).ToList();
             if (shared.Count > 0)
             {
-                report.Add($"{name}: these files are in the package too, so only one of the two will load: {string.Join(", ", shared)}");
+                report.Add($"{name}: these files are in the package too, and the game loads this mod's: {string.Join(", ", shared)}");
             }
         }
         return report;
@@ -231,6 +245,7 @@ public static class BuildPipeline
 
     // Writes the Mod Engine 3 profile for this build: the package folder, the extra mods and the requested natives.
     // Mod Engine skips a package whose folder is missing, so an extra mod can be deleted without touching the profile.
+    // When two packages have the same file, the later one's is loaded, so the extra mods come after the package.
     private static void WriteMe3Profile(string me3Dir, IReadOnlyList<string> natives, IReadOnlyList<string> extraMods,
         string? saveFile)
     {

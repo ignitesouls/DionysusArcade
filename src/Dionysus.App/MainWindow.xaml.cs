@@ -283,7 +283,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 {
                     BuildResult result = BuildWithSeedGeneration(seed, options, Progress);
                     string randoSeed = result.Outputs.GetValueOrDefault("rando_seed", "");
-                    string label = string.Concat($"{modeName}_{seed}"
+                    string label = string.Concat($"{modeName}_{seed}{FeaturedLabel(result.Outputs)}"
                         .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
                     Progress("exporting...");
@@ -416,14 +416,68 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             ProfileActions.Visibility = Visibility.Collapsed;
             DeleteModeButton.Visibility = Visibility.Collapsed;
         }
+        ShowModeChoices(ModeList.SelectedItem as Preset);
         UpdateButtons();
     }
+
+    // The dropdowns of a mode's "ask" list. What gets picked is remembered for next time.
+    private void ShowModeChoices(Preset? preset)
+    {
+        ModeChoicesPanel.Children.Clear();
+        List<ChoiceOption> choices = ModuleRegistry.All.SelectMany(m => m.Options).OfType<ChoiceOption>()
+            .Where(option => preset != null && preset.Ask.Contains(option.Key)).ToList();
+        foreach (ChoiceOption choice in choices)
+        {
+            var combo = new ComboBox
+            {
+                ItemsSource = choice.CurrentChoices,
+                SelectedItem = _settings.ModeChoices.GetValueOrDefault(choice.Key),
+                Width = 260
+            };
+            combo.DropDownOpened += (_, _) =>
+            {
+                // The choices can come from a file, which may have changed
+                object? selected = combo.SelectedItem;
+                combo.ItemsSource = choice.CurrentChoices;
+                combo.SelectedItem = selected;
+            };
+            combo.SelectionChanged += (_, _) =>
+            {
+                if (combo.SelectedItem is string picked)
+                {
+                    _settings.ModeChoices[choice.Key] = picked;
+                    SettingsService.Save(_settings);
+                    UpdateButtons();
+                }
+            };
+            ModeChoicesPanel.Children.Add(Labeled(choice, combo));
+        }
+        ModeChoicesPanel.Visibility = choices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // A mode's options, with what was picked on its page
+    private Dictionary<string, object?> ModeOptions(Preset preset)
+    {
+        var values = new Dictionary<string, object?>(preset.Options);
+        foreach (string key in preset.Ask)
+        {
+            if (_settings.ModeChoices.TryGetValue(key, out string? picked))
+            {
+                values[key] = picked;
+            }
+        }
+        return values;
+    }
+
+    // Practice seeds have their two classes in the zip's name
+    private static string FeaturedLabel(IReadOnlyDictionary<string, string> outputs) =>
+        outputs.TryGetValue(Dionysus.Core.Randomization.FeaturedClasses.OutputKey, out string? classes) ? "_" + classes : "";
 
     private void LoadPresetButton_Click(object sender, RoutedEventArgs e)
     {
         if (PresetBox.SelectedItem is Preset preset)
         {
-            ApplyOptions(preset.Options);
+            ApplyOptions(ModeOptions(preset));
         }
     }
 
@@ -431,7 +485,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         if (ModeList.SelectedItem is Preset preset)
         {
-            ApplyOptions(preset.Options);
+            ApplyOptions(ModeOptions(preset));
             PresetBox.SelectedItem = preset;
             Tabs.SelectedIndex = 1; // the Custom tab
         }
@@ -516,6 +570,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         // A generated seed is identified by its seed number, not by the name it got on import
         if (resolved.GetBool("rando_seed.generate")) sorted.Remove("rando_seed.name");
 
+        // Editing the list of featured classes makes it a different build too
+        if (resolved.GetBool("featured_classes.enabled"))
+        {
+            sorted["featured_classes.list"] = File.GetLastWriteTimeUtc(Dionysus.Core.Randomization.FeaturedClasses.ListPath).Ticks;
+        }
+
         return seed + "|" + JsonSerializer.Serialize(sorted);
     }
 
@@ -545,7 +605,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         Preset? mode = ModeList.SelectedItem as Preset;
 
         bool customReady = !_busy && IsBuilt(SeedBox.Text, customOptions);
-        bool modeReady = !_busy && mode != null && IsBuilt(ModeSeedBox.Text, mode.Options);
+        bool modeReady = !_busy && mode != null && IsBuilt(ModeSeedBox.Text, ModeOptions(mode));
         bool customRandomizer = UsesRandomizer(customOptions);
         bool modeRandomizer = mode != null && UsesRandomizer(mode.Options);
         bool haveRandomizerOutput = _lastOutputs.ContainsKey("randomizeopt");
@@ -578,6 +638,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         ModeSeedBox.IsEnabled = !_busy;
         OptionsPanel.IsEnabled = !_busy;
         ModeList.IsEnabled = !_busy;
+        ModeChoicesPanel.IsEnabled = !_busy;
 
         if (!_busy)
         {
@@ -714,7 +775,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         if (ModeList.SelectedItem is not Preset preset) return;
 
-        BuildResult? result = await RunBuild(ModeSeedBox.Text, preset.Options, ModeStatusText);
+        BuildResult? result = await RunBuild(ModeSeedBox.Text, ModeOptions(preset), ModeStatusText);
         if (result != null)
         {
             ModeSeedBox.Text = result.Seed.ToString();
@@ -753,7 +814,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         Preset? preset = fromModes ? ModeList.SelectedItem as Preset : PresetBox.SelectedItem as Preset;
         IReadOnlyDictionary<string, object?> options = fromModes && preset != null ? preset.Options : CurrentCustomOptions();
         string randoSeed = _lastOutputs.GetValueOrDefault("rando_seed", "");
-        string label = string.Concat($"{preset?.Name ?? "Custom"}_{seed}{(randoSeed.Length > 0 ? "_" + randoSeed : "")}"
+        string label = string.Concat($"{preset?.Name ?? "Custom"}_{seed}{(randoSeed.Length > 0 ? "_" + randoSeed : "")}{FeaturedLabel(_lastOutputs)}"
             .Select(c => c == ' ' || Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
         var dialog = new SaveFileDialog

@@ -20,9 +20,10 @@ public sealed class ModEngineModule : IModule
             "Loads RandomizerCrashFix.dll through Mod Engine 3."),
         new BoolOption("me3.overlay", "EROverlay", true,
             "Loads er_overlay.dll through Mod Engine 3."),
-        new BoolOption("me3.winter", "Winter environments", false,
-            "SpeedFog's winter look: snow on the ground, roofs and plants. It's a separate mod (mods/winter), so deleting " +
-            "that folder turns it off. Needs its files in Resources/ExtraMods/winter."),
+        new BoolOption("me3.winter", "Winter look", false,
+            "Everything that only changes how the event looks: snow in dungeons, the colors of items on the floor, the Ignite " +
+            "Torrent, candy corn Scadutree Fragments and the text at a new site of grace. It's a separate mod (mods/winter), " +
+            "so deleting that folder brings the game's own look back. Its files are in Resources/ExtraMods/winter."),
         new BoolOption(OwnSave, "Own save file for every seed", false,
             "The first launch of a seed makes a save file for it: a copy of the player's normal one, with their settings, " +
             "key bindings and character presets, but none of their characters. The launcher also offers to delete the " +

@@ -14,8 +14,24 @@ public static class PresetStore
     };
 
     // Built-in modes ship in Resources/Modes and are read-only
-    public static List<Preset> LoadBuiltIn(string resourcesRoot) =>
-        Load(Path.Combine(resourcesRoot, "Modes"), builtIn: true);
+    public static List<Preset> LoadBuiltIn(string resourcesRoot)
+    {
+        List<Preset> modes = Load(Path.Combine(resourcesRoot, "Modes"), builtIn: true);
+        foreach (Preset mode in modes.Where(mode => mode.BasedOn.Length > 0))
+        {
+            Preset? original = modes.FirstOrDefault(m =>
+                Path.GetFileNameWithoutExtension(m.FilePath).Equals(mode.BasedOn, StringComparison.OrdinalIgnoreCase));
+            if (original == null)
+            {
+                continue;
+            }
+            foreach (var (option, value) in original.Options)
+            {
+                mode.Options.TryAdd(option, value);
+            }
+        }
+        return modes;
+    }
 
     // Profiles belong to the player and live outside the app folder, so they survive updates
     public static List<Preset> LoadProfiles(string profilesFolder) =>

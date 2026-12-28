@@ -18,10 +18,10 @@ public sealed class FeaturedClassesModule : IModule
     {
         new BoolOption("featured_classes.enabled", "Featured weapon practice seed", false,
             "The seed only has two starting classes: the two below."),
-        new ChoiceOption("featured_classes.first", "First class", "", new[] { "" },
-            "The classes are in PatchSets/ignite_2v2/featured_classes.csv, one column for each.", FeaturedClasses.Names),
-        new ChoiceOption("featured_classes.second", "Second class", "", new[] { "" },
-            "The classes are in PatchSets/ignite_2v2/featured_classes.csv, one column for each.", FeaturedClasses.Names),
+        new ChoiceOption("featured_classes.first", "First class", FeaturedClasses.RandomPick, new[] { FeaturedClasses.RandomPick },
+            "The classes are in PatchSets/ignite_2v2/featured_classes.csv, one column for each. Random: every seed gets its own.", FeaturedClasses.Names),
+        new ChoiceOption("featured_classes.second", "Second class", FeaturedClasses.RandomPick, new[] { FeaturedClasses.RandomPick },
+            "The classes are in PatchSets/ignite_2v2/featured_classes.csv, one column for each. Random: every seed gets its own.", FeaturedClasses.Names),
     };
 
     public bool IsActive(OptionSet options) => options.GetBool("featured_classes.enabled");

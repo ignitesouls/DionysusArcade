@@ -1,6 +1,6 @@
 {
   "name": "Ignite 2v2 Featured Weapon Practice",
-  "description": "The Ignite 2v2 DLC Race with only two starting classes, which carry the featured weapons. Pick the two below. Everything else is the same as in an official seed.",
+  "description": "The Ignite 2v2 DLC Race with only two starting classes, which carry the featured weapons. Pick the two below, or leave them on Random. Everything else is the same as in an official seed.",
   "order": 41,
   "launcher": "launch-ignite2v2-practice.bat",
   "basedOn": "ignite_2v2",

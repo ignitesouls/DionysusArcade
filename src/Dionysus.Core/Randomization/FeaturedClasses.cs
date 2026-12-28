@@ -39,6 +39,9 @@ public static class FeaturedClasses
     public const string ListFile = "featured_classes.csv";
     public const string ParamPatchFile = "featured_classes.csv";
 
+    // Instead of a class: the seed picks one from the whole list
+    public const string RandomPick = "Random";
+
     private const int DefaultAmmunition = 99;
 
     private static readonly (string Name, string Field)[] Stats =
@@ -79,27 +82,30 @@ public static class FeaturedClasses
     // Where the list is, for the app's dropdowns. Set by the app at startup
     public static string ListPath { get; set; } = "";
 
-    // The classes to pick from. Empty if the list can't be read: a build then says what's wrong with it
+    // What there is to pick from: Random, then the classes. Only Random if the list can't be read: a build then says
+    // what's wrong with it
     public static IReadOnlyList<string> Names()
     {
+        var names = new List<string> { RandomPick };
         try
         {
-            return File.Exists(ListPath)
-                ? ReadList(ListPath).Select(entry => entry.Name).Distinct().ToList()
-                : new List<string>();
+            if (File.Exists(ListPath))
+            {
+                names.AddRange(ReadList(ListPath).Select(entry => entry.Name).Distinct());
+            }
         }
         catch (Exception)
         {
-            return new List<string>();
         }
+        return names;
     }
 
-    // setDir: the patch set's folder. first and second: names from the list, or nothing for a list with only two classes.
+    // setDir: the patch set's folder. first and second: names from the list, or RandomPick.
     // It runs after everything else that changes starting classes.
     public static List<string> Apply(BuildContext context, string setDir, string first, string second)
     {
         List<Entry> list = ReadList(Path.Combine(setDir, ListFile));
-        Entry[] picked = { Pick(list, first, 0), Pick(list, second, 1) };
+        Entry[] picked = Pick(list, new[] { first, second }, context.Rng("featured_classes"));
         if (ReferenceEquals(picked[0], picked[1]))
         {
             throw new InvalidDataException($"Both featured classes are {picked[0].Name}. Pick two different ones.");
@@ -129,13 +135,28 @@ public static class FeaturedClasses
     public const string OutputKey = "featured_classes";
     private const int FirstPreview = 3100;
 
-    private static Entry Pick(List<Entry> list, string name, int index)
+    // The random picks are the same every time the same seed is built, and never the class that is picked already
+    private static Entry[] Pick(List<Entry> list, string[] names, Random random)
     {
-        if (name.Length == 0)
+        Entry?[] picked = names.Select(name => name == RandomPick ? null : Find(list, name)).ToArray();
+        for (int i = 0; i < picked.Length; i++)
         {
-            return list.Count == 2 ? list[index]
-                : throw new InvalidDataException("Pick the two featured classes first.");
+            if (picked[i] != null)
+            {
+                continue;
+            }
+            List<Entry> left = list.Where(entry => !picked.Contains(entry)).ToList();
+            if (left.Count == 0)
+            {
+                throw new InvalidDataException($"{ListFile} needs at least two classes.");
+            }
+            picked[i] = left[random.Next(left.Count)];
         }
+        return picked.Select(entry => entry!).ToArray();
+    }
+
+    private static Entry Find(List<Entry> list, string name)
+    {
         List<Entry> matches = list.Where(entry => entry.Name == name).ToList();
         return matches.Count == 1 ? matches[0]
             : throw new InvalidDataException($"{ListFile} has {matches.Count} classes called '{name}'.");

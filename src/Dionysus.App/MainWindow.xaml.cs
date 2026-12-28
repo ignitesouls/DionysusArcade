@@ -431,7 +431,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             var combo = new ComboBox
             {
                 ItemsSource = choice.CurrentChoices,
-                SelectedItem = _settings.ModeChoices.GetValueOrDefault(choice.Key),
+                SelectedItem = choice.Normalize(_settings.ModeChoices.GetValueOrDefault(choice.Key)),
                 Width = 260
             };
             combo.DropDownOpened += (_, _) =>

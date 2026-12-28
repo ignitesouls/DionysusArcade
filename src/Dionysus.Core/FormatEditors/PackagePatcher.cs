@@ -9,6 +9,9 @@ namespace Dionysus.Core.FormatEditors;
 // One row of a patch set's text.csv: which text file, which entry, and its new text
 public sealed record PackageTextRow(string File, int Id, string Value);
 
+// One row of a patch set's text_replace.csv: words to replace wherever they appear in the package's text
+public sealed record PackageTextReplaceRow(string From, string To);
+
 // One row of a patch set's map_patches.csv. PartType is a part type (Collision) or a region type (HorseRideOverride).
 // Name is "*" for every entry of that type in the map, "#<entity ID>", or the entry's exact name.
 // Field "Remove" (Value left empty) deletes the matching entries instead of changing them.
@@ -37,6 +40,12 @@ public static class PackagePatcher
         if (File.Exists(textCsv))
         {
             report.AddRange(ApplyTextList(packageDir, vanillaDir, textCsv));
+        }
+
+        string replaceCsv = Path.Combine(setDir, "text_replace.csv");
+        if (File.Exists(replaceCsv))
+        {
+            report.Add(ReplaceInText(packageDir, CsvReaderUtils.Read<PackageTextReplaceRow>(replaceCsv)));
         }
 
         // An empty list leaves the game's own loading screen tips alone
@@ -339,6 +348,42 @@ public static class PackagePatcher
                     && t.File.Equals(row.File, StringComparison.OrdinalIgnoreCase)) ?? row).ToList()));
         }
         return report;
+    }
+
+    // For words that are part of longer texts, like the equipment the randomizer lists under each starting class
+    private static string ReplaceInText(string packageDir, List<PackageTextReplaceRow> rows)
+    {
+        int changed = 0;
+        foreach (string path in GameLanguages.In(packageDir)
+            .SelectMany(language => TextArchives.Select(name => Path.Combine(packageDir, "msg", language, name))).Where(File.Exists))
+        {
+            BND4 archive = BND4.Read(File.ReadAllBytes(path));
+            int before = changed;
+            foreach (BinderFile file in archive.Files.Where(f => f.Name.EndsWith(".fmg", StringComparison.OrdinalIgnoreCase)))
+            {
+                FMG fmg = FMG.Read(file.Bytes);
+                int inFile = 0;
+                foreach (FMG.Entry entry in fmg.Entries.Where(e => !string.IsNullOrEmpty(e.Text)))
+                {
+                    string text = rows.Aggregate(entry.Text, (t, row) => t.Replace(row.From, row.To));
+                    if (text != entry.Text)
+                    {
+                        entry.Text = text;
+                        inFile++;
+                    }
+                }
+                if (inFile > 0)
+                {
+                    file.Bytes = fmg.Write();
+                    changed += inFile;
+                }
+            }
+            if (changed > before)
+            {
+                File.WriteAllBytes(path, archive.Write());
+            }
+        }
+        return $"{string.Join(", ", rows.Select(row => $"{row.From} to {row.To}"))}: in {changed} texts";
     }
 
     // Each row goes to whichever archive (menu or item text) contains its text file.

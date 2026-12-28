@@ -17,7 +17,7 @@ Everything that only changes how the event looks. The option is "Winter look" (`
 
 SpeedFog's winter look, made by rbignon, GPL-3.0: https://github.com/rbignon/speedfog
 
-It only covers dungeons and the arenas in them. The game's surfaces are described in two material files, sorted into folders by the map they were made for. The folders of dungeons have SpeedFog's snow; all others are the game's own, so the open world stays as it is:
+It only covers dungeons and the arenas in them. The game's surfaces are described in two material files, sorted into folders by the map they were made for. The folders of dungeons have SpeedFog's snow (except the two materials the bonfire uses, see below); all others are the game's own, so the open world stays as it is:
 
 - Snow: `m10_00`, `m11_00`, `m11_70`, `m12_00`, `m12_04` to `m12_06`, `m13_00`, `m14_00`, `m15_00`, `m16_00`, `m18_00`, `m34_00`, `m35_00`, `m39_10` to `m39_12` (catacombs, caves and tunnels), `m39_20`, and in the DLC `m20_00`, `m21_00`, `m22_00`, `m25_00`, `m41_00`
 - The game's own: `m60_*`, `m61_*`, `Map_Preset`, `Map_LOD`, `Map_Public`, the colosseums (`m45_*`) and the rest
@@ -28,7 +28,7 @@ After a game update that changes the materials, both files have to be made again
 
 ### Items on the floor (`files/sfx`, `changes/pickup_glow.csv`)
 
-The game adds light for its own colors, which is lost on snow. `sfxbnd_c0000` has ours: 6104 red, 6105 pink and 6106 orange (6204 to 6206 and 6304 to 6306 are copies, as the game has each of its own three times).
+The game adds light for its own colors, which is lost on snow. `sfxbnd_c0000` has ours: 6104 red, 6105 pink and 6106 orange (6204 to 6206 and 6304 to 6306 look the same, as the game has each of its own three times).
 
 Red and pink are made from the game's purple one (6102), with a solid halo and solid beams (blend mode Normal). Red, for basic items, only has the thinnest of the three beams, so it is a line. Orange plays two effects at once: 6109, an orange the game has but no item uses, and behind it 961060, which is the halo and the beams of 6102 in black.
 
@@ -44,6 +44,14 @@ Tree Sentinel and Funereal Night skins with the Ignite logo (`c8003`, `c8005`) w
 
 Art by Sparklemouse. `05_dummy.tpf.dcx` has the game's pictures and two more: `MENU_ItemIcon_60816` (the small one) and `MENU_Knowledge_60816` (the large one). `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. The game looks an icon up in its layout files first, and takes a picture with that name if none has it. So nothing of `01_common` has to be here. Don't use Incursion's `01_common.sblytbnd.dcx`: the title picture is taken out of it.
 
-### Sites of grace (`changes/text.csv`)
+### Sites of grace (`files/asset/aeg/aeg099`, `files/sfx`, `changes/text.csv`)
 
-The message at a new one says IGNITE instead of LOST GRACE DISCOVERED.
+Bonfires, and the message at a new one says IGNITE instead of LOST GRACE DISCOVERED.
+
+`aeg099_060` is the grace of every map. Nothing in it is from another game:
+
+- The model is an ash heap made for this, with the game's ash material (`m34_00_051`), and pieces of the game's own assets: bones of `aeg020_900` and the sword `aeg024_565`. The bones use `m95_71_004`, which is their own material (`m39_10_091`) under a name that has no snow. The sword's and the ash's materials are left without snow in `allmaterial.matbinbnd.dcx`.
+- The marks effects start from (dummy polygons) are the grace's, plus one: 210, upright and just above the ash. The grace's own (201) lies on its side.
+- Its animations are the grace's. Only the effects they play are different: 961101 instead of 1010, 1150 and 1151 (not found yet, or can't be used right now), 961102 instead of 1011 (found), 961100 instead of 1000 (the moment it is found).
+
+The effects are in `sfxbnd_c0000`. 961112 is the fire on the burning piles of bodies in Castle Morne (800290). Its light is as strong as a grace's: the game's is made for daylight, and four times that. 961111 is only that fire's smoke, half as thick. 961101 and 961102 only play those two, the way the grace's do. 961100 is the grace's own burst of light in orange.

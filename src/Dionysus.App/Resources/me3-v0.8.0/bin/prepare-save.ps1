@@ -6,13 +6,14 @@
 # save file, so they come along; graphics settings have a file of their own that every save shares. The normal save is
 # only read, never changed. Later launches of the same seed find the file and leave it alone.
 #
-# When there are several save files from earlier seeds, it asks whether to delete them.
+# When there are several save files from earlier seeds that weren't played lately, it asks whether to delete them.
 
 param([string]$ProfilePath = 'dionysus.me3')
 $ErrorActionPreference = 'Stop'
 
 $NormalSave = 'ER0000.sl2'
 $OldSavesBeforeAsking = 3      # ask about old saves once there are this many
+$KeepDays = 7                  # a save counts as old this many days after it was last played
 $Characters = 10
 $ChecksumSize = 16             # every part of the save starts with the MD5 of the rest of it
 $SummarySize = 0x24C           # what the load screen shows of each character
@@ -99,16 +100,18 @@ function Copy-WithoutCharacters([string]$From, [string]$To) {
 
 # Asks about the save files of earlier seeds. Only ever touches files that Dionysus named.
 function Remove-OldSaves([string]$Folder, [string]$Current) {
+    $newest = (Get-Date).AddDays(-$KeepDays)
     $old = @(Get-ChildItem -LiteralPath $Folder -Filter 'dionysus-*.sl2' |
-        Where-Object { $_.Extension -eq '.sl2' -and $_.Name -ne $Current } | Sort-Object LastWriteTime -Descending)
+        Where-Object { $_.Extension -eq '.sl2' -and $_.Name -ne $Current -and $_.LastWriteTime -lt $newest } |
+        Sort-Object LastWriteTime -Descending)
     if ($old.Count -lt $OldSavesBeforeAsking) { return }
 
     $files = @(Get-ChildItem -LiteralPath $Folder -Filter 'dionysus-*' |
         Where-Object { ($old.Name -contains $_.Name) -or ($old.Name -contains ($_.Name -replace '\.bak$', '')) })
     $megabytes = [Math]::Round(($files | Measure-Object -Property Length -Sum).Sum / 1MB)
     $list = ($old | Select-Object -First 10 | ForEach-Object { '{0}, last played {1:d}' -f $_.BaseName, $_.LastWriteTime }) -join "`n"
-    $text = "You have $($old.Count) save files from earlier Dionysus seeds ($megabytes MB):`n`n$list`n`n" +
-        "Move them to the Recycle Bin? Your normal save and this seed's save are not touched."
+    $text = "You have $($old.Count) save files from Dionysus seeds you haven't played in the last $KeepDays days ($megabytes MB):`n`n$list`n`n" +
+        "Move them to the Recycle Bin? Your normal save and seeds you played more recently are not touched."
     if ((Show-Box $text 'YesNo' 'Question') -eq 'Yes') {
         Add-Type -AssemblyName Microsoft.VisualBasic
         foreach ($file in $files) {

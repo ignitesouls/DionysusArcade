@@ -22,5 +22,6 @@ SkillId,Skill,Attacks,Note
 4050,Rolling Sparks,6240;6241;6242;6243;6244;6245;6246;6247,From its animations (a865).
 4080,Red Bear Hunt,6640;6641;6642;6643;6644;6645;6646,"Matched by its published damage: 138%, 129%, 86% twice, winds 56%, 56%, 49%. 6647 to 6650 are the swipes without FP."
 5010,Needle Piercer,6500;6502;6503;6504;6505;6506,"6500 is the chop and 6502 to 6506 the needles, two each. 6501 is the chop without FP."
+5040,Onze's Line of Stars,7330;7331;7332;7333;7334;7335,From its animations (a904). 7336 to 7341 are the ones without FP.
 5130,Blinkbolt: Twinaxe,6750;7311;7312;7313;7314;7315;7316,From its animations (a914). 6750 is the dash. 7317 to 7323 are the ones without FP.
 5210,Sleep Evermore,7410;7411,7415 and 7416 are the ones without FP.

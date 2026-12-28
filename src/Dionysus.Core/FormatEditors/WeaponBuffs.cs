@@ -39,7 +39,7 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //                 that only does damage: no stance, status, stamina or effects. The animations have to play it (a34 does
 //                 during a flail's sweet spot); weapons without these attacks aren't affected by that
 //   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon. A weapon only has three; for attacks,
-//                 it goes on the attacks themselves, which have five each
+//                 it goes on the attacks themselves, which have five each. A hit with all five taken goes without
 //   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
 //   ash of war    "=412000" (EquipParamGem ID): wherever the weapon is found, it has this ash on it (CustomWeapons). It
 //                 comes before the weapon's skill lines, which are then about the ash's skill
@@ -524,7 +524,7 @@ public static class WeaponBuffs
         private string AddAttackEffect(IEnumerable<Param.Row> attacks, string change)
         {
             int effect = EffectId(change.TrimStart('='));
-            int count = 0;
+            int count = 0, full = 0;
             foreach (Param.Row attack in attacks)
             {
                 if (_attacks.Int(attack, "throwFlag") != 0
@@ -532,15 +532,19 @@ public static class WeaponBuffs
                 {
                     continue;
                 }
-                string slot = Enumerable.Range(0, 5).Select(i => $"spEffectId{i}")
-                    .FirstOrDefault(field => _attacks.Int(attack, field) <= 0)
-                    ?? throw new InvalidDataException($"attack row {attack.ID} has no free effect slot.");
+                string? slot = Enumerable.Range(0, 5).Select(i => $"spEffectId{i}")
+                    .FirstOrDefault(field => _attacks.Int(attack, field) <= 0);
+                if (slot == null)
+                {
+                    full++; // all five are taken: this hit goes without
+                    continue;
+                }
                 _attacks.Set(attack, slot, effect);
                 count++;
             }
             return count > 0
-                ? $"effect {effect} on {count} hits"
-                : throw new InvalidDataException("none of these attacks does damage.");
+                ? $"effect {effect} on {count} hits" + (full > 0 ? $" ({full} without a free slot)" : "")
+                : throw new InvalidDataException("none of these attacks does damage and has a free effect slot.");
         }
 
         // ---------- Its skill's FP cost ----------

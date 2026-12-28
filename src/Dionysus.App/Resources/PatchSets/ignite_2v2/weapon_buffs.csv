@@ -12,7 +12,6 @@ Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer So
 Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe
 Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,Rosus' Axe has 72 magic
 Death Knight's Twin Axes,,weapon,correctStrength,=50,
-Death Knight's Twin Axes,,weapon,correctAgility,=22,
 Death Knight's Twin Axes,,weapon,correctFaith,=45,Rosus' Axe's Int
 Death Knight's Twin Axes,,attack 200;205;210;215;220;225;230;235;236,stance,+50%,"The paired light chain, both axes"
 Death Knight's Twin Axes,,skill,damage,+50%,
@@ -38,8 +37,15 @@ Veteran's Prosthesis,,skill,FP L2,=5,The follow-up is free in vanilla too
 Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, as Bloodhound's Finesse"
 Veteran's Prosthesis,,attack 3900;3910,stance,=15,The follow-up already does 25
 Veteran's Prosthesis,,skill,damage,+50%,"All of it, on top of the first kick's 195"
+Veteran's Prosthesis,,weapon,damage,+10%,
 Golden Order Flail,,normal attacks,extra hit,=100,"Sweet spot does twice the damage it did: a second hit just like the first at the same time, which the flail animations (a34) play during it. A weaker one does much less, as the target's defense takes more off it"
 Golden Order Flail,,skill,FP L2,=8,
+Golden Order Flail,,weapon,staminaGuardDef,=69,"Guard boost and block percentages of the Erdtree Greatshield, the holy one"
+Golden Order Flail,,weapon,physGuardCutRate,=100,
+Golden Order Flail,,weapon,magGuardCutRate,=66,
+Golden Order Flail,,weapon,fireGuardCutRate,=49,
+Golden Order Flail,,weapon,thunGuardCutRate,=45,
+Golden Order Flail,,weapon,darkGuardCutRate,=76,
 Golden Order Flail,,attack 3960,motion value,=450,Tier 1
 Golden Order Flail,,attack 3960,stance,=30,Tier 1
 Golden Order Flail,,attack 3930,motion value,=600,Tier 2
@@ -74,9 +80,11 @@ Dryleaf Arts,,normal attacks,damage,+22%,Backhand Blade's base damage over this 
 Dryleaf Arts,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
 Dane's Footwork,,normal attacks,damage,+22%,Backhand Blade's base damage over this one's; everything except the skill
 Dane's Footwork,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
+Dane's Footwork,,weapon,ash of war,=200000,"Dryleaf Whirlwind. Dryleaf Arts already come with Palm Blast"
 Rivers of Blood,,,,,"As in patch 1.03: its values are in ParamPatches/ignite_2v2.csv, its skill's animations in weapon_files (a777)"
 Star-Lined Sword,,weapon,add effect,87000010,Frost 70
 Star-Lined Sword,,weapon,spEffectMsgId1,=6601,Shows the frost in the menu
+Star-Lined Sword,,skill,stance,+50%,
 Rellana's Twin Blades,,skill,FP L2,=5,"The buff from holding the stance is in weapon_files (a918) and weapon_effects.csv (87000080 to 87000083)"
 Rellana's Twin Blades,,skill,FP R1,=5,
 Rellana's Twin Blades,,skill,FP R2,=5,
@@ -90,22 +98,35 @@ Firespark Perfume Bottle,,weapon,ash of war,=405000,Rolling Sparks
 Firespark Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Firespark Perfume Bottle,,skill,FP L2,=7,
 Firespark Perfume Bottle,,skill,damage,+50%,
+Firespark Perfume Bottle,,skill,stance,+25%,
+Firespark Perfume Bottle,,weapon,attackBaseFire,=124,+5%
 Chilling Perfume Bottle,,weapon,ash of war,=404000,Wall of Sparks
 Chilling Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Chilling Perfume Bottle,,skill,FP L2,=7,
 Chilling Perfume Bottle,,skill,damage,+50%,
+Chilling Perfume Bottle,,weapon,attackBaseMagic,=124,"+10%, the same as Firespark"
+Chilling Perfume Bottle,,weapon,correctMagic,=83.4,"150 at max level (x1.8), from 72"
 Frenzyflame Perfume Bottle,,weapon,ash of war,=404000,Wall of Sparks
 Frenzyflame Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Frenzyflame Perfume Bottle,,skill,FP L2,=7,
 Frenzyflame Perfume Bottle,,skill,damage,+50%,
+Frenzyflame Perfume Bottle,,weapon,attackBaseFire,=130,"+16%, a little over Chilling, as its status does less"
+Frenzyflame Perfume Bottle,,weapon,correctFaith,=83.4,"150 at max level (x1.8), from 32"
 Lightning Perfume Bottle,,weapon,ash of war,=405000,Rolling Sparks
 Lightning Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Lightning Perfume Bottle,,skill,FP L2,=7,
 Lightning Perfume Bottle,,skill,damage,+50%,
+Lightning Perfume Bottle,,skill,stance,+25%,
+Lightning Perfume Bottle,,weapon,attackBaseThunder,=124,+5%
+Lightning Perfume Bottle,,weapon,correctAgility,=48,"72 at max level (x1.5), from 60"
 Deadly Poison Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Deadly Poison Perfume Bottle,,weapon,add effect,87000050,An enemy it hits takes 15% more damage for as long as it's poisoned
+Deadly Poison Perfume Bottle,,weapon,attackBasePhysics,=122,"300 at max level (x2.45), from 240. It is the only one without an ash of war for damage"
+Deadly Poison Perfume Bottle,,weapon,correctAgility,=77.8,"140 at max level (x1.8), from 72"
 Halo Scythe,,weapon,saWeaponDamage,=5.5,A greatsword's
 Halo Scythe,,R2,stance,+20%,A greatsword's
+Halo Scythe,,attack 3900;3910;3920,motion value,=100,"The skill's own swings, from 55. The rings stay"
+Halo Scythe,,attack 3900;3910;3920,stance,+100%,
 Obsidian Lamina,,weapon,attackBasePhysics,=155,Rakshasa's Great Katana
 Obsidian Lamina,,weapon,saWeaponDamage,=5.5,A greatsword's
 Obsidian Lamina,,R2,stance,+20%,A greatsword's
@@ -159,15 +180,22 @@ Smithscript Dagger,,weapon,gemMountType,=0,"No ashes of war and no affinities, a
 Smithscript Dagger,,weapon,disableGemAttr,=1,
 Smithscript Dagger,,weapon,swordArtsParamId,=4030,Scattershot Throw
 Smithscript Dagger,,weapon,throwAtkRate,=100,Critical 200
+Smithscript Dagger,,weapon,weakA_DamageRate,=1.2,+20% against gravity enemies
+Smithscript Dagger,,weapon,weakB_DamageRate,=2.5,+150% against undead
+Smithscript Dagger,,weapon,weakC_DamageRate,=1.15,+15% against ancient dragons
+Smithscript Dagger,,weapon,weakD_DamageRate,=1.3,+30% against dragons
+Smithscript Dagger,,weapon,weakE_DamageRate,=1.15,No enemy has this one. Dragon weapons have it at the same value as the ancient dragons'
 Smithscript Dagger,,weapon,spEffectBehaviorId0,=6400,"Bleed 45. A weapon only has three slots, so the other three effects are on its attacks"
 Smithscript Dagger,,weapon,spEffectBehaviorId1,=87000500,Scarlet rot 45
 Smithscript Dagger,,weapon,spEffectBehaviorId2,=87000501,Frost 45
 Smithscript Dagger,,normal attacks,add effect,87000502,Deadly poison 45
 Smithscript Dagger,,normal attacks,add effect,87000503,Eternal sleep 45
 Smithscript Dagger,,normal attacks,add effect,87000504,Madness 45
+Smithscript Dagger,,normal attacks,add effect,6930,"Crystal Dart: imps, Burial Watchdogs and golems turn on everyone around them after enough hits"
 Smithscript Dagger,,skill,add effect,87000502,
 Smithscript Dagger,,skill,add effect,87000503,
 Smithscript Dagger,,skill,add effect,87000504,
+Smithscript Dagger,,skill,add effect,6930,
 Smithscript Dagger,,weapon,spEffectMsgId0,=6860,"What the menu says, from text.csv"
 Smithscript Dagger,,weapon,spEffectMsgId1,=6861,
 Smithscript Dagger,,weapon,spEffectMsgId2,=6862,

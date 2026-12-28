@@ -27,7 +27,7 @@ public sealed class ModEngineModule : IModule
         new BoolOption(OwnSave, "Own save file for every seed", false,
             "The first launch of a seed makes a save file for it: a copy of the player's normal one, with their settings, " +
             "key bindings and character presets, but none of their characters. The launcher also offers to delete the " +
-            "save files of earlier seeds. The normal save is never changed."),
+            "save files of seeds that weren't played for a week. The normal save is never changed."),
     };
 
     public bool IsActive(OptionSet options) => Options.Any(o => options.GetBool(o.Key));

@@ -7,22 +7,25 @@ Nothing depends on these mods. Mod Engine skips a package whose folder is missin
 - `<name>/files` is copied as it is.
 - `<name>/changes` is for files a seed has too: `params.csv`, `text.csv` (and `text.fr.csv`), `pickup_glow.csv` and `event/`. Mod Engine loads only one copy of a file, and an extra mod's copy wins over the package's. So the build takes the seed's finished file, makes the changes, and puts the result in the mod. The package keeps its own. See `ExtraModChanges.cs`.
 
-Two things follow from that. A mod's folder only fits the seed it was built with, so it can't be moved to another one. And the race overlay checks the files in `package` only, not the ones in `mods`.
+Two things follow from that. A mod's folder only fits the seed it was built with, so it can't be moved to another one. And since a mod's copy of `regulation.bin` is the one the game uses, a build also records the hashes of everything in `mods` in the overlay's `seed_data.bin` (`SeedDataFile.cs`), so the race overlay can tell when a player changed something there.
 
 ## winter
 
 Everything that only changes how the event looks. The option is "Winter look" (`me3.winter`), on in Ignite 2v2. Without the folder, a seed plays the same and looks like the game.
 
-### Snow in dungeons (`files/material`, `files/asset`)
+### Snow (`files/material`, `files/asset`)
 
 SpeedFog's winter look, made by rbignon, GPL-3.0: https://github.com/rbignon/speedfog
 
-It only covers dungeons and the arenas in them. The game's surfaces are described in two material files, sorted into folders by the map they were made for. The folders of dungeons have SpeedFog's snow (except the two materials the bonfire uses, see below); all others are the game's own, so the open world stays as it is:
+The game's surfaces are described in two material files, sorted into folders by the map they were made for. Each surface has one of three versions:
 
-- Snow: `m10_00`, `m11_00`, `m11_70`, `m12_00`, `m12_04` to `m12_06`, `m13_00`, `m14_00`, `m15_00`, `m16_00`, `m18_00`, `m34_00`, `m35_00`, `m39_10` to `m39_12` (catacombs, caves and tunnels), `m39_20`, and in the DLC `m20_00`, `m21_00`, `m22_00`, `m25_00`, `m41_00`
-- The game's own: `m60_*`, `m61_*`, `Map_Preset`, `Map_LOD`, `Map_Public`, the colosseums (`m45_*`) and the rest
+- **Dungeons and the arenas in them: all of SpeedFog's snow** (except the two materials the bonfire uses, see below). Folders `m10_00`, `m11_00`, `m11_70`, `m12_00`, `m12_04` to `m12_06`, `m13_00`, `m14_00`, `m15_00`, `m16_00`, `m18_00`, `m34_00`, `m35_00`, `m39_10` to `m39_12` (catacombs, caves and tunnels), `m39_20`, and in the DLC `m20_00`, `m21_00`, `m22_00`, `m25_00`, `m41_00`.
+- **Buildings, ruins, forts and other things that were built in the open world: SpeedFog's snow too**, 2,078 materials from `m60_00`, `m60_fort`, `m61_*` and `Map_Preset`. These use the game's own snow shaders, which only cover what faces up: roofs, ledges, steps and floors, not walls. They need no new textures.
+- **Everything else is the game's own**: ground, roads, cliffs, rocks, trees, grass, water, the sky, the low-detail versions for the distance (`Map_LOD` and the `Far` shaders), the colosseums (`m45_*`) and the rest.
 
-The frosted textures in `asset` are those that only these dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
+What counts as built: SpeedFog gives it one of the snow shaders (`[Snow]`), and it uses none of the pictures that the open world's ground and cliff shaders use, and none from the rock and plant groups `AET001`, `AET002`, `AET005`, `AET040`, `AET050` and `AET051`. Trees (`AEG80x`), ivy and skin are left out as well.
+
+The frosted textures in `asset` are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
 
 After a game update that changes the materials, both files have to be made again, from SpeedFog's new ones and the game's own (`material/allmaterial.matbinbnd.dcx` and `allmaterial_dlc02.matbinbnd.dcx`).
 

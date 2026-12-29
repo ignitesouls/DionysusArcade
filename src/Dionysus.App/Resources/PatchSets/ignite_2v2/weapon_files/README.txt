@@ -22,6 +22,7 @@ ignite_animations/tae
                            until the last hit (action flag 7 removed there, SetTurnSpeed made longer). The Regalia of
                            Eochaid uses these too, so it gets the turning, and is kept out of the DLC
   a781   Hatchet's skill   a copy of a710 (Hoarfrost Stomp) on a skill number vanilla doesn't use. Skill 1181 plays it.
+                           Moving can cancel it from frame 52 on without an end, so nobody stays stuck after it.
                            It has patch 1.02's timing: the next stomp can start on frame 41 (now 50), and the frames
                            after the hit aren't slowed (event 608 removed). The hit itself is on frame 21 in both
   a256   paired whips      the whip powerstance attacks (a43, 34000 to 34582) as a paired weapon's two-handed moves.

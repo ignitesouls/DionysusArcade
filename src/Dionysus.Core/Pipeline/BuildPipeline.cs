@@ -64,8 +64,8 @@ public static class BuildPipeline
             .ToList();
         var weaponBuffReport = new List<string>();
 
-        // Patch sets whose boss fights never have golden eyes, and which NPC rows that changed
-        List<string> bossSlotLists = active
+        // Patch sets with a list of enemies that never have golden eyes, and how many that was
+        List<string> goldenEyesLists = active
             .SelectMany(m => m.PatchSets(options))
             .Select(name => Path.Combine(resourcesRoot, "PatchSets", name, GoldenEyes.ListFile))
             .Where(File.Exists)
@@ -90,9 +90,9 @@ public static class BuildPipeline
         {
             Files = new GameFiles(sources, paramPatches, textPatches, defsFolder, regulation =>
             {
-                foreach (string list in bossSlotLists)
+                foreach (string list in goldenEyesLists)
                 {
-                    goldenEyesReport.AddRange(GoldenEyes.Remove(regulation, list, sources, defsFolder));
+                    goldenEyesReport.AddRange(GoldenEyes.Remove(regulation, list, defsFolder));
                 }
                 foreach (string setDir in weaponBuffSets)
                 {
@@ -106,7 +106,7 @@ public static class BuildPipeline
         };
 
         // Open the regulation now if there are patches, so they reach the package even when no module edits params
-        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0 || bossSlotLists.Count > 0)
+        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0 || goldenEyesLists.Count > 0)
         {
             _ = context.Params;
         }
@@ -168,7 +168,8 @@ public static class BuildPipeline
             module.Finish(context);
         }
 
-        // The very last step: extra mods that change files the seed has too start from the seed's finished ones
+        // The last step that changes files: extra mods that change files the seed has too start from the seed's
+        // finished ones
         foreach (string mod in extraCopied)
         {
             List<string> changes = ExtraModChanges.Apply(resourcesRoot, packageDir,
@@ -178,6 +179,11 @@ public static class BuildPipeline
             {
                 context.Report[$"Extra mod {mod}"] = changes;
             }
+        }
+
+        foreach (IModule module in active)
+        {
+            module.Record(context);
         }
 
         // Paths the randomizer panel shows: the mod folder, and the overlay DLL if this build loads one

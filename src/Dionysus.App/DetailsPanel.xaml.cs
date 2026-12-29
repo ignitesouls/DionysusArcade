@@ -1,10 +1,11 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 
 namespace Dionysus.App;
 
-// A long text (everything a build did) behind a header. Only the header shows until it is clicked.
+// A long text (like everything a build did) behind a header. Only the header shows until it is clicked.
 public partial class DetailsPanel : UserControl
 {
     public DetailsPanel()
@@ -16,8 +17,35 @@ public partial class DetailsPanel : UserControl
     public void Show(string header, string text)
     {
         DetailsExpander.Header = header;
-        DetailsText.Text = text;
+        DetailsText.Inlines.Clear();
+        if (text.Length > 0)
+        {
+            DetailsText.Inlines.Add(new Run(text));
+        }
         DetailsExpander.IsExpanded = false;
         Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // The same for a text in sections: each has its name in bold, one line per entry and an empty line after it
+    public void Show(string header, IEnumerable<KeyValuePair<string, List<string>>> sections)
+    {
+        Show(header, "");
+        bool first = true;
+        foreach (var (name, entries) in sections)
+        {
+            if (!first)
+            {
+                DetailsText.Inlines.Add(new LineBreak());
+                DetailsText.Inlines.Add(new LineBreak());
+            }
+            first = false;
+            DetailsText.Inlines.Add(new Bold(new Run(name)));
+            foreach (string entry in entries)
+            {
+                DetailsText.Inlines.Add(new LineBreak());
+                DetailsText.Inlines.Add(new Run(entry));
+            }
+            Visibility = Visibility.Visible;
+        }
     }
 }

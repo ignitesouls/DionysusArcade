@@ -47,8 +47,12 @@ public interface IModule
     IEnumerable<string> WeaponBuffSets(OptionSet options) => Array.Empty<string>();
 
 
-    // The build's last step, after the package and the Mod Engine profile are written
+    // After the package and the Mod Engine profile are written, before the extra mods copy what they need from the package
     void Finish(BuildContext context) { }
+
+
+    // The build's last step: no file changes after this, so it's the place to record what the files are
+    void Record(BuildContext context) { }
 
 
     // Whether the Custom tab offers this module's options. Hidden modules still work:

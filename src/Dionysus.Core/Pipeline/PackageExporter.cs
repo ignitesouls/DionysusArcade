@@ -77,9 +77,8 @@ public static class PackageExporter
 
         // The folders the profile refers to: the package, the extra mods' folder, and each DLL's folder
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "bin" };
-        foreach (Match match in Regex.Matches(File.ReadAllText(profilePath), @"path\s*=\s*(?:""([^""]+)""|'([^']+)')"))
+        foreach (string path in ProfilePaths(profilePath))
         {
-            string path = (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).Replace('\\', '/');
             if (Path.IsPathRooted(path))
             {
                 throw new InvalidDataException(
@@ -114,6 +113,12 @@ public static class PackageExporter
         }
         return files;
     }
+
+    // Everything a Mod Engine profile loads, in its order: "package", "mods/winter", "HfamOverlay/hfam_overlay.dll"
+    public static List<string> ProfilePaths(string profilePath) =>
+        Regex.Matches(File.ReadAllText(profilePath), @"path\s*=\s*(?:""([^""]+)""|'([^']+)')")
+            .Select(match => (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).Replace('\\', '/'))
+            .ToList();
 
     // Deletes the package files a player's zip leaves out (text for other languages, logs and so on), so the build
     // in Dionysus is exactly what players get. Returns how many it deleted.

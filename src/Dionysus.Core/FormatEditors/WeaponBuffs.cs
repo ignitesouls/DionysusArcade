@@ -198,10 +198,7 @@ public static class WeaponBuffs
             $"{pool.Count} weapons in the buffed pool" + (pool.Count == PoolSize ? "" : $" (the format wants {PoolSize})"),
         };
         report.AddRange(pool.Where(w => w.Value.Count > 0).Select(w => $"{w.Key}: {string.Join("; ", w.Value)}"));
-        if (waiting.Count > 0)
-        {
-            report.Add($"Buffed outside {BuffsFile} ({waiting.Count}): {string.Join(", ", waiting)}");
-        }
+        report.AddRange(waiting.Select(weapon => $"{weapon}: nothing in {BuffsFile}"));
         return report;
     }
 

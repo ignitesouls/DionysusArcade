@@ -367,6 +367,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         StatusText.Text = $"Imported seed \"{result.Name}\" ({result.FileCount} game files"
             + (result.HelperFound ? "" : "; no RandomizerHelper found, so Dionysus's own copy will be used")
             + (result.SpoilerFound ? "" : "; no spoiler log found") + ").";
+        CustomWeaponsPanel.Show("", "");
         CustomDetailsPanel.Show("Files not imported",
             result.Skipped.Count > 0 ? "Randomizer program files: " + string.Join(", ", result.Skipped) : "");
     }
@@ -758,8 +759,16 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
         return result;
     }
-    private static string FormatReport(BuildResult result) =>
-        string.Join("\n", result.Report.Select(r => $"{r.Key}: {string.Join(" | ", r.Value)}"));
+
+    // Parts of the build report about what was done to weapons. They get a drop-down of their own.
+    private static readonly string[] WeaponSections = { "Weapon buffs", "Weapon files", "Weapons with an ash of war" };
+
+    private static void ShowReport(BuildResult result, DetailsPanel weaponsPanel, DetailsPanel detailsPanel)
+    {
+        bool AboutWeapons(string name) => WeaponSections.Any(section => name.StartsWith(section, StringComparison.Ordinal));
+        weaponsPanel.Show("Weapon changes", result.Report.Where(section => AboutWeapons(section.Key)));
+        detailsPanel.Show("Build details", result.Report.Where(section => !AboutWeapons(section.Key)));
+    }
 
     private async void RandomizeButton_Click(object sender, RoutedEventArgs e)
     {
@@ -767,7 +776,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (result != null)
         {
             SeedBox.Text = result.Seed.ToString();
-            CustomDetailsPanel.Show("Build details", FormatReport(result));
+            ShowReport(result, CustomWeaponsPanel, CustomDetailsPanel);
         }
     }
 
@@ -779,7 +788,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (result != null)
         {
             ModeSeedBox.Text = result.Seed.ToString();
-            ModeDetailsPanel.Show("Build details", FormatReport(result));
+            ShowReport(result, ModeWeaponsPanel, ModeDetailsPanel);
         }
     }
 

@@ -6,47 +6,23 @@ using SoulsFormats;
 
 namespace Dionysus.Core.FormatEditors;
 
-// One row of a patch set's boss_slots.csv: a boss or NPC fight, by its map and the entity ID of its enemy
-public sealed record BossSlotRow(string Map, uint EntityId, string Name);
+// One row of a patch set's no_golden_eyes.csv: an enemy, by its row in NpcParam. Name is only there to read.
+public sealed record NoGoldenEyesRow(int NpcRow, string Name);
 
 // Regular enemies sometimes spawn with golden eyes and are worth five times the runes. Their NPC row gives them that
-// chance through one of its SpEffect slots. This takes it away from whatever enemy a seed puts in the fights in
-// boss_slots.csv. The randomizer's maps say which NPC row each fight uses. Other enemies sharing that row lose the
-// chance too.
+// chance through one of its SpEffect slots. This takes it away from every enemy in no_golden_eyes.csv, wherever the
+// seed puts it. The list holds the enemies that can turn up in a boss or NPC fight (BossArenaRandomizer's boss pool and
+// NpcFightEnemies.json) and have the chance to begin with, so an enemy added to those has to be added here too.
 public static class GoldenEyes
 {
-    public const string ListFile = "boss_slots.csv";
+    public const string ListFile = "no_golden_eyes.csv";
 
     private const int FirstSpEffect = 5261;
     private const int LastSpEffect = 5269;
 
-    // sources: the folders game files come from, highest priority first
-    public static List<string> Remove(BND4 regulation, string listPath, IReadOnlyList<string> sources, string defsFolder)
+    public static List<string> Remove(BND4 regulation, string listPath, string defsFolder)
     {
-        List<BossSlotRow> slots = CsvReaderUtils.Read<BossSlotRow>(listPath);
-        var fightsByNpcRow = new SortedDictionary<int, HashSet<string>>();
-        var found = new HashSet<uint>();
-        foreach (IGrouping<string, BossSlotRow> map in slots.GroupBy(slot => slot.Map, StringComparer.OrdinalIgnoreCase))
-        {
-            foreach (string path in Versions(map.Key, sources))
-            {
-                MSBE msb = MSBE.Read(File.ReadAllBytes(path));
-                foreach (BossSlotRow slot in map)
-                {
-                    MSBE.Part.Enemy? enemy = msb.Parts.Enemies.FirstOrDefault(part => part.EntityID == slot.EntityId);
-                    if (enemy == null)
-                    {
-                        continue;
-                    }
-                    found.Add(slot.EntityId);
-                    if (!fightsByNpcRow.TryGetValue(enemy.NPCParamID, out HashSet<string>? fights))
-                    {
-                        fightsByNpcRow[enemy.NPCParamID] = fights = new HashSet<string>();
-                    }
-                    fights.Add(slot.Name);
-                }
-            }
-        }
+        List<NoGoldenEyesRow> enemies = CsvReaderUtils.Read<NoGoldenEyesRow>(listPath);
 
         BinderFile file = regulation.Files.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == "NpcParam")
             ?? throw new InvalidDataException("The regulation has no NpcParam.");
@@ -59,52 +35,41 @@ public static class GoldenEyes
         List<Param.Column> effects = npcs.Columns
             .Where(c => c.Def.InternalName.StartsWith("spEffectID", StringComparison.OrdinalIgnoreCase)).ToList();
 
-        var report = new List<string>();
-        foreach (var (id, fights) in fightsByNpcRow)
+        int rows = 0;
+        var changed = new HashSet<int>();
+        var missing = new List<string>();
+        foreach (NoGoldenEyesRow enemy in enemies)
         {
-            Param.Row? row = npcs[id];
-            if (row == null)
+            if (npcs[enemy.NpcRow] == null)
             {
+                missing.Add($"{enemy.Name} ({enemy.NpcRow})");
                 continue;
             }
-            bool removed = false;
-            foreach (Param.Column effect in effects)
+
+            // The randomizer scales an enemy by copying its row to the next free ID after it, so the copies follow on
+            for (int id = enemy.NpcRow; npcs[id] is { } row; id++)
             {
-                int spEffect = Convert.ToInt32(effect.GetValue(row), CultureInfo.InvariantCulture);
-                if (spEffect >= FirstSpEffect && spEffect <= LastSpEffect)
+                foreach (Param.Column effect in effects)
                 {
-                    effect.SetValue(row, -1);
-                    removed = true;
+                    int spEffect = Convert.ToInt32(effect.GetValue(row), CultureInfo.InvariantCulture);
+                    if (spEffect >= FirstSpEffect && spEffect <= LastSpEffect)
+                    {
+                        effect.SetValue(row, -1);
+                        rows += changed.Add(id) ? 1 : 0;
+                    }
                 }
             }
-            if (removed)
-            {
-                report.Add($"{string.Join(", ", fights)}: no golden eyes (NPC row {id})");
-            }
         }
-        if (report.Count > 0)
+        if (rows > 0)
         {
             file.Bytes = npcs.Write();
         }
 
-        List<string> missing = slots.Where(slot => !found.Contains(slot.EntityId)).Select(slot => slot.Name).ToList();
-        report.Insert(0, $"{found.Count} of {slots.Count} fights checked, {report.Count} NPC rows changed"
-            + (missing.Count > 0 ? $"; not in the seed's maps: {string.Join(", ", missing)}" : ""));
-        return report;
-    }
-
-    // Every version of a map (m61_44_45_00, m61_44_45_10), from the first source that has any
-    private static List<string> Versions(string map, IReadOnlyList<string> sources)
-    {
-        foreach (string folder in sources.Select(source => Path.Combine(source, "map", "MapStudio")).Where(Directory.Exists))
+        var report = new List<string> { $"Turned off for {enemies.Count - missing.Count} enemies ({rows} NPC rows)" };
+        if (missing.Count > 0)
         {
-            List<string> paths = Directory.GetFiles(folder, map[..^2] + "??.msb.dcx")
-                .Where(path => path.EndsWith(".msb.dcx", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (paths.Count > 0)
-            {
-                return paths;
-            }
+            report.Add($"Not in this seed: {string.Join(", ", missing)}");
         }
-        return new List<string>();
+        return report;
     }
 }

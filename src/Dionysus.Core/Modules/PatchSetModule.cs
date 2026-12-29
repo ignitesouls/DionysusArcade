@@ -51,7 +51,7 @@ public sealed class PatchSetModule : IModule
                 File.Delete(Path.Combine(overlayDir, SeedDataFile.FileName));
 
                 SpecialItemResult result = SpecialItemShuffle.Apply(context, setDir, name);
-                context.SpecialItems = (name, result); // seed_data.bin is written in Finish, once the package is final
+                context.SpecialItems = (name, result); // seed_data.bin is written in Record, once every file is final
                 context.Report[$"Special items ({name})"] = result.Report;
             }
 
@@ -88,8 +88,7 @@ public sealed class PatchSetModule : IModule
         }
     }
 
-    // The overlay's seed data goes last: it records a hash of every package file and the DLLs a player gets.
-    // First the package loses what the player's zip leaves out, so the copy here and the zip match exactly.
+    // The package loses what the player's zip leaves out, so the copy here and the zip match exactly
     public void Finish(BuildContext context)
     {
         if (context.SpecialItems is not { } special)
@@ -101,14 +100,28 @@ public sealed class PatchSetModule : IModule
         string me3Dir = context.Resource(BuildPipeline.Me3Folder);
         int pruned = PackageExporter.PruneForPlayers(me3Dir);
         NameBosses(context, name, Path.Combine(me3Dir, "package"));
+        result.Report.Add($"Removed {pruned} package files players don't get (other languages' text, logs)");
+    }
+
+    // The overlay's seed data: shard locations, and what the seed's files and the Mod Engine profile look like
+    public void Record(BuildContext context)
+    {
+        if (context.SpecialItems is not { } special)
+        {
+            return;
+        }
+        var (name, result) = special;
+
+        string me3Dir = context.Resource(BuildPipeline.Me3Folder);
         SortedDictionary<string, string> playerFiles = PackageExporter.PlayerFiles(me3Dir);
         SeedDataFile.Write(Path.Combine(me3Dir, HfamOverlayFolder), $"{name} {context.Randomizer.GetBaseSeed()}",
             result.ShardCheckFlags.Select(flag => checked((int)flag)), checked((int)result.OMotherCheckFlag), playerFiles);
 
         int packageFiles = playerFiles.Keys.Count(path => path.StartsWith("package/", StringComparison.OrdinalIgnoreCase));
+        int modFiles = playerFiles.Keys.Count(path => path.StartsWith("mods/", StringComparison.OrdinalIgnoreCase));
         int dlls = playerFiles.Keys.Count(path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
-        result.Report.Add($"{HfamOverlayFolder}/{SeedDataFile.FileName}: shard locations, {packageFiles} package file hashes, {dlls} DLLs");
-        result.Report.Add($"Removed {pruned} package files players don't get (other languages' text, logs)");
+        result.Report.Add($"{HfamOverlayFolder}/{SeedDataFile.FileName}: shard locations, hashes of {packageFiles} package files, "
+            + $"{modFiles} files in mods and the Mod Engine profile, {dlls} DLLs");
     }
 
     // The seed's options file says which enemy is in which arena

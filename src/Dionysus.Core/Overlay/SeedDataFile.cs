@@ -2,6 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Dionysus.Core.Pipeline;
 
 namespace Dionysus.Core.Overlay;
 
@@ -13,11 +14,14 @@ namespace Dionysus.Core.Overlay;
 // It also records, for the overlay's tamper check:
 //   - the SHA-256 of every file in the seed's package folder, so the overlay can tell organizers if any were
 //     changed, removed or added;
+//   - the same for every file in its mods folder (mod_files). Players may delete a whole mod there, like mods/winter;
+//   - the SHA-256 of the Mod Engine profile (profile_sha256) and everything it loads (profile_paths), so mods or DLLs
+//     added to it stand out;
 //   - every DLL the seed ships, so a DLL added to the seed folder stands out.
-// Both come from the files a player's zip holds (PackageExporter.PlayerFiles), so the copy in Dionysus and the
+// They come from the files a player's zip holds (PackageExporter.PlayerFiles), so the copy in Dionysus and the
 // exported zip match.
 //
-// PatchSetModule calls Write as the build's last step, once the package and the Mod Engine profile are final.
+// PatchSetModule calls Write as the build's last step, once every file is final.
 // The key comes from the HFAM_SEED_KEY environment variable (64 hex characters), never from the repository.
 public static class SeedDataFile
 {
@@ -46,10 +50,8 @@ public static class SeedDataFile
         List<int> shards = shardCheckFlags.Distinct().OrderBy(flag => flag).ToList();
         CheckAgainstChecksList(overlayFolder, shards, oMotherCheckFlag);
 
-        const string packagePrefix = "package/";
-        SortedDictionary<string, string> packageFiles = HashFiles(playerFiles
-            .Where(file => file.Key.StartsWith(packagePrefix, StringComparison.OrdinalIgnoreCase))
-            .Select(file => (file.Key[packagePrefix.Length..], file.Value)));
+        SortedDictionary<string, string> packageFiles = HashFolder(playerFiles, "package/");
+        string profile = playerFiles[BuildPipeline.ProfileFile];
         if (packageFiles.Count == 0)
         {
             throw new InvalidOperationException("The seed has no package files to record.");
@@ -67,6 +69,9 @@ public static class SeedDataFile
             ["o_mother_check"] = oMotherCheckFlag,
             ["package_files"] = packageFiles,
             ["dll_files"] = dllFiles,
+            ["mod_files"] = HashFolder(playerFiles, "mods/"),
+            ["profile_sha256"] = Hash(profile),
+            ["profile_paths"] = PackageExporter.ProfilePaths(profile),
         });
 
         // A new random nonce for every file (never reuse one with the same key).
@@ -87,16 +92,25 @@ public static class SeedDataFile
         output.Write(tag, 0, tag.Length);
     }
 
-    // "map/m10_00_00_00.msb.dcx" -> SHA-256 (lower-case hex), in ordinal order
-    private static SortedDictionary<string, string> HashFiles(IEnumerable<(string Path, string FullPath)> files)
+    // Every file in one of the seed's folders ("package/"), by its path in there, to its hash, in ordinal order
+    private static SortedDictionary<string, string> HashFolder(IReadOnlyDictionary<string, string> playerFiles, string folder)
     {
         var hashes = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (path, fullPath) in files)
+        foreach (var (path, fullPath) in playerFiles)
         {
-            using FileStream file = File.OpenRead(fullPath);
-            hashes[path] = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
+            if (path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+            {
+                hashes[path[folder.Length..]] = Hash(fullPath);
+            }
         }
         return hashes;
+    }
+
+    // SHA-256 in lower-case hex
+    private static string Hash(string fullPath)
+    {
+        using FileStream file = File.OpenRead(fullPath);
+        return Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
     }
 
     private static byte[] LoadKey()

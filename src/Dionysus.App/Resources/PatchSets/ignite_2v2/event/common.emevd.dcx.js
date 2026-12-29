@@ -15,6 +15,8 @@ $Event(0, Default, function() {
     $InitializeEvent(0, 11107971);
     $InitializeEvent(0, 11107974);
     $InitializeEvent(0, 11107975);
+    $InitializeEvent(0, 11107977);
+    $InitializeEvent(0, 11107978);
 });
 
 $Event(11107950, Default, function() {
@@ -114,6 +116,64 @@ $Event(11107975, Default, function() {
     WaitFor(EventFlag(43010800));    // the fight is won
     SetEventFlagID(43018540, ON);    // the door's own "opened" flag, so later loads show it open
     DisableAsset(43011540);          // and right now, the door is out of the way at once
+});
+
+// Ignite 2v2: the way to Metyr still works after quitting out below the cathedral (11107977 the horn, 11107978 Ymir's
+// chair). The cathedral's own events set both up once, in the first frames after loading. If that goes wrong, they stay
+// locked until the next rest at a grace. These two do it again whenever the player is near.
+//
+// The horn (asset 2051451600), usable once both ruins count as done (9440) and the invader before it is dead
+// (2051450180). Backup for map event 2051452600: if the player isn't at Metyr 16 seconds after using it, this warps them.
+$Event(11107977, Default, function() {
+    WaitFor(
+        PlayerIsInOwnWorld()
+            && EventFlag(9440)
+            && EventFlag(2051450180)
+            && EntityInRadiusOfEntity(10000, 2051451600, 20, 1));
+    WaitFixedTimeSeconds(2);
+    EnableObjAct(2051451600, 52407);
+    WaitFor(ObjActEventFlag(2051453600) || !EntityInRadiusOfEntity(10000, 2051451600, 30, 1));
+    RestartIf(!EntityInRadiusOfEntity(10000, 2051451600, 30, 1));
+    WaitFixedTimeSeconds(16);
+    if (!PlayerInMap(25, 0, 0, 0)) {
+        WarpCharacterAndCopyFloorWithFadeout(10000, TargetEntityType.Area, 25002600, -1, 25000800, false, true);
+    }
+    WaitFixedTimeSeconds(5);
+    RestartEvent();
+});
+
+// Ymir's chair (asset 2051451500), from when the way to Metyr is open (2051459217) until her fight was reached
+// (2051459725). Backup for map event 2051450715; 2051459213 is the game's "chair is open" flag.
+$Event(11107978, Default, function() {
+    EndIf(EventFlag(25000800));
+    EndIf(EventFlag(2051459725));
+    WaitFor(
+        PlayerIsInOwnWorld()
+            && EventFlag(2051459217)
+            && !EventFlag(2051459213)
+            && !EventFlag(4506)
+            && (EntityInRadiusOfEntity(10000, 2051451500, 40, 1)
+                || InArea(10000, 2051452716)
+                || InArea(10000, 2051452732)));
+    WaitFixedTimeSeconds(2);
+    SetEventFlagID(2051452719, ON);      // Ymir is away from his chair
+    RestartIf(EventFlag(2051459213));
+    if (InArea(10000, 2051452716) || InArea(10000, 2051452732)) {
+        // The player is below the cathedral, so the chair has to be open
+        ReproduceAssetAnimation(2051451500, 1);
+        DisableObjAct(2051451500, 464032);
+        SetEventFlagID(2051459213, ON);
+        RestartEvent();
+    }
+    EnableObjAct(2051451500, 464032);
+    WaitFor(
+        ObjActEventFlag(2051453570)
+            || EventFlag(2051459213)
+            || !EntityInRadiusOfEntity(10000, 2051451500, 45, 1));
+    if (ObjActEventFlag(2051453570)) {
+        SetEventFlagID(2051459213, ON);
+    }
+    RestartEvent();
 });
 
 // Change The DLC Great Rune Breaking: both messages blink, no waiting on a dialog

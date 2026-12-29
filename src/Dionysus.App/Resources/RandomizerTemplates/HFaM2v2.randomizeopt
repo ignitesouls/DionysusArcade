@@ -16,7 +16,9 @@ EnemyPreset: >+
     Evergaol:
       InheritParent: true
     Wildlife:
-      InheritParent: true
+      Pools:
+      - Weight: 1000
+        Pool: Springhare
     HostileNPC: {}
     Scarab:
       NoRandom: true

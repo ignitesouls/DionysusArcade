@@ -58,6 +58,7 @@
                             <TextBlock x:Name="ModeStatusText" TextWrapping="Wrap" Margin="0,0,0,8"/>
                             <local:RandomizerPanel x:Name="ModeRandomizerPanel" Visibility="Collapsed"/>
                             <local:LinksPanel x:Name="ModeLinksPanel" Visibility="Collapsed"/>
+                            <local:DetailsPanel x:Name="ModeWeaponsPanel"/>
                             <local:DetailsPanel x:Name="ModeDetailsPanel"/>
 
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -118,7 +119,10 @@
                     <local:RandomizerPanel x:Name="CustomRandomizerPanel" DockPanel.Dock="Top" Visibility="Collapsed"/>
                     <local:LinksPanel x:Name="CustomLinksPanel" DockPanel.Dock="Top" Visibility="Collapsed"/>
                     <ScrollViewer DockPanel.Dock="Top" MaxHeight="300" VerticalScrollBarVisibility="Auto">
-                        <local:DetailsPanel x:Name="CustomDetailsPanel"/>
+                        <StackPanel>
+                            <local:DetailsPanel x:Name="CustomWeaponsPanel"/>
+                            <local:DetailsPanel x:Name="CustomDetailsPanel"/>
+                        </StackPanel>
                     </ScrollViewer>
 
                     <ScrollViewer VerticalScrollBarVisibility="Auto">

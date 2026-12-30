@@ -21,6 +21,9 @@ public static class RoundtableShops
 
     public static int Count => Shops.Length;
 
+    // Whether a ShopLineupParam row belongs to one of them
+    public static bool Has(int row) => Shops.Any(shop => row >= shop.From && row <= shop.To);
+
     // The lines a player can buy right away. The others wait for a bell bearing.
     public static IEnumerable<(string Shop, Param.Row Row)> OnSaleFromTheStart(BuildContext context)
     {

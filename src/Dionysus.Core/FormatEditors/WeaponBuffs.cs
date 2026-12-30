@@ -23,8 +23,8 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //             skill                   the weapon's own skill, from weapon_skills.csv
 //             attack 105;115          attacks by behavior judge ID, as DSAnimStudio shows them (skills are 3000 and up)
 //   Field     weapon:   damage, scaling, add effect, swap effect, ash of war, or any EquipParamWeapon field
-//             attacks:  damage, motion value, stance, stamina damage, stamina cost, copy attack, extra hit, add effect, any
-//                       AtkParam_Pc field, or Bullet.<any Bullet field>
+//             attacks:  damage, motion value, stance, stamina damage, stamina cost, add effect, any AtkParam_Pc field,
+//                       or Bullet.<any Bullet field>
 //             skill:    all of those, plus FP L2, FP R1 and FP R2 (what the skill costs on each button)
 //   Change    +15%  -10%  +15  -5  =value   (damage, scaling and stamina damage take percentages only)
 //             40 > 60                 only where the value is 40 now, for attacks whose hits differ
@@ -32,12 +32,6 @@ public sealed record WeaponSkillRow(int SkillId, string Skill, string Attacks, s
 //   motion value  the percentage of the weapon's attack power a hit deals; =187 sets it on the attacks that have one
 //   stance        what the hit takes off an enemy's stance, after the weapon's own multiplier; =18 or +40 set it exactly.
 //                 Only hits that already do stance damage change. ("poise damage" is the same field.)
-//   copy attack   "805, second blade" makes the attack a copy of the weapon's attack 805, done by one blade of a pair
-//                 (first blade or second blade). For the two-handed moves of a weapon that becomes paired; it comes
-//                 before the lines that change the new attack
-//   extra hit     "=82" gives each of the attacks a second hit with 82% of its motion value, as attack 5100 + its number,
-//                 that only does damage: no stance, status, stamina or effects. The animations have to play it (a34 does
-//                 during a flail's sweet spot); weapons without these attacks aren't affected by that
 //   add effect    an on-hit effect (SpEffectParam ID) in a free slot of the weapon. A weapon only has three; for attacks,
 //                 it goes on the attacks themselves, which have five each. A hit with all five taken goes without
 //   swap effect   "6400 > 87000000" replaces an on-hit effect wherever the weapon's affinities have it
@@ -55,7 +49,7 @@ public static class WeaponBuffs
     public const string BuffsFile = "weapon_buffs.csv";
     public const string SkillsFile = "weapon_skills.csv";
     public const string EffectsFile = "weapon_effects.csv";
-    public const int PoolSize = 43;
+    public const int PoolSize = 40;
 
     private const int FirstNewRow = 870000000; // new AtkParam_Pc and Bullet rows; vanilla has none here
     private const int NormalAttacks = 1;       // BehaviorParam_PC IDs are group * 100000000 + variation * 1000 + judge
@@ -100,13 +94,6 @@ public static class WeaponBuffs
     // Stance damage is the weapon's saWeaponDamage x the first field / 100. The second is only added to it on the few
     // attacks that have isAddBaseAtk on
     private const string StancePercent = "atkSuperArmorCorrection", StanceFlat = "atkSuperArmor";
-
-    // Which model of a paired weapon a hit follows: AtkParam_Pc's points are 10000 higher for the first, 11000 for the second
-    private static readonly Dictionary<string, int> Blades = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["first blade"] = 10000, ["second blade"] = 11000,
-    };
-    private const int TwoHandedAttack = 12; // BehaviorParam_PC.category
 
     // The skill's FP cost on each button, in SwordArtsParam
     private static readonly Dictionary<string, string> FpFields = new(StringComparer.OrdinalIgnoreCase)
@@ -348,16 +335,6 @@ public static class WeaponBuffs
                 return part.Equals("skill", StringComparison.OrdinalIgnoreCase)
                     ? ChangeFpCost(weapon, field, fpField, line.Change.Trim())
                     : throw new InvalidDataException($"'{field}' goes with the Part 'skill'.");
-            }
-
-            if (field.Equals("copy attack", StringComparison.OrdinalIgnoreCase))
-            {
-                return $"{part} " + CopyAttack(weapon, JudgesOf(weapon, part), line.Change.Trim());
-            }
-
-            if (field.Equals("extra hit", StringComparison.OrdinalIgnoreCase))
-            {
-                return $"{part} " + AddExtraHits(weapon, JudgesOf(weapon, part), line.Change.Trim());
             }
 
             // This weapon's own copies of the attacks, each once, however many of the line's attacks share it
@@ -651,107 +628,6 @@ public static class WeaponBuffs
             }
             weapon.Behaviors[judge] = own;
             return own;
-        }
-
-        // A new attack for one blade of a pair, as the game makes them: Death Knight's Twin Axes' 200 and 205 are the axe
-        // class's 800 and 805 with each hit on its own axe, and without the strength bonus for two-handing.
-        private string CopyAttack(Weapon weapon, List<int> judges, string change)
-        {
-            string[] words = change.Split(',', StringSplitOptions.TrimEntries);
-            if (words.Length != 2 || judges.Count != 1 || !Blades.TryGetValue(words[1], out int bladePoints)
-                || !int.TryParse(words[0], NumberStyles.None, CultureInfo.InvariantCulture, out int from))
-            {
-                throw new InvalidDataException($"'{change}' isn't an attack to copy (like 'attack 205', 'copy attack', '805, second blade').");
-            }
-            int judge = judges[0];
-            if (weapon.Behaviors.ContainsKey(judge))
-            {
-                throw new InvalidDataException($"attack {judge} was changed by an earlier line. Put the copy first.");
-            }
-
-            TakeVariation(weapon);
-            Param.Row source = Lookup(weapon, from) ?? throw new InvalidDataException($"it has no attack {from}.");
-            Param.Row? hit = _behaviors.Int(source, "refType") == 0 ? _attacks.Find(_behaviors.Int(source, "refId")) : null;
-            if (hit == null)
-            {
-                throw new InvalidDataException($"attack {from} isn't a melee hit.");
-            }
-
-            Param.Row attack = _attacks.Copy(hit);
-            for (int part = 0; part < 16; part++)
-            {
-                foreach (string field in new[] { $"hit{part}_DmyPoly1", $"hit{part}_DmyPoly2" })
-                {
-                    int point = _attacks.Int(attack, field);
-                    if (point is >= 0 and < 10000)
-                    {
-                        _attacks.Set(attack, field, point + bladePoints);
-                    }
-                }
-            }
-            _attacks.Set(attack, "isDisableBothHandsAtkBonus", 1);
-
-            Param.Row behavior = _behaviors.Copy(source, RowId(judge, weapon.Variation));
-            _behaviors.Set(behavior, "variationId", weapon.Variation);
-            _behaviors.Set(behavior, "behaviorJudgeId", judge);
-            _behaviors.Set(behavior, "category", TwoHandedAttack);
-            _behaviors.Set(behavior, "refId", attack.ID);
-            weapon.Behaviors[judge] = behavior;
-            return $"copied from {from} ({words[1]})";
-        }
-
-        // Attack 5100 + a normal attack's number. The game's own 5000s are extra hits too: they are the wind of the
-        // Serpent-Hunter, the only weapon with rows from 5100 up.
-        private const int ExtraHits = 5100;
-        private static readonly string[] NotOnExtraHits =
-        {
-            "atkStamCorrection", "atkStam", StancePercent, StanceFlat, "statusAilmentAtkPowerCorrectRate",
-            "statusAilmentAtkPowerCorrectRate_byPoint", "hitStopTime", "knockbackDist",
-        };
-
-        private string AddExtraHits(Weapon weapon, List<int> judges, string change)
-        {
-            (bool percent, double share) = ParseChange(change);
-            if (percent || change[0] != '=' || share <= 0)
-            {
-                throw new InvalidDataException($"'{change}' isn't the size of an extra hit (like =82: 82% of the attack's motion value).");
-            }
-
-            TakeVariation(weapon);
-            int count = 0;
-            foreach (int judge in judges.Where(judge => judge < 900)) // the 900s are backstabs and the like
-            {
-                Param.Row? source = Lookup(weapon, judge);
-                if (source == null || _behaviors.Int(source, "refType") != 0
-                    || _attacks.Find(_behaviors.Int(source, "refId")) is not { } hit)
-                {
-                    continue; // not a melee hit
-                }
-
-                Param.Row attack = _attacks.Copy(hit);
-                foreach (string field in MotionValues)
-                {
-                    _attacks.Set(attack, field, _attacks.Number(hit, field) * share / 100);
-                }
-                foreach (string field in NotOnExtraHits)
-                {
-                    _attacks.Set(attack, field, 0);
-                }
-                for (int slot = 0; slot < 5; slot++)
-                {
-                    _attacks.Set(attack, $"spEffectId{slot}", -1);
-                }
-                _attacks.Set(attack, "disableHitSpEffect", 1);
-
-                Param.Row behavior = _behaviors.Copy(source, RowId(ExtraHits + judge, weapon.Variation));
-                _behaviors.Set(behavior, "variationId", weapon.Variation);
-                _behaviors.Set(behavior, "stamina", 0);
-                _behaviors.Set(behavior, "refId", attack.ID);
-                count++;
-            }
-            return count > 0
-                ? $"a second hit with {share:0.##}% of the motion value for {count} attacks"
-                : throw new InvalidDataException("none of these attacks is a melee hit.");
         }
 
         // Gives the weapon a behavior variation no other weapon uses, with everything its old one had. It stays in the

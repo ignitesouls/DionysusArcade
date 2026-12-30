@@ -5,12 +5,6 @@ SpEffectParam,87000000,,bloodAttackPower,100
 SpEffectParam,87000001,"[Ignite 2v2] Beast Claw - Bleed 84 (Cold, Poison, Occult)",(new row),
 SpEffectParam,87000001,,(copy from),6406
 SpEffectParam,87000001,,bloodAttackPower,84
-SpEffectParam,87000002,[Ignite 2v2] Hoslow's Petal Whip - Bleed 100,(new row),
-SpEffectParam,87000002,,(copy from),6411
-SpEffectParam,87000002,,bloodAttackPower,100
-SpEffectParam,87000003,"[Ignite 2v2] Hoslow's Petal Whip - Bleed 91 (Cold, Poison, Occult)",(new row),
-SpEffectParam,87000003,,(copy from),6410
-SpEffectParam,87000003,,bloodAttackPower,91
 SpEffectParam,87000010,[Ignite 2v2] Star-Lined Sword - Frost 70,(new row),
 SpEffectParam,87000010,,(copy from),6705
 SpEffectParam,87000010,,freezeAttackPower,70
@@ -54,6 +48,13 @@ SpEffectParam,87000040,,spCategory,0
 SpEffectParam,87000040,,stateInfo,0
 SpEffectParam,87000040,,isContractSpEffectLife,0
 SpEffectParam,87000040,,eraseOnBonfireRecover,0
+SpEffectParam,87000041,[Ignite 2v2] Idus Sword - Applies the Deflecting Hardtear again every 5 s,(new row),
+SpEffectParam,87000041,,(copy from),20511070
+SpEffectParam,87000041,,iconId,-1
+SpEffectParam,87000041,,eraseOnBonfireRecover,0
+SpEffectParam,87000041,,isContractSpEffectLife,0
+SpEffectParam,87000041,,effectTargetOpposeTarget,0
+SpEffectParam,87000041,,effectTargetFriendlyTarget,0
 SpEffectParam,87000050,[Ignite 2v2] Deadly Poison Perfume Bottle - Takes 15% more damage while poisoned,(new row),
 SpEffectParam,87000050,,(copy from),20001044
 SpEffectParam,87000050,,effectEndurance,90
@@ -88,19 +89,19 @@ SpEffectParam,87000076,,invocationConditionsStateChange1,181
 SpEffectParam,87000080,[Ignite 2v2] Rellana's Twin Blades - If in the right hand,(new row),
 SpEffectParam,87000080,,(copy from),1626
 SpEffectParam,87000080,,cycleOccurrenceSpEffectId,87000081
-SpEffectParam,87000081,[Ignite 2v2] Rellana's Twin Blades - 60 magic and 60 fire (right hand),(new row),
+SpEffectParam,87000081,[Ignite 2v2] Rellana's Twin Blades - 90 magic and 90 fire (right hand),(new row),
 SpEffectParam,87000081,,(copy from),3170
-SpEffectParam,87000081,,magicAttackPower,60
-SpEffectParam,87000081,,fireAttackPower,60
+SpEffectParam,87000081,,magicAttackPower,90
+SpEffectParam,87000081,,fireAttackPower,90
 SpEffectParam,87000081,,vfxId,87000080
 SpEffectParam,87000081,,vfxId1,87000081
 SpEffectParam,87000082,[Ignite 2v2] Rellana's Twin Blades - If in the left hand,(new row),
 SpEffectParam,87000082,,(copy from),1628
 SpEffectParam,87000082,,cycleOccurrenceSpEffectId,87000083
-SpEffectParam,87000083,[Ignite 2v2] Rellana's Twin Blades - 60 magic and 60 fire (left hand),(new row),
+SpEffectParam,87000083,[Ignite 2v2] Rellana's Twin Blades - 90 magic and 90 fire (left hand),(new row),
 SpEffectParam,87000083,,(copy from),3172
-SpEffectParam,87000083,,magicAttackPower,60
-SpEffectParam,87000083,,fireAttackPower,60
+SpEffectParam,87000083,,magicAttackPower,90
+SpEffectParam,87000083,,fireAttackPower,90
 SpEffectParam,87000083,,vfxId,87000082
 SpEffectParam,87000083,,vfxId1,87000083
 SpEffectVfxParam,87000080,[Ignite 2v2] Rellana's Twin Blades - Royal Magic Grease on the first blade (right hand),(new row),
@@ -557,19 +558,56 @@ SpEffectParam,87000320,,(copy from),5151200
 SpEffectParam,87000320,,changeHpRate,0
 SpEffectParam,87000320,,soul,1500
 SpEffectParam,87000320,,spCategory,10
+SpEffectParam,87000330,[Ignite 2v2] Grafted Dragon - Lacerating Crossed-Tree,(new row),
+SpEffectParam,87000330,,(copy from),20381400
+SpEffectParam,87000340,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: in the stance,(new row),
+SpEffectParam,87000340,,(copy from),20382205
+SpEffectParam,87000340,,stateInfo,179
+SpEffectParam,87000340,,invocationConditionsStateChange1,0
+SpEffectParam,87000341,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: stance held for a second,(new row),
+SpEffectParam,87000341,,(copy from),20382201
+SpEffectParam,87000341,,replaceSpEffectId,87000342
+SpEffectParam,87000341,,invocationConditionsStateChange1,179
+SpEffectParam,87000342,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: while the stance goes on,(new row),
+SpEffectParam,87000342,,(copy from),20382202
+SpEffectParam,87000342,,cycleOccurrenceSpEffectId,87000343
+SpEffectParam,87000342,,invocationConditionsStateChange1,179
+SpEffectParam,87000343,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: stronger,(new row),
+SpEffectParam,87000343,,(copy from),20382203
+SpEffectParam,87000343,,replaceSpEffectId,87000344
+SpEffectParam,87000343,,invocationConditionsStateChange1,179
+SpEffectParam,87000343,,atkPlayerDmgCorrectRate_Physics,1.1
+SpEffectParam,87000343,,atkPlayerDmgCorrectRate_Magic,1.1
+SpEffectParam,87000343,,atkPlayerDmgCorrectRate_Fire,1.1
+SpEffectParam,87000343,,atkPlayerDmgCorrectRate_Thunder,1.1
+SpEffectParam,87000343,,atkPlayerDmgCorrectRate_Dark,1.1
+SpEffectParam,87000343,,atkEnemyDmgCorrectRate_Physics,1.1
+SpEffectParam,87000343,,atkEnemyDmgCorrectRate_Magic,1.1
+SpEffectParam,87000343,,atkEnemyDmgCorrectRate_Fire,1.1
+SpEffectParam,87000343,,atkEnemyDmgCorrectRate_Thunder,1.1
+SpEffectParam,87000343,,atkEnemyDmgCorrectRate_Dark,1.1
+SpEffectParam,87000344,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: still stronger during the attack,(new row),
+SpEffectParam,87000344,,(copy from),20382204
+SpEffectParam,87000344,,invocationConditionsStateChange1,182
+SpEffectParam,87000344,,atkPlayerDmgCorrectRate_Physics,1.1
+SpEffectParam,87000344,,atkPlayerDmgCorrectRate_Magic,1.1
+SpEffectParam,87000344,,atkPlayerDmgCorrectRate_Fire,1.1
+SpEffectParam,87000344,,atkPlayerDmgCorrectRate_Thunder,1.1
+SpEffectParam,87000344,,atkPlayerDmgCorrectRate_Dark,1.1
+SpEffectParam,87000344,,atkEnemyDmgCorrectRate_Physics,1.1
+SpEffectParam,87000344,,atkEnemyDmgCorrectRate_Magic,1.1
+SpEffectParam,87000344,,atkEnemyDmgCorrectRate_Fire,1.1
+SpEffectParam,87000344,,atkEnemyDmgCorrectRate_Thunder,1.1
+SpEffectParam,87000344,,atkEnemyDmgCorrectRate_Dark,1.1
+SpEffectParam,87000345,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: attack from the stance,(new row),
+SpEffectParam,87000345,,(copy from),20382206
+SpEffectParam,87000345,,stateInfo,182
+SpEffectParam,87000345,,invocationConditionsStateChange1,0
 SpEffectParam,20001041,,changeHpRate,10
 SpEffectParam,20001045,,changeHpRate,10
 SwordArtsParam,1181,,(copy from),501
 SwordArtsParam,1181,,(row name),[Ignite 2v2] Hoarfrost Stomp - Icerind Hatchet's own
 SwordArtsParam,1181,,swordArtsTypeNew,181
-WepAbsorpPosParam,1043,[Ignite 2v2] Paired whips,(new row),
-WepAbsorpPosParam,1043,,(copy from),101
-WepAbsorpPosParam,1043,,rightHang_0,2051
-WepAbsorpPosParam,1043,,leftHang_0,2052
-WepAbsorpPosParam,1043,,right_1,2052
-WepAbsorpPosParam,1043,,left_1,2051
-WepAbsorpPosParam,1043,,rightHang_1,2052
-WepAbsorpPosParam,1043,,leftHang_1,2051
 BehaviorParam_PC,300202900,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
 BehaviorParam_PC,300202900,,(copy from),300107900
 BehaviorParam_PC,300202900,,variationId,202

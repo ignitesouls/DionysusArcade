@@ -10,8 +10,9 @@ namespace Dionysus.Core.Randomization;
 
 // One row of a patch set's starting_weapons.csv. Id is the weapon's base ID (no upgrade level or affinity).
 // List "replace": a starting class holding this weapon gets another one instead.
-// List "class pool": what the starting classes get. Without any, they get "pool" weapons.
-// List "pool": what Roundtable Hold gets (RoundtableWeapons).
+// List "class pool": what the starting classes get, and what Brother Corhyn and the Twin Maiden Husks sell instead of a
+// "replace" weapon (RoundtableWeapons). Without any, they get "pool" weapons.
+// List "pool": what the rest of Roundtable Hold gets.
 // List "base only": like "replace", but only for Roundtable Hold; starting classes may have it.
 public sealed record StartingWeaponRow(int Id, string Name, string List);
 

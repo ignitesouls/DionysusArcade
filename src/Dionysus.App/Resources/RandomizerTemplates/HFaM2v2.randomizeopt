@@ -1136,18 +1136,12 @@ ItemPreset: >+
       ID: goods:2001600
     - Name: Smithing Stone [8]
       ID: goods:10107
-    - Name: Smithing Stone [7]
-      ID: goods:10106
-    - Name: Smithing Stone [6]
-      ID: goods:10105
     - Name: Somber Smithing Stone [9]
       ID: goods:10200
-    - Name: Somber Smithing Stone [8]
-      ID: goods:10167
-    - Name: Somber Smithing Stone [7]
-      ID: goods:10166
-    - Name: Somber Smithing Stone [6]
-      ID: goods:10165
+    - Name: Ancient Dragon Smithing Stone
+      ID: goods:10140
+    - Name: Somber Ancient Dragon Smithing Stone
+      ID: goods:10168
     Requires: []
     Excludes:
     - Tag: nodlc

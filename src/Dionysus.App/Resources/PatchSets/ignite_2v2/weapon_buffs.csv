@@ -1,183 +1,180 @@
 Weapon,Affinity,Part,Field,Change,Note
-Celebrant's Cleaver,,charged R2,damage,+30%,
+Celebrant's Cleaver,,charged R2,damage,+30%,"Motion values 218 and two-handed 224, from 168 and 172"
 Icerind Hatchet,,weapon,swordArtsParamId,=1181,"Its own Hoarfrost Stomp: skill 1181 in weapon_effects.csv, animations in weapon_files (a781)"
-Icerind Hatchet,,skill,FP L2,=18,
+Icerind Hatchet,,skill,FP L2,=22,10 in the game
 Icerind Hatchet,,attack 3055,atkMag,40 > 60,1.02: the ice as it spreads
 Icerind Hatchet,,attack 3055,atkMag,100 > 200,1.02: the ice breaking
 Icerind Hatchet,,attack 3055,Bullet.life,0.3 > 0.2,1.02: spreads faster
 Icerind Hatchet,,attack 3055,Bullet.dmgHitRecordLifeTime,0.5 > 0.4,1.02: sooner until the ice can hit the same enemy again
-Forked-Tongue Hatchet,,weapon,correctLuck,=50,"The same as Bloody Helice: 50, which is 90 at max level (x1.8). Bleed scales with it too"
+Forked-Tongue Hatchet,,weapon,correctLuck,=71,"Arcane 128 (B) at max level (x1.8), from none: 658 attack power with 80 Arcane and just enough of the rest. Bleed scales with it too"
+Forked-Tongue Hatchet,,weapon,correctStrength,=0,"No Strength scaling, from 50 (D)"
+Forked-Tongue Hatchet,,weapon,correctAgility,=0,"No Dexterity scaling, from 68 (C)"
 Forked-Tongue Hatchet,,weapon,attackElementCorrectId,=10013,"Lets Arcane add to its physical damage, as on Reduvia"
-Stormhawk Axe,,weapon,correctStrength,=73,"Str 131 at max, as a Heavy Messmer Soldier's Axe"
-Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,Rosus' Axe
-Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,Rosus' Axe has 72 magic
-Death Knight's Twin Axes,,weapon,correctStrength,=50,
-Death Knight's Twin Axes,,weapon,correctFaith,=45,Rosus' Axe's Int
-Death Knight's Twin Axes,,attack 200;205;210;215;220;225;230;235;236,stance,+50%,"The paired light chain, both axes"
-Death Knight's Twin Axes,,skill,damage,+50%,
+Stormhawk Axe,,attack 3905,motion value,57 > 97,"The storm around the axe swings, as before patch 1.12 (Shadow of the Erdtree), which is all that patch changed in the skill's damage. First input"
+Stormhawk Axe,,attack 3906,motion value,62 > 102,
+Stormhawk Axe,,attack 3907,motion value,70 > 110,
+Stormhawk Axe,,attack 3920,motion value,72 > 112,Second input
+Stormhawk Axe,,attack 3921,motion value,77 > 115,
+Stormhawk Axe,,attack 3935,motion value,79 > 117,Third input
+Stormhawk Axe,,attack 3936,motion value,81 > 120,
+Death Knight's Twin Axes,,weapon,attackBasePhysics,=112,"Physical 274 at max level, from 247: Rosus' Axe"
+Death Knight's Twin Axes,,weapon,attackBaseThunder,=72,"Lightning 176 at max level, from 159: Rosus' Axe has 72 magic"
+Death Knight's Twin Axes,,weapon,correctStrength,=55.6,"Strength 100 (B) at max level (x1.8), from 76 (C)"
+Death Knight's Twin Axes,,weapon,correctFaith,=55.6,"Faith 100 (B) at max level, from 63 (C)"
+Death Knight's Twin Axes,,skill,damage,+50%,150% of the original damage
+Death Knight's Twin Axes,,attack 7311;7312;7313;7314;7315;7316,stance,=6.17,"The heavy follow-up, six hits: 37 in all, from 30"
 Beast Claw,,weapon,swap effect,6400 > 87000000,Bleed 45 to 100
 Beast Claw,,weapon,swap effect,6406 > 87000001,"Cold, Poison, Occult: bleed 38 to 84"
 Beast Claw,,weapon,swap effect,107500 > 107700,Cold: Watchdog's Greatsword's frost
 Beast Claw,,weapon,swap effect,106000 > 106200,Poison: Watchdog's Greatsword's poison
 Beast Claw,,weapon,swap effect,105050 > 105250,Blood: Watchdog's Greatsword's bleed
-Red Bear's Claw,,skill,damage,+50%,
-Morgott's Cursed Sword,,weapon,attackBasePhysics,=141,Bloodhound's Fang
-Morgott's Cursed Sword,,weapon,correctLuck,=41,Bloodhound's Fang's Str
-Black Knife,,,,,"Black Flame Blade for 25 s after the skill: in weapon_files (a836) and weapon_effects.csv (87000020 to 87000023)"
-Thiollier's Hidden Needle,,skill,FP L2,=9,
-Thiollier's Hidden Needle,,skill,stance,=18,
-Thiollier's Hidden Needle,,skill,motion value,=187,"Impaling Thrust. Sleeping enemies take 10% of their HP + 300 on top (weapon_effects.csv: 20001041, 20001045)"
-Grafted Dragon,,skill,damage,+50%,"Starting value, towards Devonia's Vortex"
-Grafted Dragon,,skill,stance,+100%,"Starting value, towards Devonia's Vortex"
+Red Bear's Claw,,skill,damage,+30%,130% of the original damage
+Morgott's Cursed Sword,,weapon,attackBasePhysics,=141,"Physical 345 at max level, from 294: Bloodhound's Fang"
+Morgott's Cursed Sword,,weapon,correctLuck,=41,"Arcane 74 (C) at max level, from 54 (D): Bloodhound's Fang's Str"
+Black Knife,,,,,Black Flame Blade for 25 s after the skill: in weapon_files (a836) and weapon_effects.csv (87000020 to 87000023)
+Thiollier's Hidden Needle,,skill,stance,=20,"From 15. Sleeping enemies take 10% of their HP + 300 on top (weapon_effects.csv: 20001041, 20001045)"
+Thiollier's Hidden Needle,,attack 305;308;315;318,stance,=15,"Paired charged heavy attack, two hits: 30 in all, from 15. As much as with one hand"
+Grafted Dragon,,weapon,correctStrength,=55.6,"Strength 100 (B) at max level (x1.8), from 72 (C)"
+Grafted Dragon,,weapon,correctFaith,=55.6,"Faith 100 (B) at max level, from 54 (D)"
+Grafted Dragon,,weapon,add effect,20511042,The Oil-Soaked Tear's oil: the enemy takes 20% more fire damage for 30 s or until fire hits it
+Grafted Dragon,,weapon,residentSpEffectId1,=87000330,Lacerating Crossed-Tree: running attacks do 15% more damage. Stacks with the talisman
 Golem Fist,,attack 105;115,stamina cost,=18,"Costs what Star Fist's does (20), as Golem Fist's stamina rate is 1.27 and Star Fist's 1.145"
 Golem Fist,,attack 305,stamina cost,=0,"Two-handed, both the stones (305) and the fist (307) cost 21"
 Golem Fist,,attack 307,stamina cost,=18,Two-handed: 42 in all to 18
 Golem Fist,,attack 315;318,stamina cost,=9,"The second one two-handed, one fist each: 36 in all to 18"
-Veteran's Prosthesis,,skill,FP L2,=5,The follow-up is free in vanilla too
-Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, as Bloodhound's Finesse"
-Veteran's Prosthesis,,attack 3900;3910,stance,=15,The follow-up already does 25
-Veteran's Prosthesis,,skill,damage,+50%,"All of it, on top of the first kick's 195"
-Veteran's Prosthesis,,weapon,damage,+10%,
-Golden Order Flail,,normal attacks,extra hit,=100,"Sweet spot does twice the damage it did: a second hit just like the first at the same time, which the flail animations (a34) play during it. A weaker one does much less, as the target's defense takes more off it"
-Golden Order Flail,,skill,FP L2,=8,
-Golden Order Flail,,weapon,staminaGuardDef,=69,"Guard boost and block percentages of the Erdtree Greatshield, the holy one"
-Golden Order Flail,,weapon,physGuardCutRate,=100,
-Golden Order Flail,,weapon,magGuardCutRate,=66,
-Golden Order Flail,,weapon,fireGuardCutRate,=49,
-Golden Order Flail,,weapon,thunGuardCutRate,=45,
-Golden Order Flail,,weapon,darkGuardCutRate,=76,
-Golden Order Flail,,attack 3960,motion value,=450,Tier 1
-Golden Order Flail,,attack 3960,stance,=30,Tier 1
-Golden Order Flail,,attack 3930,motion value,=600,Tier 2
-Golden Order Flail,,attack 3930,stance,=35,Tier 2
-Golden Order Flail,,attack 3900,motion value,=900,Tier 3
-Golden Order Flail,,attack 3900,stance,=40,Tier 3
+Veteran's Prosthesis,,skill,FP L2,=5,10 in the game. The follow-up is free there too
+Veteran's Prosthesis,,attack 3900;3910,motion value,=195,"The first kick, from 178: as Bloodhound's Finesse"
+Veteran's Prosthesis,,attack 3900;3910,stance,=15,From 10. The follow-up already does 25
+Veteran's Prosthesis,,skill,damage,+50%,"150% of the original damage, and the first kick, set to 195 before this, 165%"
+Veteran's Prosthesis,,weapon,damage,+10%,"At max level: physical 223, from 203, and lightning 142, from 130"
+Veteran's Prosthesis,,attack 305;308;315;318,stance,=15,"Paired charged heavy attack, two hits: 30 in all, from 15. As much as with one hand"
+Spear of the Impaler,,weapon,attackBasePhysics,=94,"Physical 230 at max level, from 208"
 Spear of the Impaler,,attack 100,motion value,42 > 92,"Past about 14 m, where a throw weakens: Spectral Lance's damage. Closer it's 111, already more than that"
 Spear of the Impaler,,attack 300,motion value,44 > 96,The same two-handed
-Spear of the Impaler,,attack 100;300,stance,=15,
-Spear of the Impaler,,attack 105;305,damage,+15%,"As Ice Spear's projectile, without its thrust"
-Spear of the Impaler,,attack 105;305,stance,=38,
+Spear of the Impaler,,attack 100;300,stance,=15,"Thrown, from 5.5 and 6"
+Spear of the Impaler,,attack 105;305,stance,=38,"Thrown charged, from 8.25 and 8.8"
 Spear of the Impaler,,attack 100;110,stamina cost,=23,"Costs what a greatsword's does (25), as this spear's stamina rate is 1.105"
 Spear of the Impaler,,attack 300;310,stamina cost,=27,"Two-handed: 30, as a greatsword"
-Spear of the Impaler,,attack 105;115,stamina cost,=32,"Charged: 35, as a greatsword"
-Spear of the Impaler,,attack 305;315,stamina cost,=36,"Charged, two-handed: 40, as a greatsword"
-Serpent-Hunter,,attack 5900,motion value,=312,"The skill's wind hits, on in Rykard's fight (state 187) and now during the skill (a788). A target takes the wind hit or the normal one (5950), so they do the same"
+Spear of the Impaler,,attack 105;115,stamina cost,=32,"Charged: 35, 5% less than Iron Greatsword's 38 (this spear's stamina rate is 1.105)"
+Spear of the Impaler,,attack 305;315,stamina cost,=37,"Charged, two-handed: 41, 5% less than Iron Greatsword's 43"
+Spear of the Impaler,,attack 105;305,damage,+15%,"Motion values 148 and 152, from 129 and 132: as Ice Spear's projectile, without its thrust"
+Spear of the Impaler,,attack 100;105;300;305,Bullet.damageDamp,100 > 30,"Thrown, tapped and charged: how fast a throw weakens as it flies, as fast as Spectral Lance now. One line per kind of damage"
+Spear of the Impaler,,attack 100;105;300;305,Bullet.spelDamageDamp,100 > 30,
+Spear of the Impaler,,attack 100;105;300;305,Bullet.fireDamageDamp,100 > 30,
+Spear of the Impaler,,attack 100;105;300;305,Bullet.thunderDamageDamp,100 > 30,
+Spear of the Impaler,,attack 100;105;300;305,Bullet.darkDamageDamp,100 > 30,
+Spear of the Impaler,,attack 100;105;300;305,Bullet.staminaDamp,100 > 30,
+Spear of the Impaler,,attack 100;105;300;305,Bullet.knockbackDamp,100 > 30,
+Serpent-Hunter,,attack 5900,motion value,=312,"The skill's wind hits, on in Rykard's fight (state 187) and now during the skill (a788). A target takes the wind hit or the normal one (5950), so they do the same damage"
 Serpent-Hunter,,attack 5900,atkPhys,=100,As 5950
-Serpent-Hunter,,attack 5900,stance,=49.5,As 5950
+Serpent-Hunter,,attack 5900,stance,=7,"The wind's own, for one thrust. The spear's (5950) stays 49.5"
 Serpent-Hunter,,attack 5901,motion value,=330,"The second thrust, as 5951"
 Serpent-Hunter,,attack 5901,atkPhys,=230,As 5951
-Serpent-Hunter,,attack 5901,stance,=33,As 5951
-Mohgwyn's Sacred Spear,,attack 3905;3906;3907;3915;3916;3917;3925;3926;3927,stance,+200%,"21 to 63. Lion's Claw's super armor and Bloodflame Blade are in weapon_files (a834)"
+Serpent-Hunter,,attack 5901,stance,=7,The second thrust's wind. The spear's (5951) stays 33
+Mohgwyn's Sacred Spear,,weapon,attackBasePhysics,=106,"Physical 260 at max level, from 235. Lion's Claw's super armor and Bloodflame Blade during the skill are in weapon_files (a834)"
 Mohgwyn's Sacred Spear,,weapon,reinforceTypeId,=8700,"2200 with a passive effect per upgrade level (87000100 to 87000110), so Bloodflame Blade can grow with it. See weapon_effects.csv"
 Mohgwyn's Sacred Spear,,weapon,residentSpEffectId,=87000100,
+Marais Executioner's Sword,,weapon,attackBasePhysics,=103,"Physical 252 at max level, from 230"
+Marais Executioner's Sword,,attack 100;110,motion value,=120,"Alabaster Lord's Sword's heavy attacks: one-handed, from 125 and 130"
+Marais Executioner's Sword,,attack 300;310,motion value,=138,"Two-handed, from 135"
+Marais Executioner's Sword,,attack 105;115,motion value,=175,"Charged, from 160 and 170"
+Marais Executioner's Sword,,attack 305;315,motion value,=215,"Charged, two-handed, from 175"
+Marais Executioner's Sword,,attack 100;110;300;310,stance,=13.75,"From 13.2, two-handed 14.5"
+Marais Executioner's Sword,,attack 105;305,stance,=33,"Charged, first hit: from 33, two-handed 36.3"
+Marais Executioner's Sword,,attack 115;315,stance,=44,"Charged, second hit: from 33, two-handed 36.3"
+Marais Executioner's Sword,,attack 100;110;300;310,atkStamCorrection,=200,"How much stamina it takes from a guard, from 140 to 220"
+Marais Executioner's Sword,,attack 105;115;305;315,atkStamCorrection,=300,From 200 to 300. Their stamina cost is still Marais' own (25 to 43); Alabaster's is 10 and 20
 Marais Executioner's Sword,,weapon,residentSpEffectId,=87000075,"Hyperarmor for the whole skill: turns on 87000076, which the skill's animations (a812) apply"
-Marais Executioner's Sword,,skill,FP L2,=8,
-Marais Executioner's Sword,,skill,stance,+13.9%,36 to 41
-Monk's Flamemace,,charged R2,damage,+30%,
-Monk's Flamemace,Fire,weapon,correctStrength,=57,120 at max
-Monk's Flamemace,Flame Art,weapon,correctFaith,=52,120 at max
-Dryleaf Arts,,normal attacks,damage,+22%,Backhand Blade's base damage over this one's; everything except the skill
+Marais Executioner's Sword,,skill,stance,+2.43%,"40 in all when every hit lands, from 39"
+Monk's Flamemace,,charged R2,damage,+30%,"Motion values 215 to 228, from 165 to 175"
+Monk's Flamemace,Fire,weapon,correctStrength,=57,"Strength 120 (B) at max level, from 71 (C)"
+Monk's Flamemace,Flame Art,weapon,correctFaith,=52,"Faith 120 (B) at max level, from 76 (C)"
+Dryleaf Arts,,normal attacks,damage,+22%,"The first punch's motion value goes from 100 to 122, and so on: Backhand Blade's base damage over this one's. Everything except the skill"
 Dryleaf Arts,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
-Dane's Footwork,,normal attacks,damage,+22%,Backhand Blade's base damage over this one's; everything except the skill
+Dane's Footwork,,normal attacks,damage,+22%,"The first punch's motion value goes from 100 to 122, and so on: Backhand Blade's base damage over this one's. Everything except the skill"
 Dane's Footwork,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
-Dane's Footwork,,weapon,ash of war,=200000,"Dryleaf Whirlwind. Dryleaf Arts already come with Palm Blast"
+Dane's Footwork,,weapon,ash of war,=200000,Dryleaf Whirlwind. Dryleaf Arts already come with Palm Blast
 Rivers of Blood,,,,,"As in patch 1.03: its values are in ParamPatches/ignite_2v2.csv, its skill's animations in weapon_files (a777)"
 Star-Lined Sword,,weapon,add effect,87000010,Frost 70
 Star-Lined Sword,,weapon,spEffectMsgId1,=6601,Shows the frost in the menu
-Star-Lined Sword,,skill,stance,+50%,
-Rellana's Twin Blades,,skill,FP L2,=5,"The buff from holding the stance is in weapon_files (a918) and weapon_effects.csv (87000080 to 87000083)"
-Rellana's Twin Blades,,skill,FP R1,=5,
-Rellana's Twin Blades,,skill,FP R2,=5,
+Star-Lined Sword,,skill,stance,+50%,"5 to 7.5 for the first hit, 12.5 to 18.75 for the last"
+Rellana's Twin Blades,,weapon,correctStrength,=12,"At max level (x1.8): Strength 22 (E), from 67 (C)"
+Rellana's Twin Blades,,weapon,correctAgility,=54.5,"Dexterity 98 (B), from 67 (C)"
+Rellana's Twin Blades,,weapon,correctMagic,=12,"Intelligence 22 (E), from 61 (C)"
+Rellana's Twin Blades,,weapon,correctFaith,=12,"Faith 22 (E), from 61 (C)"
+Rellana's Twin Blades,,skill,FP L2,=5,"The buff from holding the stance, 90 magic and 90 fire damage for 60 s, is in weapon_files (a918) and weapon_effects.csv (87000080 to 87000083)"
+Rellana's Twin Blades,,skill,FP R1,=5,10 in the game
+Rellana's Twin Blades,,skill,FP R2,=5,25 in the game
 Milady,,weapon,ash of war,=412000,Wing Stance
-Leda's Sword,,attack 6500,stance,=17,The chop
+Leda's Sword,,attack 6500,stance,=17,"The chop, from 8.25"
 Leda's Sword,,attack 6502;6503;6504;6505;6506,stance,=2.2,Ten needles: 22
 Leda's Sword,,attack 6502,Bullet.spEffectIDForShooter,=20501430,Firing the needles applies Golden Grease
 Idus Sword,,weapon,residentSpEffectId,=87000040,"Twiggy Cracked Tear's glow, look only"
 Idus Sword,,weapon,residentSpEffectId1,=102000,Deflecting Hardtear while equipped
+Idus Sword,,weapon,residentSpEffectId2,=87000041,"Applies that effect again every 5 s, as it only lasts 5 minutes and resting at a grace removes it"
 Firespark Perfume Bottle,,weapon,ash of war,=405000,Rolling Sparks
 Firespark Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
-Firespark Perfume Bottle,,skill,FP L2,=7,
-Firespark Perfume Bottle,,skill,damage,+65%,"+50%, and 10% on top"
-Firespark Perfume Bottle,,skill,stance,+150%,"Twice what +25% was"
-Firespark Perfume Bottle,,weapon,attackBaseFire,=124,+5%
+Firespark Perfume Bottle,,skill,FP L2,=7,14 in the game
+Firespark Perfume Bottle,,skill,damage,+48.5%,149% of the original damage: 90% of what it was with +65%
+Firespark Perfume Bottle,,skill,stance,+150%,2.5 times the original
+Firespark Perfume Bottle,,weapon,correctAgility,=93.4,"Dexterity 140 (A) at max level (x1.5), from 120 (B). Fire damage is the game's, 289"
 Chilling Perfume Bottle,,weapon,ash of war,=404000,Wall of Sparks
 Chilling Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
-Chilling Perfume Bottle,,skill,FP L2,=7,
-Chilling Perfume Bottle,,skill,damage,+65%,"+50%, and 10% on top"
-Chilling Perfume Bottle,,skill,stance,+200%,Three times as much
-Chilling Perfume Bottle,,weapon,attackBaseMagic,=136,"+10%, and 10% on top"
-Chilling Perfume Bottle,,weapon,correctMagic,=83.4,"150 at max level (x1.8), from 72"
+Chilling Perfume Bottle,,skill,FP L2,=7,16 in the game
+Chilling Perfume Bottle,,skill,damage,+32%,132% of the original damage: 80% of what it was with +65%
+Chilling Perfume Bottle,,skill,stance,+200%,3 times the original
+Chilling Perfume Bottle,,weapon,attackBaseMagic,=118,"Magic 289 at max level, from 274"
+Chilling Perfume Bottle,,weapon,correctAgility,=80,"Dexterity 120 (B) at max level (x1.5), from 60 (C)"
+Chilling Perfume Bottle,,weapon,correctMagic,=44.5,"Intelligence 80 (C) at max level (x1.8), from 72 (C)"
 Frenzyflame Perfume Bottle,,weapon,ash of war,=404000,Wall of Sparks
 Frenzyflame Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
-Frenzyflame Perfume Bottle,,skill,FP L2,=7,
-Frenzyflame Perfume Bottle,,skill,damage,+65%,"+50%, and 10% on top"
-Frenzyflame Perfume Bottle,,skill,stance,+200%,Three times as much
-Frenzyflame Perfume Bottle,,weapon,attackBaseFire,=143,"A little over Chilling, as its status does less"
-Frenzyflame Perfume Bottle,,weapon,correctFaith,=83.4,"150 at max level (x1.8), from 32"
+Frenzyflame Perfume Bottle,,skill,FP L2,=7,16 in the game
+Frenzyflame Perfume Bottle,,skill,damage,+32%,132% of the original damage: 80% of what it was with +65%
+Frenzyflame Perfume Bottle,,skill,stance,+200%,3 times the original
+Frenzyflame Perfume Bottle,,weapon,attackBaseFire,=118,"Fire 289 at max level, from 274"
+Frenzyflame Perfume Bottle,,weapon,correctAgility,=46.7,"Dexterity 70 (C) at max level (x1.5), from 60 (C)"
+Frenzyflame Perfume Bottle,,weapon,correctFaith,=66.7,"Faith 120 (B) at max level (x1.8), from 32 (D)"
 Lightning Perfume Bottle,,weapon,ash of war,=405000,Rolling Sparks
 Lightning Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
-Lightning Perfume Bottle,,skill,FP L2,=7,
-Lightning Perfume Bottle,,skill,damage,+65%,"+50%, and 10% on top"
-Lightning Perfume Bottle,,skill,stance,+150%,"Twice what +25% was"
-Lightning Perfume Bottle,,weapon,attackBaseThunder,=136,"+5%, and 10% on top"
-Lightning Perfume Bottle,,weapon,correctAgility,=48,"72 at max level (x1.5), from 60"
+Lightning Perfume Bottle,,skill,FP L2,=7,14 in the game
+Lightning Perfume Bottle,,skill,damage,+48.5%,149% of the original damage: 90% of what it was with +65%
+Lightning Perfume Bottle,,skill,stance,+150%,2.5 times the original
+Lightning Perfume Bottle,,weapon,correctAgility,=46.7,"Dexterity 70 (C) at max level (x1.5), from 60 (C). Lightning damage is the game's, 289"
+Lightning Perfume Bottle,,weapon,correctFaith,=72.3,"Faith 130 (B) at max level (x1.8), from 72 (C)"
 Deadly Poison Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Deadly Poison Perfume Bottle,,weapon,add effect,87000050,An enemy it hits takes 15% more damage for as long as it's poisoned
-Deadly Poison Perfume Bottle,,weapon,attackBasePhysics,=122,"300 at max level (x2.45), from 240. It is the only one without an ash of war for damage"
-Deadly Poison Perfume Bottle,,weapon,correctAgility,=77.8,"140 at max level (x1.8), from 72"
-Halo Scythe,,weapon,saWeaponDamage,=5.5,A greatsword's
-Halo Scythe,,R2,stance,+20%,A greatsword's
-Halo Scythe,,attack 3900;3910;3920,motion value,=100,"The skill's own swings, from 55. The rings stay"
-Halo Scythe,,attack 3900;3910;3920,stance,+100%,
-Obsidian Lamina,,weapon,attackBasePhysics,=155,Rakshasa's Great Katana
-Obsidian Lamina,,weapon,saWeaponDamage,=5.5,A greatsword's
-Obsidian Lamina,,R2,stance,+20%,A greatsword's
-Sword of Night and Flame,,attack 3905,atkMagCorrection,=250,"1.02: the beam's first burst, 0 now"
-Sword of Night and Flame,,attack 3906;3907,atkMagCorrection,=200,1.02: 162 now
-Sword of Night and Flame,,attack 3908,atkMagCorrection,=230,1.02: 194 now
-Sword of Night and Flame,,attack 3909,atkMagCorrection,=350,1.02: 108 now
-Sword of Night and Flame,,attack 3925;3926,atkFireCorrection,=900,1.02: 800 now
-Coded Sword,,attack 3900,stance,=39,
-Coded Sword,,weapon,throwAtkRate,=40,Critical 140
-Cleanrot Knight's Sword,,weapon,damage,+14%,Warped Axe's base damage
-Cleanrot Knight's Sword,,weapon,scaling,+13%,"Warped Axe's total scaling, still split over Str and Dex"
-Cleanrot Knight's Sword,,charged R2,damage,+11%,Warped Axe's
-Black Steel Twinblade,,weapon,damage,+27%,"Base 145 to 184, Euporia's total"
+Deadly Poison Perfume Bottle,,weapon,attackBasePhysics,=129,"Physical 316 at max level (x2.45), from 240. It is the only one without an ash of war for damage"
+Deadly Poison Perfume Bottle,,weapon,correctAgility,=77.8,"Dexterity 140 (A) at max level (x1.8), from 72 (C)"
+Halo Scythe,,weapon,saWeaponDamage,=5.5,A greatsword's stance damage: from 5
+Halo Scythe,,R2,stance,+20%,"13.2 and two-handed 14.5, from 10 and 11: a greatsword's"
+Halo Scythe,,attack 3900;3910;3920,stance,=25,"The skill's own swings, from 2.75. Their damage and the rings are the game's"
+Obsidian Lamina,,weapon,attackBasePhysics,=155,"Physical 380 at max level, from 294: Rakshasa's Great Katana"
+Obsidian Lamina,,weapon,saWeaponDamage,=5.5,A greatsword's stance damage: from 5
+Obsidian Lamina,,R2,stance,+20%,"13.2 and two-handed 14.5, from 10 and 11: a greatsword's"
+Sword of Night and Flame,,,,,Rellana's Cameo at 10% (the talisman has 45%): holding the skill's stance for a second makes the attack from it stronger. In weapon_files (a819) and weapon_effects.csv (87000340 to 87000345). Stacks with the talisman
+Cleanrot Knight's Sword,,weapon,damage,+14%,"Physical 304 at max level, from 267: Warped Axe's"
+Cleanrot Knight's Sword,,weapon,scaling,+13%,"At max level: Strength 76 (C), from 68 (C), and Dexterity 51 (D), from 45 (D). Warped Axe's total, still split over both"
+Black Steel Twinblade,,weapon,damage,+27%,"At max level: physical 348, from 274, and holy 103, from 81. Euporia's total"
 Black Steel Twinblade,,weapon,spEffectBehaviorId2,=87000030,Heals 3% + 30 per hit
 Black Steel Twinblade,,weapon,residentSpEffectId,=87000070,"Hyperarmor on every attack: turns on 87000071, which the twinblade animations (a24, a121) apply"
-Urumi,,charged R2,stance,=19.5,Two hits: 39 in all
-Urumi,,weapon,ash of war,=60000,Determination
+Urumi,,charged R2,stance,=20,"Two hits: 40 in all, from 14"
+Urumi,,weapon,swordArtsParamId,=600,Determination
+Urumi,,weapon,gemMountType,=0,"No other ashes of war and no affinities, as weapons with a skill of their own"
+Urumi,,weapon,disableGemAttr,=1,
+Urumi,Standard,weapon,reinforceTypeId,=600,"Lightning affinity, with the values of a Lightning Backhand Blade"
+Urumi,Standard,weapon,attackBasePhysics,=100,"At max level: physical 174, from 247"
+Urumi,Standard,weapon,attackBaseThunder,=100,and lightning 174
+Urumi,Standard,weapon,correctStrength,=10,"Strength 12 (E), from 23 (E)"
+Urumi,Standard,weapon,correctAgility,=47,"Dexterity 99 (B), from 105 (B)"
+Urumi,Standard,weapon,correctType_Thunder,=4,"As every weapon with the Lightning affinity, and the next two"
+Urumi,Standard,weapon,spAttribute,=12,
+Urumi,Standard,weapon,isEnhance,=0,Can't be coated with grease
 Urumi,,weapon,add effect,87000320,Every hit gives 1500 runes
-Hoslow's Petal Whip,,weapon,swap effect,6411 > 87000002,Bleed 55 to 100
-Hoslow's Petal Whip,,weapon,swap effect,6410 > 87000003,"Cold, Poison, Occult: bleed 50 to 91"
-Hoslow's Petal Whip,,weapon,swap effect,105050 > 105250,"Blood: the highest series, 83 to 120"
-Hoslow's Petal Whip,,weapon,isDualBlade,=1,Paired: two-handing it puts a whip in each hand
-Hoslow's Petal Whip,,weapon,spAtkcategory,=256,"The paired moveset: whip powerstance moves (a256, in weapon_files)"
-Hoslow's Petal Whip,,weapon,wepmotionBothHandId,=0,Every paired weapon has this
-Hoslow's Petal Whip,,weapon,absorpParamId,=1043,Where each whip sits in the hand and on the belt (weapon_effects.csv)
-Hoslow's Petal Whip,,attack 200,copy attack,"800, first blade",The powerstance hits, one line per whip: light chain
-Hoslow's Petal Whip,,attack 205,copy attack,"805, second blade",
-Hoslow's Petal Whip,,attack 210,copy attack,"810, first blade",
-Hoslow's Petal Whip,,attack 215,copy attack,"815, second blade",
-Hoslow's Petal Whip,,attack 220,copy attack,"820, first blade",
-Hoslow's Petal Whip,,attack 225,copy attack,"825, second blade",
-Hoslow's Petal Whip,,attack 230,copy attack,"800, first blade",4th light: the first swing again
-Hoslow's Petal Whip,,attack 235,copy attack,"805, second blade",
-Hoslow's Petal Whip,,attack 320,copy attack,"860, first blade",Running
-Hoslow's Petal Whip,,attack 322,copy attack,"865, second blade",
-Hoslow's Petal Whip,,attack 330,copy attack,"870, first blade","Rolling, crouching and backstepping (330 to 345)"
-Hoslow's Petal Whip,,attack 335,copy attack,"875, second blade",
-Hoslow's Petal Whip,,attack 340,copy attack,"880, first blade",
-Hoslow's Petal Whip,,attack 345,copy attack,"885, second blade",
-Hoslow's Petal Whip,,attack 350,copy attack,"890, first blade",Jumping
-Hoslow's Petal Whip,,attack 355,copy attack,"895, second blade",
-Hoslow's Petal Whip,,attack 200;205;210;215;220;225;230;235,stance,+100%,"The paired light chain, both whips"
-Lazuli Glintstone Sword,,weapon,correctStrength,=98,"S: 176 at max level (x1.8), and S starts at 175"
-Lazuli Glintstone Sword,,weapon,correctAgility,=98,
-Lazuli Glintstone Sword,,weapon,correctMagic,=98,
+Lazuli Glintstone Sword,,weapon,correctStrength,=89,"Strength 160 (A) at max level (x1.8), from 68 (C)"
+Lazuli Glintstone Sword,,weapon,correctAgility,=12,"Dexterity 22 (E), from 27 (D)"
+Lazuli Glintstone Sword,,weapon,correctMagic,=89,"Intelligence 160 (A), from 54 (D)"
 Lazuli Glintstone Sword,,weapon,swordArtsParamId,=1017,"Glintstone Dart, Glintstone Kris's skill, with its attacks in weapon_effects.csv (300202900 to 300202912)"
-Stone-Sheathed Sword,,weapon,attackBasePhysics,=101,"247 at +10, as a Heavy Longsword at +25"
-Stone-Sheathed Sword,,weapon,correctStrength,=75,"Str 135 at max, as a Heavy Longsword. Its Dex scaling stays"
+Stone-Sheathed Sword,,weapon,attackBasePhysics,=105,"Physical 257 at max level, from 218: as a Heavy Lordsworn's Straight Sword. That one's Strength scaling, 118 (B), is what this sword already has"
 Smithscript Dagger,,weapon,gemMountType,=0,"No ashes of war and no affinities, as weapons with a skill of their own"
 Smithscript Dagger,,weapon,disableGemAttr,=1,
 Smithscript Dagger,,weapon,swordArtsParamId,=4030,Scattershot Throw

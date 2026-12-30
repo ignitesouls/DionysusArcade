@@ -1,7 +1,7 @@
 Weapon changes that need more than params go here, one folder per weapon. Every Ignite 2v2 seed uses them. See
 WeaponFiles.cs.
 
-  <name>/package/...     copied into the package as is, e.g. hoslow_whips/package/parts/wp_a_1206.partsbnd.dcx
+  <name>/package/...     copied into the package as is, e.g. serpent_hunter/package/sfx/sfxbnd_c0000.ffxbnd.dcx
   <name>/tae/a271.tae    added to the player's animations (chr/c0000.anibnd.dcx) as TAE 271
 
 A new TAE number also has to be registered in chr/c0000.behbnd.dcx (ERClipGeneratorTool: File, Import From Anibnd).
@@ -10,12 +10,6 @@ That file goes in one folder's package/chr, shared by every weapon. Params for t
 ignite_animations/tae
   The vanilla TAEs, with only these changes. Nothing else in them is different.
 
-  a34    flails            71 animations: a second attack event over every sweet spot (action flag 42), with attack number
-                           5100 + the first one's. Only Golden Order Flail has attacks under those numbers ("extra hit"
-                           in weapon_buffs.csv), so for other flails nothing happens. The second event has an attack
-                           index of its own and -1 where many attacks have 0 (DirectionType). In vanilla that is how
-                           events look when both are meant to hit, like the two weapons of a power stance attack. With 0
-                           on both, as in Corpse Piler and Dane's Footwork, only one of them seems to
   a24    twinblades        64 animations: SpEffect 87000071 around the hits, about as long as colossal weapons have it
   a121   twinblades' own   10 animations: the same (Black Steel Twinblade and Godskin Peeler)
   a812   Marais' skill     2 animations: SpEffect 87000076, over the hyperarmor the skill already has, and free turning
@@ -25,10 +19,6 @@ ignite_animations/tae
                            Moving can cancel it from frame 52 on without an end, so nobody stays stuck after it.
                            It has patch 1.02's timing: the next stomp can start on frame 41 (now 50), and the frames
                            after the hit aren't slowed (event 608 removed). The hit itself is on frame 21 in both
-  a256   paired whips      the whip powerstance attacks (a43, 34000 to 34582) as a paired weapon's two-handed moves.
-                           a256 is a finished moveset number no weapon uses. Made the way a258 (Death Knight's Twin
-                           Axes) is made from the axes' a30: own attack IDs (200 to 355 instead of 800 to 895), R1
-                           where L1 was, and one weapon trail per whip
   a834   Mohgwyn's skill   3 animations: action flag 24 (Lion's Claw's super armor), over the same window. Where vanilla
                            applies 1626 and 1628 (+30 fire, right and left hand), it applies 87000120 to 87000130 and
                            87000140 to 87000150, one for each upgrade level
@@ -49,6 +39,10 @@ ignite_animations/tae
                            magic grease's glow (soulParamIdForWepEnchant 27). The magic row is the other hand's enchant
                            when the weapon is in the right hand (effectType 2 with 10xxx points), and a character effect
                            (effectType 0) when it is in the left. Both show in game
+  a819   Sword of Night    8 events next to those of Rellana's Cameo (20382201, 20382205 and 20382206), with our own effects:
+         and Flame's       87000340 while the stance is held, 87000341 once it has been held for a second (a819_040050,
+         stance            frames 26 to 30) and 87000345 during the attacks from it. The game's need the talisman (state
+                           503); these need nothing, as only this sword plays a819
 
 Other weapons use most of these animations too. An animation can't check which weapon is held, but an effect can: the
 buffed weapon has a passive effect that does nothing except set a state, and the effect in the animation needs that state
@@ -57,18 +51,7 @@ is enough, so "this level and this hand" takes two effects in a row (87000120 to
 The states are 180 (twinblade), 181 (Marais) and one per upgrade level of Mohgwyn's Sacred Spear (190, 191, 201, 202, 207,
 213, 221 to 224, 237). Vanilla works this way too: 102360 sets state 499, and 102368, which the player's animations apply, needs it.
 All of these effects are in weapon_effects.csv. The states are ones vanilla has numbers for but never uses. More of those:
-179, 182, 185, 253, 269, 286, 287, 291, 294, 296, 321, 333.
-
-hoslow_whips/package/parts
-  wp_a_1206 (and _l, the low detail one) is Hoslow's Petal Whip from the game, with two additions:
-
-  WP_A_1206_1.flver        the second whip, a copy of the first without the straight chain. The game uses _1 for a paired
-                           weapon's other half, and never animates it, so it always looks as it was modelled: the coil
-                           in the hand, plus the chain laid out straight that attacks normally move. The coil stays
-                           during attacks too; its hits don't depend on it
-  WP_A_1206.anibnd         a whip has animations of its own, found by the number of the attack being played, so the 38
-                           used by a256 are in there again as a256_032000 and so on, for the right whip. The ones with a
-                           4 (a256_432000, a999_400000) were meant for the second whip, and do nothing in game
+185, 253, 269, 286, 287, 291, 294, 296, 321, 333. States 179 and 182 are the Sword of Night and Flame's.
 
 serpent_hunter/package/sfx
   The wind of the Serpent-Hunter's skill (effects 450643 to 450659, 450675, 450676, and the one model of their own they

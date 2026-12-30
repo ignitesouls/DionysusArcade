@@ -148,6 +148,10 @@ public static class FeaturedClasses
     public const string OutputKey = "featured_classes";
     private const int FirstPreview = 3100;
 
+    // The character the creation screen shows for a class: one row per body type
+    internal static IEnumerable<Param.Row> PreviewsOf(Param chara, int classIndex) =>
+        new[] { FirstPreview + 2 * classIndex, FirstPreview + 2 * classIndex + 1 }.Select(id => chara[id]).OfType<Param.Row>();
+
     // The random picks are the same every time the same seed is built, and never the class that is picked already
     private static Entry[] Pick(List<Entry> list, string[] names, Random random)
     {

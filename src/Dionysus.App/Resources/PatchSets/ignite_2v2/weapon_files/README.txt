@@ -15,10 +15,11 @@ ignite_animations/tae
   a812   Marais' skill     2 animations: SpEffect 87000076, over the hyperarmor the skill already has, and free turning
                            until the last hit (action flag 7 removed there, SetTurnSpeed made longer). The Regalia of
                            Eochaid uses these too, so it gets the turning, and is kept out of the DLC
-  a781   Hatchet's skill   a copy of a710 (Hoarfrost Stomp) on a skill number vanilla doesn't use. Skill 1181 plays it.
-                           Moving can cancel it from frame 52 on without an end, so nobody stays stuck after it.
-                           It has patch 1.02's timing: the next stomp can start on frame 41 (now 50), and the frames
-                           after the hit aren't slowed (event 608 removed). The hit itself is on frame 21 in both
+  a710   Hoarfrost Stomp   2 animations: the 11 action flags that let something else start (4, 11, 16, 22, 26, 29, 31, 32, 103,
+                           104, 107) a second time, for the Icerind Hatchet only. Patch 1.02's timing: the next stomp can
+                           start 41 frames after the first (now 56). Vanilla slows frames 23 to 27 to 40% (event 608),
+                           which takes 6 frames more, so ours start 6 frames before 1.02's. Any other weapon's stomp
+                           stays as it is, unless the Hatchet is in the other hand
   a834   Mohgwyn's skill   3 animations: action flag 24 (Lion's Claw's super armor), over the same window. Where vanilla
                            applies 1626 and 1628 (+30 fire, right and left hand), it applies 87000120 to 87000130 and
                            87000140 to 87000150, one for each upgrade level
@@ -26,7 +27,9 @@ ignite_animations/tae
          skill             the blade of light is fired
   a788   Serpent-Hunter's  a788_040000 and 040010: SpEffect 87000200 or 87000201, which sets state 187 for as long as the
          skill             wind lasts. Vanilla's wind hits, sounds and visuals in there need that state, and get it in
-                           Rykard's fight. The visuals are in serpent_hunter/package
+                           Rykard's fight. The visuals are in serpent_hunter/package. The wind's two hits (5900 and
+                           5901) come 3 frames after the spear's: a target only takes the first of the two, and up close
+                           that should be the spear's, with its higher stance damage
   a914   Twin Axes' skill  a914_040010 and 040015 (heavy follow-up): action flag 24 (Lion's Claw's super armor), from the
                            start until 5 frames after the last hit, as Lion's Claw has it
   a777   Rivers of         a777_040000, 040010 and 040020: attacks 3920 to 3925 removed. Patch 1.06 added them for the
@@ -45,13 +48,20 @@ ignite_animations/tae
                            503); these need nothing, as only this sword plays a819
 
 Other weapons use most of these animations too. An animation can't check which weapon is held, but an effect can: the
-buffed weapon has a passive effect that does nothing except set a state, and the effect in the animation needs that state
-(invocationConditionsStateChange1). Without the passive it does nothing. If an effect has two such conditions, one of them
-is enough, so "this level and this hand" takes two effects in a row (87000120 to 87000130, then 87000400 to 87000410).
-The states are 180 (twinblade), 181 (Marais) and one per upgrade level of Mohgwyn's Sacred Spear (190, 191, 201, 202, 207,
-213, 221 to 224, 237). Vanilla works this way too: 102360 sets state 499, and 102368, which the player's animations apply, needs it.
-All of these effects are in weapon_effects.csv. The states are ones vanilla has numbers for but never uses. More of those:
-185, 253, 269, 286, 287, 291, 294, 296, 321, 333. States 179 and 182 are the Sword of Night and Flame's.
+buffed weapon has a passive effect that does nothing except set a state, and the effect in the animation needs that
+state (invocationConditionsStateChange1). Without the passive it does nothing. If an effect has two such conditions, one
+of them is enough, so "this level and this hand" takes two effects in a row (87000120 to 87000130, then 87000400 to
+87000410). Action flags (event 0) and attacks (event 1) can need a state too: it's the 16-bit number at byte 14 of their
+parameters. The states are 180 (twinblade), 181 (Marais), 185 (Icerind Hatchet) and one per upgrade level of Mohgwyn's
+Sacred Spear (190, 191, 201, 202, 207, 213, 221 to 224, 237). Vanilla works this way too: 102360 sets state 499, and
+102368, which the player's animations apply, needs it. All of these effects are in weapon_effects.csv. The states are
+ones vanilla has numbers for but never uses. More of those: 253, 269, 286, 287, 291, 294, 296, 321, 333. States 179 and
+182 are the Sword of Night and Flame's.
+
+A skill can't have a number of its own (swordArtsTypeNew) that vanilla doesn't use. The game's script (action/script/
+c0000.hks) looks the number up in a table, SwordArtPutOppositeWeapon, when the skill ends and when the player walks out of
+it. If it isn't in there, the script stops at that point and the player stands still until a roll or an attack. 180 and 181
+are the only numbers with animations registered that no skill uses, and neither is in the table.
 
 serpent_hunter/package/sfx
   The wind of the Serpent-Hunter's skill (effects 450643 to 450659, 450675, 450676, and the one model of their own they

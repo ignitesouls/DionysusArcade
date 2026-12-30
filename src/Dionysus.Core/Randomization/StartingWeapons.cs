@@ -81,8 +81,9 @@ public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int>
 // that is the buffed weapons (weapon_buffs.csv). The randomizer gives weapons that come with an ash of war (like Iron
 // Ball) as custom weapons, so those are looked up too.
 // The upgrade level stays the same, capped at +10 for a somber weapon; the affinity goes back to standard.
-// The class's line on the character creation screen gets the new weapon's name too, in every language players get, with how
-// many stat points the class is short of it, worked out the way Dionysus' own starting classes do.
+// The character creation screen changes with it: the character it shows holds the new weapon, and the class's line has its
+// name, in every language players get, with how many stat points the class is short of it, worked out the way Dionysus' own
+// starting classes do.
 public static class StartingWeapons
 {
     public const string ListFile = "starting_weapons.csv";
@@ -101,6 +102,8 @@ public static class StartingWeapons
         var report = new List<string>();
         foreach (Param.Row row in chara.Rows.Where(r => IsStartingClass(r.ID)).ToList())
         {
+            int classIndex = row.ID - FirstClass;
+            var swapped = new Dictionary<int, int>(); // this class's old weapons -> the last weapon each was swapped for
             foreach (CustomWeapons.Slot slot in CustomWeapons.StartingClass)
             {
                 if (CustomWeapons.WeaponIn(chara, row, slot, customs) is not { } weapon)
@@ -117,9 +120,15 @@ public static class StartingWeapons
                 int upgraded = WeaponSwapLists.AtLevelOf(weapons, weapon, pick);
                 int level = upgraded - pick;
                 CustomWeapons.PutWeapon(chara, row, slot, upgraded);
+                foreach (Param.Row preview in FeaturedClasses.PreviewsOf(chara, classIndex))
+                {
+                    CustomWeapons.PutWeapon(chara, preview, slot, upgraded);
+                }
                 int deficit = StartingClassGenerator.WeaponStatDeficit(context.Params, pick,
                     StartingClassGenerator.ClassRequirementStats(context.Params, row.ID));
-                RenameInDescriptions(context, row.ID - FirstClass, lists, baseId, pick, deficit);
+                RenameInDescriptions(context, classIndex, lists, baseId, pick, deficit,
+                    swapped.TryGetValue(baseId, out int earlier) ? earlier : null);
+                swapped[baseId] = pick;
                 report.Add($"Class {row.ID}, {slot.Id}: {lists.Name(baseId)} -> {lists.Name(pick)}{(level > 0 ? $" +{level}" : "")}");
             }
         }
@@ -133,34 +142,55 @@ public static class StartingWeapons
 
     // The randomizer lists each class's gear under it, like "Hookclaws (-1), Lordsworn's Shield (-2)", where the
     // number is how many stat points the class is short. It does so in every language, with that language's names.
+    // It names a weapon once even if the class has one in each hand, as Warrior does. After the swap those are two different
+    // weapons, so the second one goes next to the first (earlierWeapon).
     private static void RenameInDescriptions(BuildContext context, int classIndex, WeaponSwapLists lists, int oldWeapon,
-        int newWeapon, int deficit)
+        int newWeapon, int deficit, int? earlierWeapon)
     {
         string missingPoints = deficit > 0 ? $" (-{deficit})" : "";
-        RenameInDescription(context.MenuText, classIndex, lists.Name(oldWeapon), lists.Name(newWeapon) + missingPoints);
+        RenameInDescription(context.MenuText, classIndex, lists.Name(oldWeapon), lists.Name(newWeapon) + missingPoints,
+            earlierWeapon is { } earlier ? lists.Name(earlier) : null);
         foreach (string language in context.Files.Translations)
         {
             if (context.Files.ItemName(language, "WeaponName", oldWeapon) is { } oldName
                 && context.Files.ItemName(language, "WeaponName", newWeapon) is { } newName)
             {
-                RenameInDescription(context.Files.MenuTextIn(language), classIndex, oldName, newName + missingPoints);
+                RenameInDescription(context.Files.MenuTextIn(language), classIndex, oldName, newName + missingPoints,
+                    earlierWeapon is { } id ? context.Files.ItemName(language, "WeaponName", id) : null);
             }
         }
     }
 
-    // Swaps the first mention of the old weapon for the new one
-    private static void RenameInDescription(MenuBndEditorService menuText, int classIndex, string oldName, string newName)
+    // Swaps the first mention of the old weapon for the new one. Without one, the new weapon goes after the earlier one, or at
+    // the end of the line.
+    private static void RenameInDescription(MenuBndEditorService menuText, int classIndex, string oldName, string newName,
+        string? earlierName)
     {
         string? text = menuText.GetClassDescription(classIndex);
         if (string.IsNullOrEmpty(text))
         {
             return;
         }
-        var mention = new Regex(Regex.Escape(oldName) + @"(\s*\(-?\d+\))?");
-        string renamed = mention.Replace(text, newName, 1);
-        if (renamed != text)
+
+        Regex old = Mention(oldName);
+        string renamed;
+        if (old.IsMatch(text))
         {
-            menuText.SetClassDescription(classIndex, renamed);
+            renamed = old.Replace(text, _ => newName, 1);
         }
+        else if (earlierName != null && Mention(earlierName) is var earlier && earlier.IsMatch(text))
+        {
+            renamed = earlier.Replace(text, m => $"{m.Value}, {newName}", 1);
+        }
+        else
+        {
+            renamed = $"{text}, {newName}";
+        }
+        menuText.SetClassDescription(classIndex, renamed);
     }
+
+    // A whole item of the line, with its missing points if it has any. The randomizer wraps the line itself, so a name can be
+    // split over two rows.
+    private static Regex Mention(string name) => new(@"(?<=(^|[,，])\s*)"
+        + string.Join(@"\s+", name.Split(' ').Select(Regex.Escape)) + @"(\s*[(（]-?\d+[)）])?(?=\s*([,，]|$))");
 }

@@ -70,6 +70,10 @@ SpEffectParam,87000050,,magicDamageCutRate,1.15
 SpEffectParam,87000050,,fireDamageCutRate,1.15
 SpEffectParam,87000050,,thunderDamageCutRate,1.15
 SpEffectParam,87000050,,darkDamageCutRate,1.15
+SpEffectParam,87000060,[Ignite 2v2] Icerind Hatchet - Marker for its Hoarfrost Stomp's timing,(new row),
+SpEffectParam,87000060,,(copy from),100280
+SpEffectParam,87000060,,effectEndurance,-1
+SpEffectParam,87000060,,stateInfo,185
 SpEffectParam,87000070,[Ignite 2v2] Black Steel Twinblade - Marker for its hyperarmor,(new row),
 SpEffectParam,87000070,,(copy from),100280
 SpEffectParam,87000070,,effectEndurance,-1
@@ -553,11 +557,6 @@ SpEffectParam,87000300,,thrustAttackPowerRate,1.1
 SpEffectParam,87000300,,neutralAttackPowerRate,1.1
 SpEffectParam,87000310,[Ignite 2v2] Perfume Bottles - Perfumer's Talisman,(new row),
 SpEffectParam,87000310,,(copy from),322200
-SpEffectParam,87000320,[Ignite 2v2] Urumi - 1500 runes per hit,(new row),
-SpEffectParam,87000320,,(copy from),5151200
-SpEffectParam,87000320,,changeHpRate,0
-SpEffectParam,87000320,,soul,1500
-SpEffectParam,87000320,,spCategory,10
 SpEffectParam,87000330,[Ignite 2v2] Grafted Dragon - Lacerating Crossed-Tree,(new row),
 SpEffectParam,87000330,,(copy from),20381400
 SpEffectParam,87000340,[Ignite 2v2] Sword of Night and Flame - Rellana's Cameo at 10%: in the stance,(new row),
@@ -607,7 +606,7 @@ SpEffectParam,20001041,,changeHpRate,10
 SpEffectParam,20001045,,changeHpRate,10
 SwordArtsParam,1181,,(copy from),501
 SwordArtsParam,1181,,(row name),[Ignite 2v2] Hoarfrost Stomp - Icerind Hatchet's own
-SwordArtsParam,1181,,swordArtsTypeNew,181
+SwordArtsParam,1181,,swordArtsTypeNew,110
 BehaviorParam_PC,300202900,[Ignite 2v2] Lazuli Glintstone Sword - Glintstone Dart,(new row),
 BehaviorParam_PC,300202900,,(copy from),300107900
 BehaviorParam_PC,300202900,,variationId,202

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using Andre.Formats;
 using Dionysus.Core.Data;
+using Dionysus.Core.FormatEditors;
 using Dionysus.Core.Modules;
 using EldenRingParamsEditor;
 using System.Globalization;
@@ -80,8 +81,8 @@ public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int>
 // that is the buffed weapons (weapon_buffs.csv). The randomizer gives weapons that come with an ash of war (like Iron
 // Ball) as custom weapons, so those are looked up too.
 // The upgrade level stays the same, capped at +10 for a somber weapon; the affinity goes back to standard.
-// The class's line on the character creation screen (English) gets the new weapon's name too, with how many
-// stat points the class is short of it, worked out the way Dionysus' own starting classes do.
+// The class's line on the character creation screen gets the new weapon's name too, in every language players get, with how
+// many stat points the class is short of it, worked out the way Dionysus' own starting classes do.
 public static class StartingWeapons
 {
     public const string ListFile = "starting_weapons.csv";
@@ -118,8 +119,7 @@ public static class StartingWeapons
                 CustomWeapons.PutWeapon(chara, row, slot, upgraded);
                 int deficit = StartingClassGenerator.WeaponStatDeficit(context.Params, pick,
                     StartingClassGenerator.ClassRequirementStats(context.Params, row.ID));
-                RenameInDescription(context, row.ID - FirstClass, lists.Name(baseId),
-                    deficit > 0 ? $"{lists.Name(pick)} (-{deficit})" : lists.Name(pick));
+                RenameInDescriptions(context, row.ID - FirstClass, lists, baseId, pick, deficit);
                 report.Add($"Class {row.ID}, {slot.Id}: {lists.Name(baseId)} -> {lists.Name(pick)}{(level > 0 ? $" +{level}" : "")}");
             }
         }
@@ -132,10 +132,26 @@ public static class StartingWeapons
     }
 
     // The randomizer lists each class's gear under it, like "Hookclaws (-1), Lordsworn's Shield (-2)", where the
-    // number is how many stat points the class is short. Swaps the first mention of the old weapon for the new one.
-    private static void RenameInDescription(BuildContext context, int classIndex, string oldName, string newName)
+    // number is how many stat points the class is short. It does so in every language, with that language's names.
+    private static void RenameInDescriptions(BuildContext context, int classIndex, WeaponSwapLists lists, int oldWeapon,
+        int newWeapon, int deficit)
     {
-        string? text = context.MenuText.GetClassDescription(classIndex);
+        string missingPoints = deficit > 0 ? $" (-{deficit})" : "";
+        RenameInDescription(context.MenuText, classIndex, lists.Name(oldWeapon), lists.Name(newWeapon) + missingPoints);
+        foreach (string language in context.Files.Translations)
+        {
+            if (context.Files.ItemName(language, "WeaponName", oldWeapon) is { } oldName
+                && context.Files.ItemName(language, "WeaponName", newWeapon) is { } newName)
+            {
+                RenameInDescription(context.Files.MenuTextIn(language), classIndex, oldName, newName + missingPoints);
+            }
+        }
+    }
+
+    // Swaps the first mention of the old weapon for the new one
+    private static void RenameInDescription(MenuBndEditorService menuText, int classIndex, string oldName, string newName)
+    {
+        string? text = menuText.GetClassDescription(classIndex);
         if (string.IsNullOrEmpty(text))
         {
             return;
@@ -144,7 +160,7 @@ public static class StartingWeapons
         string renamed = mention.Replace(text, newName, 1);
         if (renamed != text)
         {
-            context.MenuText.SetClassDescription(classIndex, renamed);
+            menuText.SetClassDescription(classIndex, renamed);
         }
     }
 }

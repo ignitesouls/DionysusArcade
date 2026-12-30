@@ -20,7 +20,6 @@ menu/hi and menu/low    A green arrow on the icons of the buffed weapons, and th
                             no line. Nothing else is different from the game's own list.
 
   The arrow is go-up.svg from the Tango icon theme, which is in the public domain.
-  Idus Sword has no arrow yet. Its icon came with the Tarnished Edition, and the sheets this was made from are older.
   To add or remove a weapon: add its picture and take its line out of both lists, or the other way round.
   After a game update that adds icons, both lists have to be made again from the game's new ones, or icons get mixed up.
 

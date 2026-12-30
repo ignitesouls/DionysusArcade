@@ -1,0 +1,6 @@
+Key,Value
+title,Elden Ring save files
+old_saves,You have {0} save files from Dionysus seeds you haven't played in the last {1} days ({2} MB):\n\n{3}\n\nMove them to the Recycle Bin? Your normal save and seeds you played more recently are not touched.
+last_played,"{0}, last played {1:d}"
+failed,"Dionysus couldn't set up this seed's save file:\n\n{0}\n\nThe game still starts. If you see characters from other seeds, don't load them. Start a new one."
+unknown_format,{0} isn't in the format this script knows.

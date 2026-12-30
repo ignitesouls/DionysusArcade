@@ -1,6 +1,7 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using Andre.Formats;
 using Dionysus.Core.FormatEditors;
+using Dionysus.Core.Pipeline;
 using EldenRingParamsEditor;
 using SoulsFormats;
 
@@ -11,7 +12,8 @@ namespace Dionysus.Core.Workspace;
 public sealed class GameFiles
 {
     public const string RegulationPath = "regulation.bin";
-    public const string MenuTextPath = "msg/engus/menu_dlc02.msgbnd.dcx";
+    public const string MenuTextArchive = "menu_dlc02.msgbnd.dcx";
+    public const string ItemTextArchive = "item_dlc02.msgbnd.dcx";
     public const string CommonEventsPath = "event/common.emevd.dcx";
 
     private readonly IReadOnlyList<string> _sources;
@@ -20,6 +22,9 @@ public sealed class GameFiles
     private readonly string _defsFolder;
     private readonly Action<BND4>? _editRegulation;
     private readonly Dictionary<string, OpenFile> _open = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, BND4> _itemText = new();                               // by language
+    private readonly Dictionary<(string Language, string Names), Dictionary<int, string>> _itemNames = new();
 
     private BND4? _regulation; // the patched one, once Params has opened it
 
@@ -68,15 +73,57 @@ public sealed class GameFiles
         path => EMEVD.Read(File.ReadAllBytes(path)),
         (emevd, path) => File.WriteAllBytes(path, emevd.Write()));
 
-    // The menu text is patched first, then handed to the menu editor
-    public MenuBndEditorService MenuText => Open<MenuBndEditorService>(MenuTextPath,
+    // The English menu text is patched first, then handed to the menu editor
+    public MenuBndEditorService MenuText => MenuTextIn(GameLanguages.English);
+
+    // The menu text in one of the Translations. Changes are saved, as with the English one.
+    public MenuBndEditorService MenuTextIn(string language) => Open<MenuBndEditorService>(TextPath(language, MenuTextArchive),
         path =>
         {
             BND4 menu = BND4.Read(File.ReadAllBytes(path));
-            TextPatcher.Apply(menu, _textPatches);
+            if (language == GameLanguages.English)
+            {
+                TextPatcher.Apply(menu, _textPatches);
+            }
             return MenuBndEditorService.FromBnd(menu);
         },
         (editor, path) => editor.WriteToMenuBndFilePath(path));
+
+    // The languages besides English that players get and this build has text for. Only a randomizer seed brings any.
+    public IReadOnlyList<string> Translations => PackageExporter.MsgLanguages
+        .Where(language => language != GameLanguages.English
+            && new[] { MenuTextArchive, ItemTextArchive }.All(archive => _sources.Any(source =>
+                File.Exists(Path.Combine(source, TextPath(language, archive))))))
+        .Order().ToList();
+
+    // What a language calls an item, or null if it has no name for it. names: the kind of text file, such as WeaponName,
+    // AccessoryName, GemName or GoodsName (spells too); id: the item's ID in its param.
+    public string? ItemName(string language, string names, int id)
+    {
+        if (!_itemNames.TryGetValue((language, names), out Dictionary<int, string>? byId))
+        {
+            if (!_itemText.TryGetValue(language, out BND4? archive))
+            {
+                archive = BND4.Read(File.ReadAllBytes(Locate(TextPath(language, ItemTextArchive))));
+                _itemText[language] = archive;
+            }
+
+            // WeaponName.fmg, WeaponName_dlc01.fmg, WeaponName_dlc02.fmg
+            byId = new Dictionary<int, string>();
+            foreach (BinderFile file in archive.Files.Where(f =>
+                Path.GetFileNameWithoutExtension(f.Name) is { } name && (name == names || name.StartsWith(names + "_dlc"))))
+            {
+                foreach (FMG.Entry entry in FMG.Read(file.Bytes).Entries.Where(e => !string.IsNullOrWhiteSpace(e.Text)))
+                {
+                    byId.TryAdd(entry.ID, entry.Text);
+                }
+            }
+            _itemNames[(language, names)] = byId;
+        }
+        return byId.GetValueOrDefault(id);
+    }
+
+    private static string TextPath(string language, string archive) => $"msg/{language}/{archive}";
 
     // ---------- Mechanics ----------
 

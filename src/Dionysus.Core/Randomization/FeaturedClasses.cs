@@ -3,6 +3,7 @@ using Andre.Formats;
 using CsvHelper;
 using Dionysus.Core.Data;
 using Dionysus.Core.FormatEditors;
+using Dionysus.Core.Pipeline;
 using EldenRingParamsEditor;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -15,8 +16,10 @@ public sealed record NamedItem(int ID, string Name);
 // Featured weapon practice: a seed with only two starting classes. featured_classes.csv has every class there is to pick
 // from: one column for each, as many as needed, and one line for each of these fields:
 //
-//   Name, Description      on the character creation screen (English), and Name is also what Dionysus lists. No name: the
-//                          top of the column. No description: a list of the class's equipment
+//   Name, Description      on the character creation screen, and Name is also what Dionysus lists. No name: the top of the
+//                          column. No description: a list of the class's equipment
+//   Name (fr),             the same in French. No name: the English one. No description: a list of the equipment, with the
+//   Description (fr)       game's French names
 //   Vigor to Arcane        all eight, or none to keep what the seed gives the class. The level follows from them.
 //   Right hand 1 to 3,     a weapon, as "Lordsworn's Greatsword", or with any of: an affinity in front, a level and an
 //   Left hand 1 to 3       ash of war, as "Heavy Lordsworn's Greatsword +10 (Square Off)". Without a level it has the
@@ -74,7 +77,12 @@ public static class FeaturedClasses
     // What goes into one CharaInitParam field
     private sealed record Setting(string Field, int Value);
 
-    private sealed record Class(string Name, string Description, List<Setting> Settings);
+    // Translated: name and description in the build's other languages
+    private sealed record Class(string Name, string Description, List<Setting> Settings,
+        Dictionary<string, (string Name, string Description)> Translated);
+
+    // One piece of a class's equipment for its description: as the list has it, and in another language (null: no name there)
+    private sealed record Piece(string Text, Func<string, string?> In);
 
     // One column of the list: what the class has in each field
     private sealed record Entry(string Name, Dictionary<string, string> Cells);
@@ -128,6 +136,11 @@ public static class FeaturedClasses
             }
             context.MenuText.SetClassName(i, featured.Name);
             context.MenuText.SetClassDescription(i, featured.Description);
+            foreach (var (language, (name, description)) in featured.Translated)
+            {
+                context.Files.MenuTextIn(language).SetClassName(i, name);
+                context.Files.MenuTextIn(language).SetClassDescription(i, description);
+            }
         }
         return classes.Select(c => $"{c.Name}: {c.Description.Replace("\n", " ")}").ToList();
     }
@@ -167,7 +180,10 @@ public static class FeaturedClasses
     {
         HashSet<string> known = new[] { "Name", "Description" }
             .Concat(Stats.Select(s => s.Name)).Concat(Hands).Concat(Armor.Select(a => a.Name)).Concat(Ammunition.Select(a => a.Name))
-            .Concat(Numbered("Talisman", 4)).Concat(Numbered("Spell", 7)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .Concat(Numbered("Talisman", 4)).Concat(Numbered("Spell", 7))
+            .Concat(PackageExporter.MsgLanguages.Where(language => language != GameLanguages.English)
+                .SelectMany(language => new[] { FieldIn("Name", language), FieldIn("Description", language) }))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); // Excel may have it open
         using var reader = new StreamReader(file);
@@ -200,6 +216,9 @@ public static class FeaturedClasses
             .Where(entry => entry.Name.Length > 0 && entry.Cells.Values.Any(cell => cell.Length > 0)).ToList();
     }
 
+    // "Name (fr)" for frafr
+    private static string FieldIn(string field, string language) => $"{field} ({language[..2]})";
+
     private static IEnumerable<string> Numbered(string name, int count) => Enumerable.Range(1, count).Select(n => $"{name} {n}");
 
     private static Class Read(BuildContext context, string setDir, Entry entry, int index)
@@ -211,7 +230,7 @@ public static class FeaturedClasses
             ?? throw new InvalidDataException("CharaInitParam has no starting classes.");
 
         var settings = new List<Setting>();
-        var equipment = new List<string>(); // for the description
+        var equipment = new List<Piece>(); // for the description
         string Cell(string field) => entry.Cells.GetValueOrDefault(field, "");
         InvalidDataException Wrong(string field, string message) => new($"{ListFile}, {entry.Name}, {field}: {message}");
 
@@ -296,7 +315,12 @@ public static class FeaturedClasses
             bool custom = ash > 0;
             settings.Add(new Setting(slot.Id, custom ? CustomWeapons.AddCustomWeapon(customs, weapon, ash) : weapon));
             settings.Add(new Setting(slot.Type, custom ? slot.Custom : slot.Weapon));
-            equipment.Add(text);
+
+            int shownWeapon = baseId + affinity * 100, shownAsh = match.Groups["ash"].Success ? ash : 0;
+            string shownLevel = match.Groups["level"].Success ? $" +{level}" : "";
+            equipment.Add(new Piece(text, language => context.Files.ItemName(language, "WeaponName", shownWeapon) is { } weaponName
+                ? weaponName + shownLevel + (shownAsh > 0 ? $" ({AshName(language, shownAsh) ?? match.Groups["ash"].Value.Trim()})" : "")
+                : null));
         }
 
         // Armor, talismans and spells
@@ -306,12 +330,9 @@ public static class FeaturedClasses
             settings.Add(new Setting(field, Find(armorIds, name, "AllArmor.csv")));
         }
         Dictionary<string, int> talismanIds = Names(context, "AllTalismans.csv");
-        settings.AddRange(Numbered("Talisman", 4).Select((name, n) =>
-            new Setting($"equip_Accessory0{n + 1}", Find(talismanIds, name, "AllTalismans.csv"))));
+        AddItems("Talisman", 4, "equip_Accessory0", talismanIds, "AllTalismans.csv", "AccessoryName");
         Dictionary<string, int> spellIds = Names(context, "AllSpells.csv");
-        settings.AddRange(Numbered("Spell", 7).Select((name, n) =>
-            new Setting($"equip_Spell_0{n + 1}", Find(spellIds, name, "AllSpells.csv"))));
-        equipment.AddRange(Numbered("Talisman", 4).Concat(Numbered("Spell", 7)).Select(Cell).Where(text => text.Length > 0));
+        AddItems("Spell", 7, "equip_Spell_0", spellIds, "AllSpells.csv", "GoodsName");
 
         // Ammunition
         foreach (var (name, field, amountField) in Ammunition)
@@ -333,9 +354,31 @@ public static class FeaturedClasses
         {
             throw new InvalidDataException($"{ListFile}: {entry.Name} has no weapon, talisman or spell. Fill it in first.");
         }
-        string description = Cell("Description");
-        return new Class(entry.Name,
-            description.Length > 0 ? description.Replace("\\n", "\n") : string.Join(", ", equipment), settings);
+        return new Class(entry.Name, Description("Description", piece => piece.Text), settings,
+            context.Files.Translations.ToDictionary(language => language, language => (
+                Cell(FieldIn("Name", language)) is { Length: > 0 } translated ? translated : entry.Name,
+                Description(FieldIn("Description", language), piece => piece.In(language) ?? piece.Text))));
+
+        string Description(string field, Func<Piece, string> show) => Cell(field) is { Length: > 0 } own
+            ? own.Replace("\\n", "\n") : string.Join(", ", equipment.Select(show));
+
+        // Talismans or spells, which have a field for each place and count in the description
+        void AddItems(string name, int count, string field, Dictionary<string, int> ids, string list, string names)
+        {
+            for (int n = 1; n <= count; n++)
+            {
+                int id = Find(ids, $"{name} {n}", list);
+                settings.Add(new Setting($"{field}{n}", id));
+                if (id > 0)
+                {
+                    equipment.Add(new Piece(Cell($"{name} {n}"), language => context.Files.ItemName(language, names, id)));
+                }
+            }
+        }
+
+        // The game calls them "Ash of War: Square Off", in every language with a colon
+        string? AshName(string language, int id) => context.Files.ItemName(language, "GemName", id) is { } full
+            ? full[(full.IndexOf(':') + 1)..].Trim() : null;
 
         int Find(Dictionary<string, int> ids, string field, string list)
         {

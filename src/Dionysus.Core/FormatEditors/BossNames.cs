@@ -5,7 +5,8 @@ using SoulsFormats;
 
 namespace Dionysus.Core.FormatEditors;
 
-// One row of a patch set's boss_names.csv: an enemy, by its entity ID in Matt's randomizer, and its health bar name
+// One row of a patch set's boss_names.csv: an enemy, by its entity ID in Matt's randomizer, and its health bar name.
+// boss_names.fr.csv has the French names. A language without a name for one gets the English one.
 public sealed record BossNameRow(uint EntityId, string Name);
 
 // Names on boss health bars for enemies that don't have one. A boss brings its own name to its new arena, but a
@@ -53,7 +54,9 @@ public static class BossNames
         Dictionary<int, int> gameNames = GameNames(english, rows);
         foreach (string archive in Directory.GetFiles(msgDir, TextArchive, SearchOption.AllDirectories))
         {
-            AddNames(archive, rows, gameNames);
+            string language = Path.GetFileName(Path.GetDirectoryName(archive))!;
+            AddNames(archive, rows, gameNames,
+                GameLanguages.Translated<BossNameRow>(Path.Combine(setDir, ListFile), language) ?? new List<BossNameRow>());
         }
 
         var found = new HashSet<uint>();
@@ -156,7 +159,8 @@ public static class BossNames
         return gameNames;
     }
 
-    private static void AddNames(string archivePath, List<BossNameRow> rows, Dictionary<int, int> gameNames)
+    private static void AddNames(string archivePath, List<BossNameRow> rows, Dictionary<int, int> gameNames,
+        List<BossNameRow> translated)
     {
         BND4 archive = BND4.Read(File.ReadAllBytes(archivePath));
         BinderFile file = NameFiles(archive).FirstOrDefault(f =>
@@ -168,7 +172,9 @@ public static class BossNames
         {
             if (!gameNames.ContainsKey(FirstNameId + i))
             {
-                names[FirstNameId + i] = rows[i].Name; // changes the entry, or adds it if it doesn't exist
+                // Changes the entry, or adds it if it doesn't exist
+                names[FirstNameId + i] = translated.FirstOrDefault(t => t.EntityId == rows[i].EntityId
+                    && !string.IsNullOrWhiteSpace(t.Name))?.Name ?? rows[i].Name;
             }
         }
         names.Entries.Sort();

@@ -9,7 +9,8 @@ namespace Dionysus.Core.FormatEditors;
 // One row of a patch set's text.csv: which text file, which entry, and its new text
 public sealed record PackageTextRow(string File, int Id, string Value);
 
-// One row of a patch set's text_replace.csv: words to replace wherever they appear in the package's text
+// One row of a patch set's text_replace.csv: words to replace wherever they appear in the package's text.
+// text_replace.fr.csv is for the French text, where From is the game's French word.
 public sealed record PackageTextReplaceRow(string From, string To);
 
 // One row of a patch set's map_patches.csv. PartType is a part type (Collision) or a region type (HorseRideOverride).
@@ -45,7 +46,9 @@ public static class PackagePatcher
         string replaceCsv = Path.Combine(setDir, "text_replace.csv");
         if (File.Exists(replaceCsv))
         {
-            report.Add(ReplaceInText(packageDir, CsvReaderUtils.Read<PackageTextReplaceRow>(replaceCsv)));
+            List<PackageTextReplaceRow> replacements = CsvReaderUtils.Read<PackageTextReplaceRow>(replaceCsv);
+            report.AddRange(GameLanguages.In(packageDir).Select(language => ReplaceInText(packageDir, language,
+                GameLanguages.Translated<PackageTextReplaceRow>(replaceCsv, language) ?? replacements)));
         }
 
         // An empty list leaves the game's own loading screen tips alone
@@ -351,11 +354,10 @@ public static class PackagePatcher
     }
 
     // For words that are part of longer texts, like the equipment the randomizer lists under each starting class
-    private static string ReplaceInText(string packageDir, List<PackageTextReplaceRow> rows)
+    private static string ReplaceInText(string packageDir, string language, List<PackageTextReplaceRow> rows)
     {
         int changed = 0;
-        foreach (string path in GameLanguages.In(packageDir)
-            .SelectMany(language => TextArchives.Select(name => Path.Combine(packageDir, "msg", language, name))).Where(File.Exists))
+        foreach (string path in TextArchives.Select(name => Path.Combine(packageDir, "msg", language, name)).Where(File.Exists))
         {
             BND4 archive = BND4.Read(File.ReadAllBytes(path));
             int before = changed;
@@ -383,7 +385,7 @@ public static class PackagePatcher
                 File.WriteAllBytes(path, archive.Write());
             }
         }
-        return $"{string.Join(", ", rows.Select(row => $"{row.From} to {row.To}"))}: in {changed} texts";
+        return $"{language}: {string.Join(", ", rows.Select(row => $"{row.From} to {row.To}"))}: in {changed} texts";
     }
 
     // Each row goes to whichever archive (menu or item text) contains its text file.

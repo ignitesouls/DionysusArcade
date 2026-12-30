@@ -7,6 +7,8 @@
 # only read, never changed. Later launches of the same seed find the file and leave it alone.
 #
 # When there are several save files from earlier seeds that weren't played lately, it asks whether to delete them.
+#
+# What it says is in prepare-save.csv. On a French Windows it takes the texts of prepare-save.fr.csv, if that is there.
 
 param([string]$ProfilePath = 'dionysus.me3')
 $ErrorActionPreference = 'Stop'
@@ -29,11 +31,25 @@ $EmptySummary = [Convert]::FromBase64String(
     'AAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////////////////////////////////////////////////////////' +
     '//////////////////////////////////////////////////////8AAAAAAAAAAAAAAAABAAAAAAAAAAAA')
 
+# The texts by key: English, then the Windows language's over them. A missing or empty text stays English.
+$Texts = @{}
+foreach ($file in 'prepare-save.csv', "prepare-save.$((Get-UICulture).TwoLetterISOLanguageName).csv") {
+    $path = Join-Path $PSScriptRoot $file
+    try { Import-Csv -LiteralPath $path -Encoding UTF8 | Where-Object { $_.Value } | ForEach-Object { $Texts[$_.Key] = $_.Value } }
+    catch { }       # no texts for this language
+}
+
+# A text with its values filled in: {0}, {1} and so on. \n in it starts a new line.
+function Get-Text([string]$Key, [object[]]$Values) {
+    if (-not $Texts.ContainsKey($Key)) { return "$Key $Values" }
+    return ($Texts[$Key] -replace '\\n', "`n") -f $Values
+}
+
 function Show-Box([string]$Text, [string]$Buttons, [string]$Icon) {
     Add-Type -AssemblyName System.Windows.Forms
     $owner = New-Object System.Windows.Forms.Form
     $owner.TopMost = $true
-    try { return [string][System.Windows.Forms.MessageBox]::Show($owner, $Text, 'Elden Ring save files', $Buttons, $Icon) }
+    try { return [string][System.Windows.Forms.MessageBox]::Show($owner, $Text, (Get-Text 'title'), $Buttons, $Icon) }
     finally { $owner.Dispose() }
 }
 
@@ -56,7 +72,7 @@ function Copy-WithoutCharacters([string]$From, [string]$To) {
     [byte[]]$save = [IO.File]::ReadAllBytes($From)
     if ($save.Length -lt 0x300 -or [Text.Encoding]::ASCII.GetString($save, 0, 4) -ne 'BND4' -or
         [BitConverter]::ToInt32($save, 0x0C) -ne $Characters + 2) {
-        throw "$NormalSave isn't in the format this script knows."
+        throw (Get-Text 'unknown_format' $NormalSave)
     }
 
     # The parts: one per character, then the settings, then the game's params
@@ -72,12 +88,12 @@ function Copy-WithoutCharacters([string]$From, [string]$To) {
     $summaries = $inUse + $Characters
     $end = $parts[$Characters].Start + $parts[$Characters].Size
     if ($inUse -le $menu -or $summaries + $Characters * $SummarySize -gt $end) {
-        throw "$NormalSave isn't in the format this script knows."
+        throw (Get-Text 'unknown_format' $NormalSave)
     }
     for ($i = 0; $i -lt $Characters; $i++) {
         if ($save[$inUse + $i] -gt 1 -or
             [Text.Encoding]::ASCII.GetString($save, $summaries + $i * $SummarySize + 0x3A, 4) -ne 'FACE') {
-            throw "$NormalSave isn't in the format this script knows."
+            throw (Get-Text 'unknown_format' $NormalSave)
         }
     }
 
@@ -109,9 +125,8 @@ function Remove-OldSaves([string]$Folder, [string]$Current) {
     $files = @(Get-ChildItem -LiteralPath $Folder -Filter 'dionysus-*' |
         Where-Object { ($old.Name -contains $_.Name) -or ($old.Name -contains ($_.Name -replace '\.bak$', '')) })
     $megabytes = [Math]::Round(($files | Measure-Object -Property Length -Sum).Sum / 1MB)
-    $list = ($old | Select-Object -First 10 | ForEach-Object { '{0}, last played {1:d}' -f $_.BaseName, $_.LastWriteTime }) -join "`n"
-    $text = "You have $($old.Count) save files from Dionysus seeds you haven't played in the last $KeepDays days ($megabytes MB):`n`n$list`n`n" +
-        "Move them to the Recycle Bin? Your normal save and seeds you played more recently are not touched."
+    $list = ($old | Select-Object -First 10 | ForEach-Object { Get-Text 'last_played' $_.BaseName, $_.LastWriteTime }) -join "`n"
+    $text = Get-Text 'old_saves' $old.Count, $KeepDays, $megabytes, $list
     if ((Show-Box $text 'YesNo' 'Question') -eq 'Yes') {
         Add-Type -AssemblyName Microsoft.VisualBasic
         foreach ($file in $files) {
@@ -137,7 +152,6 @@ try {
 }
 catch {
     # Mod Engine copies the normal save itself if this seed has none yet, characters included
-    [void](Show-Box ("Dionysus couldn't set up this seed's save file:`n`n$($_.Exception.Message)`n`n" +
-        "The game still starts. If you see characters from other seeds, don't load them. Start a new one.") 'OK' 'Warning')
+    [void](Show-Box (Get-Text 'failed' $_.Exception.Message) 'OK' 'Warning')
 }
 exit 0

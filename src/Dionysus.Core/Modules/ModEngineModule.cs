@@ -22,7 +22,7 @@ public sealed class ModEngineModule : IModule
             "Loads er_overlay.dll through Mod Engine 3."),
         new BoolOption("me3.winter", "Winter look", false,
             "Everything that only changes how the event looks: snow in dungeons and on buildings, the colors of items on " +
-            "the floor, the Ignite Torrent, candy corn Scadutree Fragments and the text at a new site of grace. It's a separate mod (mods/winter), " +
+            "the floor, the Ignite Torrent, candy corn Scadutree Fragments and bonfires. It's a separate mod (mods/winter), " +
             "so deleting that folder brings the game's own look back. Its files are in Resources/ExtraMods/winter."),
         new BoolOption(OwnSave, "Own save file for every seed", false,
             "The first launch of a seed makes a save file for it: a copy of the player's normal one, with their settings, " +

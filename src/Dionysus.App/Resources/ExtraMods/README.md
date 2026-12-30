@@ -43,13 +43,13 @@ The file also has everything in the package's `sfxbnd_c0000`, the wind of the Se
 
 Tree Sentinel and Funereal Night skins with the Ignite logo (`c8003`, `c8005`) were made too, but aren't used for now.
 
-### Candy Corn Fragment (`files/menu`, `changes/params.csv`, `changes/text.csv`)
+### Candy Corn Fragment (`changes/params.csv`)
 
-Art by Sparklemouse. `05_dummy.tpf.dcx` has the game's pictures and two more: `MENU_ItemIcon_60816` (the small one) and `MENU_Knowledge_60816` (the large one). `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. The game looks an icon up in its layout files first, and takes a picture with that name if none has it. So nothing of `01_common` has to be here. Don't use Incursion's `01_common.sblytbnd.dcx`: the title picture is taken out of it.
+Art by Sparklemouse. `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. Its two pictures are in the main package, in `Packs/Ignite2v2/menu`, because the arrows on the buffed weapons' icons need the same file. Its name, Candy Corn Fragment, is in the main package's `text.csv`: a mod's own copy of all texts would add 3.5 MB to every seed for two lines.
 
-### Sites of grace (`files/asset/aeg/aeg099`, `files/sfx`, `changes/text.csv`)
+### Sites of grace (`files/asset/aeg/aeg099`, `files/sfx`)
 
-Bonfires, and the message at a new one says IGNITE instead of LOST GRACE DISCOVERED.
+Bonfires. The message at a new one, IGNITE instead of LOST GRACE DISCOVERED, is in the main package's `text.csv`.
 
 `aeg099_060` is the grace of every map. Nothing in it is from another game:
 

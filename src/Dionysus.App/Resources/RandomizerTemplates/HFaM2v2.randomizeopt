@@ -325,8 +325,6 @@ ItemPreset: >+
 
   RemoveItems:
 
-  - Name: Furlcalling Finger Remedy
-    ID: goods:150
   - Name: 'Spectral Steed Regalia: Tree Sentinel'
     ID: goods:2009600
   - Name: 'Spectral Steed Regalia: Carian Silver'
@@ -832,6 +830,50 @@ ItemPreset: >+
       ID: weapon:2140000
     - Name: Black Knife
       ID: weapon:1010000
+    - Name: Hand Ballista
+      ID: weapon:44000000
+    - Name: Jar Cannon
+      ID: weapon:44010000
+    - Name: Rabbath's Cannon
+      ID: weapon:44500000
+    - Name: Soldier's Crossbow
+      ID: weapon:43000000
+    - Name: Light Crossbow
+      ID: weapon:43020000
+    - Name: Heavy Crossbow
+      ID: weapon:43030000
+    - Name: Pulley Crossbow
+      ID: weapon:43050000
+    - Name: Full Moon Crossbow
+      ID: weapon:43060000
+    - Name: Arbalest
+      ID: weapon:43080000
+    - Name: Crepus's Black-Key Crossbow
+      ID: weapon:43110000
+    - Name: Repeating Crossbow
+      ID: weapon:43500000
+    - Name: Spread Crossbow
+      ID: weapon:43510000
+    - Name: Cuckoo Glintstone
+      ID: goods:3030
+    - Name: Fingerprint Nostrum
+      ID: goods:2001110
+    - Name: Fire Spritestone
+      ID: goods:2003190
+    - Name: Frenzyflame Stone
+      ID: goods:3311
+    - Name: Glinting Nail
+      ID: goods:2003200
+    - Name: Innard Meat
+      ID: goods:2001700
+    - Name: Polter Stone
+      ID: goods:2002000
+    - Name: Surging Frenzied Flame
+      ID: goods:2003160
+    - Name: Monk's Missive
+      ID: goods:2008029
+    - Name: Furlcalling Finger Remedy
+      ID: goods:150
     Requires: []
     Excludes:
     - Tag: dlc
@@ -1142,6 +1184,80 @@ ItemPreset: >+
       ID: goods:10140
     - Name: Somber Ancient Dragon Smithing Stone
       ID: goods:10168
+    - Name: Dragon Communion Harpoon
+      ID: goods:2001710
+    - Name: Celebrant's Cleaver
+      ID: weapon:14060000
+    - Name: Forked-Tongue Hatchet
+      ID: weapon:14540000
+    - Name: Rivers of Blood
+      ID: weapon:9040000
+    - Name: Stormhawk Axe
+      ID: weapon:14140000
+    - Name: Death Knight's Twin Axes
+      ID: weapon:14510000
+    - Name: Beast Claw
+      ID: weapon:68500000
+    - Name: Red Bear's Claw
+      ID: weapon:68510000
+    - Name: Morgott's Cursed Sword
+      ID: weapon:8100000
+    - Name: Thiollier's Hidden Needle
+      ID: weapon:21500000
+    - Name: Grafted Dragon
+      ID: weapon:21060000
+    - Name: Golem Fist
+      ID: weapon:21540000
+    - Name: Veteran's Prosthesis
+      ID: weapon:21120000
+    - Name: Spear of the Impaler
+      ID: weapon:17500000
+    - Name: Serpent-Hunter
+      ID: weapon:17030000
+    - Name: Mohgwyn's Sacred Spear
+      ID: weapon:17010000
+    - Name: Marais Executioner's Sword
+      ID: weapon:3150000
+    - Name: Monk's Flamemace
+      ID: weapon:11090000
+    - Name: Dryleaf Arts
+      ID: weapon:60500000
+    - Name: Dane's Footwork
+      ID: weapon:60510000
+    - Name: Star-Lined Sword
+      ID: weapon:2520000
+    - Name: Rellana's Twin Blades
+      ID: weapon:67520000
+    - Name: Milady
+      ID: weapon:67500000
+    - Name: Leda's Sword
+      ID: weapon:67510000
+    - Name: Idus Sword
+      ID: weapon:67530000
+    - Name: Firespark Perfume Bottle
+      ID: weapon:61500000
+    - Name: Chilling Perfume Bottle
+      ID: weapon:61510000
+    - Name: Frenzyflame Perfume Bottle
+      ID: weapon:61520000
+    - Name: Lightning Perfume Bottle
+      ID: weapon:61530000
+    - Name: Deadly Poison Perfume Bottle
+      ID: weapon:61540000
+    - Name: Halo Scythe
+      ID: weapon:19020000
+    - Name: Obsidian Lamina
+      ID: weapon:19500000
+    - Name: Cleanrot Knight's Sword
+      ID: weapon:5010000
+    - Name: Black Steel Twinblade
+      ID: weapon:10510000
+    - Name: Lazuli Glintstone Sword
+      ID: weapon:2250000
+    - Name: Stone-Sheathed Sword
+      ID: weapon:2540000
+    - Name: Smithscript Dagger
+      ID: weapon:63500000
     Requires: []
     Excludes:
     - Tag: nodlc

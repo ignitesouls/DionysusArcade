@@ -14,7 +14,7 @@ public sealed record ExportResult(string ZipPath, string PackageHash, int FileCo
 public static class PackageExporter
 {
     // The game languages that get text files (package/msg/<language>); the rest of the game uses vanilla text
-    internal static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "rusru", "frafr" };
+    internal static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "frafr" };
 
     public const string DefaultLauncher = "launch-dionysus.bat";
 
@@ -49,7 +49,9 @@ public static class PackageExporter
                 string fileHash = Convert.ToHexString(SHA256.HashData(bytes));
                 packageHash.AppendData(Encoding.UTF8.GetBytes(entryName.ToLowerInvariant() + "\n" + fileHash + "\n"));
 
-                ZipArchiveEntry entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
+                // Game files (.dcx) are compressed already, so only the others (Mod Engine, DLLs, menus) get the strong setting
+                ZipArchiveEntry entry = zip.CreateEntry(entryName, entryName.EndsWith(".dcx", StringComparison.OrdinalIgnoreCase)
+                    ? CompressionLevel.Fastest : CompressionLevel.SmallestSize);
                 using (Stream stream = entry.Open())
                 {
                     stream.Write(bytes);

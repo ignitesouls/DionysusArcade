@@ -8,5 +8,20 @@ chr/c5220.chrbnd.dcx   Promised Consort Radahn, from the game, without Miquella'
                        own, so Oodle has to be told to start every block afresh (seekChunkReset, which SoulsFormats
                        sets). Without it, this file filled the screen with flickering shapes, whatever was in it
 
-The Ignite Torrent and the candy corn icon are in ExtraMods/winter, with everything else that only changes how the event
-looks.
+menu/hi and menu/low    A green arrow on the icons of the buffed weapons, and the candy corn pictures of the winter mod.
+                        hi and low are the game's two texture settings.
+
+  05_dummy.tpf.dcx          the game's pictures and ours: MENU_ItemIcon_<number>, 160 x 160, one for each buffed weapon
+                            (the number is the weapon's iconId), and MENU_ItemIcon_60816 and MENU_Knowledge_60816, the
+                            candy corn. Each weapon picture is a piece of the game's icon sheet, copied without a loss;
+                            only the 4 x 4 blocks under the arrow are made new (BC7).
+  01_common.sblytbnd.dcx    the list that says where each icon is in the game's sheets, without the lines of those
+                            weapons. The game looks an icon up here first, and takes a picture with its name if there is
+                            no line. Nothing else is different from the game's own list.
+
+  The arrow is go-up.svg from the Tango icon theme, which is in the public domain.
+  Idus Sword has no arrow yet. Its icon came with the Tarnished Edition, and the sheets this was made from are older.
+  To add or remove a weapon: add its picture and take its line out of both lists, or the other way round.
+  After a game update that adds icons, both lists have to be made again from the game's new ones, or icons get mixed up.
+
+The Ignite Torrent is in ExtraMods/winter, with everything else that only changes how the event looks.

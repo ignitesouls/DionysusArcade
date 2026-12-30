@@ -21,6 +21,7 @@ Other NuGet packages used by these components are under the licenses shown on th
 |---|---|---|---|
 | Mod Engine 3 | Gary Tierney and contributors | MIT or Apache-2.0 (license files in Resources/me3-v0.8.0) | https://github.com/garyttierney/me3 |
 | Winter environments (Resources/ExtraMods/winter, when it's there) | rbignon, from SpeedFog | GPL-3.0 | https://github.com/rbignon/speedfog |
+| Green arrow on the icons of buffed weapons (Resources/Packs/Ignite2v2/menu) | Tango Desktop Project | Public domain | https://github.com/Distrotech/tango-icon-theme |
 
 
 ## Tools used to make Dionysus's game files

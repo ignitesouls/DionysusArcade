@@ -59,11 +59,21 @@ The snow shader's amount is `float3_0` (direction and strength) times where the 
 
 SpeedFog leaves some materials alone because the models they are on have too few UV sets for a snow shader, or move with bones: the game wouldn't draw them at all. `m61_05_017` and `m61_05_115`, on pieces of ruins, have one UV set on some models and no bones, so they use the snow shader with one layer.
 
-The leaves of the DLC's trees and bushes (`AET490`) are frosted versions of the game's pictures. The pine that `AEG490_057` belongs to (`AET490_050`) keeps its needles. Grass and plants that grow on at least 20 map pieces or stand in at least 50 places are frosted too (`AET066`), at half size. Pictures used fewer than 5 times, or only in places a seed never visits, are left out to keep the pack small. SpeedFog's frosted textures are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
+The leaves of the DLC's trees and bushes (`AET490`) are frosted versions of the game's pictures. The pine that `AEG490_057` belongs to (`AET490_050`) keeps its needles. Grass and plants that grow on at least 20 map pieces or stand in at least 50 places are frosted too (`AET066`), at half size. The ones that only grow on the ground are nearly as white as the snow. Pictures used fewer than 5 times, or only in places a seed never visits, are left out to keep the pack small. SpeedFog's frosted textures are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
 
 A material has no list of the buildings it is on. `tools/Dionysus.AssetMaterials` makes one from an unpacked game: every asset and map piece with its materials. Buildings keep their snow from far away: the distant models use the same materials, except for 16 that are on no building with snow.
 
 After a game update that changes the materials, both files have to be made again, from SpeedFog's new ones and the game's own (`material/allmaterial.matbinbnd.dcx` and `allmaterial_dlc02.matbinbnd.dcx`).
+
+### Grass (`changes/params.csv`)
+
+The game only draws grass nearby. Dark grass on white ground looks like snow that melts when you walk towards it, so here the grass is thin and white. The `GrassTypeParam` lines do that, and only for the DLC's open world. `GrassTypeParam_Lv1` and `_Lv2` are the same table for higher graphics settings, so a change has to go into all of them that have the row.
+
+- `colorShade1_*` is a tint. The game's are dark, like 100 of 255 in Gravesite Plain, and make frosted pictures dark too. They are 255 now.
+- `baseDensity` is how thick the grass is. Every dense kind has 30% of the game's number, and tall grass 50%. Higher numbers bring the grass back.
+- Short grass in Gravesite Plain and Scadu Altus (rows 2000, 2020 and 2220) turns into flat cards (`AEG461_001`) in the distance, with a dark picture of their own. It has no cards now and ends where the tall grass does, with the same settings as the game's row 2021.
+- Rows 2220 and 2221 use the models of 2020 and 2021, which have frosted pictures.
+- Glowing flowers, like the blue ones at Cerulean Coast, and the ghostly gravestones are the game's own.
 
 ### Items on the floor (`files/sfx`, `changes/pickup_glow.csv`)
 
@@ -85,7 +95,7 @@ Art by Sparklemouse. `params.csv` gives the Scadutree Fragment icon number 60816
 
 ### Loading screen tips (`changes/loading_tips.csv`)
 
-One tip per line, with a title and a text; `\n` starts a new line. They replace every tip of the game. An empty list keeps the game's tips.
+One tip per line, with a title and a text; `\n` starts a new line. They replace every tip of the game. An empty list keeps the game's tips. They are in English in a French game too.
 
 ### Names (`changes/names.csv`, `changes/text.csv`)
 

@@ -7,12 +7,48 @@ GrassLodRangeParam,3,not used by the game: never drawn,LOD1_range,0
 GrassLodRangeParam,3,not used by the game: never drawn,LOD1_play,0
 GrassLodRangeParam,3,not used by the game: never drawn,LOD2_range,0
 GrassLodRangeParam,3,not used by the game: never drawn,LOD2_play,0
-GrassTypeParam,2000;2016;2017;2020;2021;2024;2025;2026;2027;2031;2036;2037;2040;2041;2042;2043;2044;2045;2046;2047;2049;2050;2051;2052;2054;2057;2058;2059;2063;2064;2065;2066;2068;2069;2071;2072;2073;2074;2075;2078;2079;2084;2085;2086;2087;2088;2100;2101;2102;2103;2104;2105;2106;2107;2108;2120;2220;2221,grass of the DLC's open world: gone,lodRange,3
-GrassTypeParam_Lv1,2000;2020;2021;2024;2040;2041;2042;2046;2047;2049;2050;2220;2221,grass of the DLC's open world: gone,lodRange,3
-GrassTypeParam_Lv2,2000,grass of the DLC's open world: gone,lodRange,3
-GrassTypeParam,2048;2070,small stones: white tint,colorShade1_r,255
-GrassTypeParam,2048;2070,small stones: white tint,colorShade1_g,255
-GrassTypeParam,2048;2070,small stones: white tint,colorShade1_b,255
-GrassTypeParam_Lv1,2048,small stones: white tint,colorShade1_r,255
-GrassTypeParam_Lv1,2048,small stones: white tint,colorShade1_g,255
-GrassTypeParam_Lv1,2048,small stones: white tint,colorShade1_b,255
+GrassLodRangeParam,20,not used by the game: near grass with a soft edge,LOD0_range,30
+GrassLodRangeParam,20,not used by the game: near grass with a soft edge,LOD0_play,10
+GrassLodRangeParam,20,not used by the game: near grass with a soft edge,LOD1_range,40
+GrassLodRangeParam,20,not used by the game: near grass with a soft edge,LOD1_play,6
+GrassLodRangeParam,20,not used by the game: near grass with a soft edge,LOD2_range,50
+GrassLodRangeParam,20,not used by the game: near grass with a soft edge,LOD2_play,12
+GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD0_range,50
+GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD0_play,15
+GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD1_range,60
+GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD1_play,6
+GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD2_range,70
+GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD2_play,12
+GrassTypeParam,2017;2024;2027;2031;2036;2037;2041;2042;2054;2071;2072;2078;2088;2102;2103;2104;2105;2106;2107;2108;2120,gone: no frosted picture,lodRange,3
+GrassTypeParam,2000;2020;2021;2220;2221,Gravesite Plain and Scadu Altus: no cards in the distance,lodRange,20
+GrassTypeParam,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,lod1ClusterType,0
+GrassTypeParam,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,model1Name,
+GrassTypeParam,2220,the frosted model,model0Name,AEG460_010
+GrassTypeParam,2221,the frosted model,model0Name,AEG460_002
+GrassTypeParam,2000,thinner,baseDensity,0.12
+GrassTypeParam,2021;2221,thinner,baseDensity,0.2
+GrassTypeParam,2020;2220,thinner,baseDensity,0.24
+GrassTypeParam,2016;2026;2040;2046;2047;2049;2050;2051;2052;2063;2064;2065;2066;2086;2087;2100;2101,thinner,baseDensity,0.3
+GrassTypeParam,2000;2016;2020;2040;2046;2047;2048;2049;2050;2051;2052;2065;2066;2070;2079;2086;2087;2220,white tint,colorShade1_r,255
+GrassTypeParam,2000;2016;2020;2040;2046;2047;2048;2049;2050;2051;2052;2065;2066;2070;2079;2086;2087;2220,white tint,colorShade1_g,255
+GrassTypeParam,2000;2016;2020;2040;2046;2047;2048;2049;2050;2051;2052;2065;2066;2070;2079;2086;2087;2220,white tint,colorShade1_b,255
+GrassTypeParam_Lv1,2024;2041;2042,gone: no frosted picture,lodRange,3
+GrassTypeParam_Lv1,2000;2020;2021;2220;2221,Gravesite Plain and Scadu Altus: no cards in the distance,lodRange,99
+GrassTypeParam_Lv1,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,lod1ClusterType,0
+GrassTypeParam_Lv1,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,model1Name,
+GrassTypeParam_Lv1,2220,the frosted model,model0Name,AEG460_010
+GrassTypeParam_Lv1,2221,the frosted model,model0Name,AEG460_002
+GrassTypeParam_Lv1,2046;2047;2049;2050,thinner,baseDensity,0.3
+GrassTypeParam_Lv1,2000;2020;2220,thinner,baseDensity,0.36
+GrassTypeParam_Lv1,2021;2221,thinner,baseDensity,0.5
+GrassTypeParam_Lv1,2040,thinner,baseDensity,0.6
+GrassTypeParam_Lv1,2000;2020;2040;2046;2047;2048;2049;2050;2220,white tint,colorShade1_r,255
+GrassTypeParam_Lv1,2000;2020;2040;2046;2047;2048;2049;2050;2220,white tint,colorShade1_g,255
+GrassTypeParam_Lv1,2000;2020;2040;2046;2047;2048;2049;2050;2220,white tint,colorShade1_b,255
+GrassTypeParam_Lv2,2000,Gravesite Plain and Scadu Altus: no cards in the distance,lodRange,99
+GrassTypeParam_Lv2,2000,Gravesite Plain and Scadu Altus: no cards in the distance,lod1ClusterType,0
+GrassTypeParam_Lv2,2000,Gravesite Plain and Scadu Altus: no cards in the distance,model1Name,
+GrassTypeParam_Lv2,2000,thinner,baseDensity,0.45
+GrassTypeParam_Lv2,2000,white tint,colorShade1_r,255
+GrassTypeParam_Lv2,2000,white tint,colorShade1_g,255
+GrassTypeParam_Lv2,2000,white tint,colorShade1_b,255

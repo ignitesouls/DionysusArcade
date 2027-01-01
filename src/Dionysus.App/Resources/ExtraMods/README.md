@@ -67,11 +67,15 @@ After a game update that changes the materials, both files have to be made again
 
 ### Grass (`changes/params.csv`, `files/asset/aet/aet066`)
 
-The DLC's open world has no grass. The game only draws grass nearby, so dark grass on white ground looked like snow that melts when you walk towards it.
+The game only draws grass nearby, so dark grass on white ground looked like snow that melts when you walk towards it. Three things made it dark: a tint in `GrassTypeParam`, flat cards in the distance with pictures of their own, and pictures without frost. So the DLC's open world has:
 
-- Row 3 of `GrassLodRangeParam`, which the game doesn't use, has a distance of 0 for everything. Every kind of grass there (`GrassTypeParam`, `lodRange`) uses it. `GrassTypeParam_Lv1` and `_Lv2` are the same table for higher graphics settings, so a change has to go into all of them that have the row. To bring one kind back, take its number out of the three lists.
-- `AET066_018`, `_021` and `_076` are invisible: the flat cards that grass turns into in the distance, and the yellow stalks of Scadu Altus. Nothing else uses them.
-- Glowing flowers, like the blue ones at Cerulean Coast, the ghostly gravestones and small stones are still there. One plant at Cerulean Coast (row 2072, `AEG460_062`) is gone too: it had the snow for buildings, which only covers what faces up, so its stalks were half gray and half green. So is the grass that is part of cliffs, walls and bushes.
+- Only grass whose pictures are frosted, near and far. The other kinds, and one plant at Cerulean Coast (row 2072, `AEG460_062`), use row 3 of `GrassLodRangeParam`, where every distance is 0. The plant had the snow for buildings, which only covers what faces up, so its stalks were half gray and half green.
+- White tints (`colorShade1_*`), and less of it (`baseDensity`): 30% of the game's dense grass and 50% of its tall grass.
+- No flat cards in Gravesite Plain and Scadu Altus (rows 2000, 2020, 2021, 2220, 2221). That grass fades out between 30 and 40 m, or between 50 and 65 m at higher graphics settings (rows 20 and 99 of `GrassLodRangeParam`). Rows 2220 and 2221 use the models of 2020 and 2021, which have frosted pictures. `AET066_018`, `_021` and `_076`, the pictures of the cards and of Scadu Altus' yellow stalks, are invisible.
+
+The game doesn't use rows 3, 20 and 99 of `GrassLodRangeParam`. `GrassTypeParam_Lv1` and `_Lv2` are the same table for higher graphics settings, so a change has to go into all of them that have the row. To remove a kind of grass, give it `lodRange` 3.
+
+Glowing flowers, like the blue ones at Cerulean Coast, the ghostly gravestones and small stones are the game's own.
 
 ### Items on the floor (`files/sfx`, `changes/pickup_glow.csv`)
 

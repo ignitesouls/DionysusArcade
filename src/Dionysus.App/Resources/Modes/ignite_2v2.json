@@ -8,6 +8,7 @@
     "me3.crash_fix": true,
     "me3.winter": true,
     "me3.own_save": true,
+    "package.trim": "Remove base game",
     "patch_sets.ignite_2v2": true,
     "patches.weather_correction": true,
     "rando_seed.generate": true,

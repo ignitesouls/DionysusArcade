@@ -321,6 +321,8 @@ ItemPreset: >+
     ID: goods:8203
   - Name: '"The Sacred Tower" Painting'
     ID: goods:2008201
+  - Name: Letter for Freyja
+    ID: goods:2008015
   NorandomLocations: []
 
   RemoveItems:

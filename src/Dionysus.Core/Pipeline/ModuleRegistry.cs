@@ -20,6 +20,7 @@ public static class ModuleRegistry
         new PackModule(),
         new AbsolootPowersModule(),
         new ModEngineModule(),
+        new PackageTrimModule(),
         new RandomizerSeedModule(),
         new RandomizerModule(),
         new PreferencesModule(),

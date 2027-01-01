@@ -39,7 +39,7 @@ Parallel.ForEach(models, path =>
     {
         IEnumerable<string> materials = BND4.Read(File.ReadAllBytes(path)).Files
             .Where(file => file.Name.EndsWith(".flver", StringComparison.OrdinalIgnoreCase))
-            .SelectMany(file => Materials(file.Bytes))
+            .SelectMany(file => Materials(file.Bytes.ToArray()))
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
         lines.Add($"{name},{string.Join(';', materials)}");
     }

@@ -8,12 +8,14 @@ chr/c5220.chrbnd.dcx   Promised Consort Radahn, from the game, without Miquella'
                        own, so Oodle has to be told to start every block afresh (seekChunkReset, which SoulsFormats
                        sets). Without it, this file filled the screen with flickering shapes, whatever was in it
 
-menu/hi and menu/low    A green arrow on the icons of the buffed weapons, and the candy corn pictures of the winter mod.
+menu/hi and menu/low    A green arrow on the icons of the buffed weapons, and the candy corn and snowflake seed
+                        pictures of the winter mod.
                         hi and low are the game's two texture settings.
 
   05_dummy.tpf.dcx          the game's pictures and ours: MENU_ItemIcon_<number>, 160 x 160, one for each buffed weapon
-                            (the number is the weapon's iconId), and MENU_ItemIcon_60816 and MENU_Knowledge_60816, the
-                            candy corn. Each weapon picture is a piece of the game's icon sheet, copied without a loss;
+                            (the number is the weapon's iconId), and the winter mod's: 60816, the candy corn, and 60383,
+                            the snowflake seed. Those two also have a MENU_Knowledge_<number>, 1024 x 1024, for the
+                            item's own page. All are BC7 without mipmaps. Each weapon picture is a piece of the game's icon sheet, copied without a loss;
                             only the 4 x 4 blocks under the arrow are made new (BC7).
   01_common.sblytbnd.dcx    the list that says where each icon is in the game's sheets, without the lines of those
                             weapons. The game looks an icon up here first, and takes a picture with its name if there is

@@ -29,7 +29,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Exception inner = ex is TargetInvocationException { InnerException: not null } t ? t.InnerException : ex;
+            Exception inner = ex is TargetInvocationException { InnerException: { } cause } ? cause : ex;
             Console.Error.WriteLine("ERROR " + inner);
             return 1;
         }

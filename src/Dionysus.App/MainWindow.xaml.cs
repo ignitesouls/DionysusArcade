@@ -761,7 +761,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     }
 
     // Parts of the build report about what was done to weapons. They get a drop-down of their own.
-    private static readonly string[] WeaponSections = { "Weapon buffs", "Weapon files", "Weapons with an ash of war" };
+    private static readonly string[] WeaponSections = { "Weapon buffs", "Weapon files", "Weapons with an ash of war",
+        "Copies of class and shop weapons" };
 
     private static void ShowReport(BuildResult result, DetailsPanel weaponsPanel, DetailsPanel detailsPanel)
     {

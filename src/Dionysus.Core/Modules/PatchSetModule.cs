@@ -13,7 +13,8 @@ namespace Dionysus.Core.Modules;
 // A set with a shuffle_checks.csv also deals out the race's special items (SpecialItemShuffle), and tells the
 // HFaM overlay where the shards went and what the seed's files are (SeedDataFile). A set with a
 // starting_weapons.csv swaps listed weapons out of the starting classes (StartingWeapons) and, if it has a
-// roundtable_items.csv too, base-game-only weapons out of Roundtable Hold (RoundtableWeapons), one with a
+// roundtable_items.csv too, base-game-only weapons out of Roundtable Hold (RoundtableWeapons), and with a
+// copy_replacements.csv the buffed weapons that a class or shop has out of the world (WeaponCopies). One with a
 // parry_shields.csv sells a random way to parry there if there is none yet (ParryShields), one with a
 // backup_weapons.csv sells two or three plain weapons there (BackupWeapons), and one with a
 // boss_names.csv names the enemies that have no name of their own on their health bar (BossNames). Weapons that
@@ -62,6 +63,11 @@ public sealed class PatchSetModule : IModule
                 if (File.Exists(Path.Combine(setDir, RoundtableWeapons.ListFile)))
                 {
                     context.Report[$"Roundtable weapons ({name})"] = RoundtableWeapons.Apply(context, setDir, swaps);
+                }
+                if (File.Exists(Path.Combine(setDir, WeaponCopies.ListFile)))
+                {
+                    context.Report[$"Copies of class and shop weapons ({name})"] =
+                        WeaponCopies.Apply(context, setDir, name, swaps.Lists);
                 }
             }
 

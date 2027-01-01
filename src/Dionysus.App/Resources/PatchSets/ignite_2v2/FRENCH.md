@@ -15,14 +15,17 @@ Starting classes of normal seeds need nothing: their equipment is listed with th
 
 ## With eldentrans
 
-https://github.com/ignitesouls/eldentrans, once its dictionary is built from the game's `msg/engus` and `msg/frafr`. In a folder of your own, with `$D` as Dionysus' `Resources` folder:
+https://github.com/ignitesouls/eldentrans. In a folder of your own, with `$D` as Dionysus' `Resources` folder and `$G` as the folder of an unpacked game:
 
 ```powershell
 $S = "$D\PatchSets\ignite_2v2"
+eldentrans build-glossary --pair "$G\msg\engus" "$G\msg\frafr"   # once: the game's own French names
 eldentrans scan "$S\text.csv" "$S\text_replace.csv" "$S\boss_names.csv" "$S\loading_tips.csv" "$D\me3-v0.8.0\bin\prepare-save.csv" --csv-columns Value,Name,From,To,Title,Text
 # fill in the french column of review.csv
 eldentrans check --review review.csv
 eldentrans apply --review review.csv --beside
 ```
+
+After new English text, run `scan` again in the same folder: it keeps what is filled in and adds the new rows. The French class names and descriptions go into `featured_classes.csv` by hand.
 
 Keep `{0}`, `{1:d}` and `\n` in the French as they are in the English. Without `--csv-columns`, the words From and To at the top of `text_replace.csv` count as text to translate, which would break the file.

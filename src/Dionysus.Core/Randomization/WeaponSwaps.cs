@@ -8,7 +8,7 @@ namespace Dionysus.Core.Randomization;
 // Classes and shops never have the same buffed weapon twice because of a swap. Each one is given out once, and not at all
 // if the randomizer already put it in a class or any shop, or if one of the seed's featured classes has it. Should there
 // be none left, weapons from the "pool" list take over.
-// The same weapon can still be out in the world too: the options file wants every buffed weapon in the DLC.
+// The options file puts every buffed weapon in the DLC, so a swapped-in one is out there too. WeaponCopies takes care of that.
 public sealed class WeaponSwaps
 {
     private readonly List<int> _buffed;
@@ -66,7 +66,7 @@ public sealed class WeaponSwaps
         return pick;
     }
 
-    private static IEnumerable<int> InClasses(BuildContext context) =>
+    internal static IEnumerable<int> InClasses(BuildContext context) =>
         context.Params.CharaInit.Rows.Where(row => StartingWeapons.IsStartingClass(row.ID))
             .SelectMany(row => CustomWeapons.StartingClass
                 .Select(slot => CustomWeapons.WeaponIn(context.Params.CharaInit, row, slot, context.Params.EquipCustomWeapon)))
@@ -77,5 +77,5 @@ public sealed class WeaponSwaps
             .Select(row => CustomWeapons.WeaponIn(context.Params.ShopLineup, row, CustomWeapons.Shop, context.Params.EquipCustomWeapon))
             .OfType<int>().Select(BaseId);
 
-    private static int BaseId(int weapon) => weapon / 10000 * 10000;
+    internal static int BaseId(int weapon) => weapon / 10000 * 10000;
 }

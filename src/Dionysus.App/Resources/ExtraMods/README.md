@@ -49,6 +49,10 @@ Tree Sentinel and Funereal Night skins with the Ignite logo (`c8003`, `c8005`) w
 
 Art by Sparklemouse. `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. Its two pictures are in the main package, in `Packs/Ignite2v2/menu`, because the arrows on the buffed weapons' icons need the same file. Its name, Candy Corn Fragment, is in the main package's `text.csv`: a mod's own copy of all texts would add 3.5 MB to every seed for two lines.
 
+### Snowflake seed (`changes/params.csv`)
+
+The game's Golden Seed picture with snowflakes on it. It works like the candy corn: `params.csv` gives the Golden Seed icon number 60383 (the game's is 383), and the two pictures are in `Packs/Ignite2v2/menu`. The item is still called Golden Seed.
+
 ### Sites of grace (`files/asset/aeg/aeg099`, `files/sfx`)
 
 Bonfires. The message at a new one, IGNITE instead of LOST GRACE DISCOVERED, is in the main package's `text.csv`.

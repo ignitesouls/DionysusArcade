@@ -111,7 +111,7 @@
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="Batch:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ui:TextBox x:Name="BatchCountBox" Width="80" Text="10"/>
-                        <TextBlock Text="seeds, starting from the seed above" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        <TextBlock Text="seeds, each with a random seed number" VerticalAlignment="Center" Margin="8,0,0,0"/>
                         <ui:Button x:Name="BatchButton" Content="Batch export..." Margin="12,0,0,0" Click="BatchButton_Click"/>
                     </StackPanel>
 

@@ -243,14 +243,13 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             StatusText.Text = "Enter how many seeds to export.";
             return;
         }
-        int start = int.TryParse(SeedBox.Text.Trim(), out int typed) && typed > 0
-            ? typed
-            : Random.Shared.Next(1, int.MaxValue - count);
-        if (start > int.MaxValue - count)
+        // Random numbers, not one after another: neighboring numbers can give related seeds. No number comes twice.
+        var picked = new HashSet<int>();
+        while (picked.Count < count)
         {
-            StatusText.Text = "That starting seed is too large for this many seeds.";
-            return;
+            picked.Add(Random.Shared.Next(1, int.MaxValue));
         }
+        int[] seeds = picked.ToArray();
 
         var dialog = new OpenFolderDialog { Title = "Folder for the exported zips" };
         if (dialog.ShowDialog() != true) return;
@@ -275,7 +274,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             for (int i = 0; i < count && !token.IsCancellationRequested; i++)
             {
-                int seed = start + i;
+                int seed = seeds[i];
                 int number = i + 1;
                 void Progress(string message) =>
                     Dispatcher.Invoke(() => StatusText.Text = $"Seed {number} of {count} ({seed}): {message}");

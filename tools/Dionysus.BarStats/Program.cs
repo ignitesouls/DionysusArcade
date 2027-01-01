@@ -6,14 +6,14 @@
 // regular enemy lands in each NPC fight (npc_fights.csv).
 //
 // "Seeds in a row" in the summary answers whether seeds numbered one after another, as in a batch, repeat each other more
-// than chance: it compares them with the same seeds in random order. To look at a real batch, give its first seed number
-// and its size (--start 123456 --seeds 20). Up to 200 seeds, repeats.csv lists every boss that an arena got more than once,
+// than chance: it compares them with the same seeds in random order. To look at a real batch, give the batch_....csv from its
+// folder (--batch <file>) instead of --start and --seeds. Up to 200 seeds, repeats.csv lists every boss that an arena got more than once,
 // with the seed numbers.
 //
 // Use absolute paths:
 //   Dionysus.BarStats --resources <repo>\src\Dionysus.App\Resources
 //                     --bar <repo>\dependencies\BossArenaRandomizer\BossArenaRandomizer
-//                     --config Ignite_2v2 [--seeds 2000] [--start 1] [--engine config|bar|dionysus]
+//                     --config Ignite_2v2 [--seeds 2000] [--start 1] [--batch <csv>] [--engine config|bar|dionysus]
 //                     [--out <report folder>] [--set ScoreStrength=0 --set MajorInsertPercent=50 ...]
 //
 // --engine config uses whatever the configuration says. --set changes a Dionysus setting for this run only.
@@ -49,6 +49,13 @@ try
     string configName = Required("config");
     int seedCount = int.Parse(options.GetValueOrDefault("seeds", "2000"));
     int start = int.Parse(options.GetValueOrDefault("start", "1"));
+    int[]? batch = options.TryGetValue("batch", out string? batchCsv)
+        ? File.ReadAllLines(batchCsv).Skip(1).Where(line => line.EndsWith(",ok")).Select(line => int.Parse(line.Split(',')[0])).Distinct().ToArray()
+        : null;
+    if (batch != null)
+    {
+        seedCount = batch.Length;
+    }
     string engine = options.GetValueOrDefault("engine", "config").ToLowerInvariant();
 
     BarRunner.BarSetup setup = BarRunner.Load(Required("resources"), Required("bar"), configName);
@@ -100,7 +107,7 @@ try
     var clock = Stopwatch.StartNew();
     Parallel.For(0, seedCount, i =>
     {
-        int seed = start + i;
+        int seed = batch?[i] ?? start + i;
         var notes = new List<string>();
         try
         {
@@ -173,7 +180,7 @@ try
 
     var summary = new List<string>
     {
-        $"Configuration: {configName}   Engine: {label}   Seeds: {done.Length} (from {start})   Time: {clock.Elapsed.TotalSeconds:0.0}s",
+        $"Configuration: {configName}   Engine: {label}   Seeds: {done.Length} ({(batch != null ? "from the batch file" : $"from {start}")})   Time: {clock.Elapsed.TotalSeconds:0.0}s",
         $"Arenas: {arenaCount}   Bosses in the pool: {bossCount}   Majors in the pool: {majorIds.Count}",
         overrides.Count > 0 ? $"Overrides: {string.Join(", ", overrides)}" : "Overrides: none",
         "",
@@ -195,7 +202,7 @@ try
         summary.Add($"Limit '{limit.Name}': at most {limit.Max} per seed; average {perSeed.Average():0.00}, most {perSeed.Max()}");
     }
     summary.Add("");
-    summary.AddRange(SeedsInARow(ordered, fightIds.Select(id => npcFights!.NpcFights[id]).ToArray(), byChance));
+    if (batch == null) summary.AddRange(SeedsInARow(ordered, fightIds.Select(id => npcFights!.NpcFights[id]).ToArray(), byChance));
     summary.Add("  Arenas that repeat a boss most, because few are legal there or the rules leave few free:");
     foreach (int a in Enumerable.Range(0, arenaCount).OrderByDescending(a => repeatChance[a]).Take(6))
     {

@@ -1,0 +1,6 @@
+Key,Value
+title,Fichiers de sauvegarde Elden Ring
+old_saves,"Vous avez {0} fichiers de sauvegarde de seeds de Dionysus que vous n'avez pas utilisés au cours des {1} derniers jours ({2} Mo) :\n\n{3}\n\nLes déplacer vers la Corbeille ?"" Vos sauvegardes normales et seeds que vous avez utilisées plus récemment ne seront pas affectées."
+last_played,"{0}, dernière partie le {1:d}"
+failed,"Dionysus n'a pas pu créer le fichier de sauvegarde de cette seed :\n\n{0}\n\nLe jeu démarre quand même. Si vous voyez des personnages d'autres seeds, ne les chargez pas. Créez-en un nouveau"
+unknown_format,{0} n'est pas au format reconnu par ce script.

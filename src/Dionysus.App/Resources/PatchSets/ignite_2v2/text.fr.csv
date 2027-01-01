@@ -1,0 +1,6 @@
+File,Id,Value
+EventTextForMap.fmg,30200,"Site de grâce débloqué : Salle du presbytère"
+EventTextForMap.fmg,30201,"Rechargez la zone pour accéder à Metyr | Perle cinéraire d'Ymir : Table ronde."
+WeaponEffect_dlc01.fmg,6860,Provoque des pertes de sang et une accumulation de putréfaction écarlate (45)
+WeaponEffect_dlc01.fmg,6861,Provoque une accumulation de gel et de folie (45)
+WeaponEffect_dlc01.fmg,6862,Provoque une accumulation de poison mortel et de sommeil éternel (45)

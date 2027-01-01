@@ -7,12 +7,12 @@ GrassLodRangeParam,3,not used by the game: never drawn,LOD1_range,0
 GrassLodRangeParam,3,not used by the game: never drawn,LOD1_play,0
 GrassLodRangeParam,3,not used by the game: never drawn,LOD2_range,0
 GrassLodRangeParam,3,not used by the game: never drawn,LOD2_play,0
-GrassTypeParam,2000;2016;2017;2020;2021;2024;2025;2026;2027;2031;2036;2037;2040;2041;2042;2043;2044;2045;2046;2047;2049;2050;2051;2052;2054;2057;2058;2059;2063;2064;2065;2066;2068;2069;2071;2073;2074;2075;2078;2079;2084;2085;2086;2087;2088;2100;2101;2102;2103;2104;2105;2106;2107;2108;2120;2220;2221,grass of the DLC's open world: gone,lodRange,3
+GrassTypeParam,2000;2016;2017;2020;2021;2024;2025;2026;2027;2031;2036;2037;2040;2041;2042;2043;2044;2045;2046;2047;2049;2050;2051;2052;2054;2057;2058;2059;2063;2064;2065;2066;2068;2069;2071;2072;2073;2074;2075;2078;2079;2084;2085;2086;2087;2088;2100;2101;2102;2103;2104;2105;2106;2107;2108;2120;2220;2221,grass of the DLC's open world: gone,lodRange,3
 GrassTypeParam_Lv1,2000;2020;2021;2024;2040;2041;2042;2046;2047;2049;2050;2220;2221,grass of the DLC's open world: gone,lodRange,3
 GrassTypeParam_Lv2,2000,grass of the DLC's open world: gone,lodRange,3
-GrassTypeParam,2048;2070;2072,small stones: white tint,colorShade1_r,255
-GrassTypeParam,2048;2070;2072,small stones: white tint,colorShade1_g,255
-GrassTypeParam,2048;2070;2072,small stones: white tint,colorShade1_b,255
+GrassTypeParam,2048;2070,small stones: white tint,colorShade1_r,255
+GrassTypeParam,2048;2070,small stones: white tint,colorShade1_g,255
+GrassTypeParam,2048;2070,small stones: white tint,colorShade1_b,255
 GrassTypeParam_Lv1,2048,small stones: white tint,colorShade1_r,255
 GrassTypeParam_Lv1,2048,small stones: white tint,colorShade1_g,255
 GrassTypeParam_Lv1,2048,small stones: white tint,colorShade1_b,255

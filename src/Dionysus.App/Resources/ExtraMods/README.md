@@ -59,21 +59,19 @@ The snow shader's amount is `float3_0` (direction and strength) times where the 
 
 SpeedFog leaves some materials alone because the models they are on have too few UV sets for a snow shader, or move with bones: the game wouldn't draw them at all. `m61_05_017` and `m61_05_115`, on pieces of ruins, have one UV set on some models and no bones, so they use the snow shader with one layer.
 
-The leaves of the DLC's trees and bushes (`AET490`) are frosted versions of the game's pictures. The pine that `AEG490_057` belongs to (`AET490_050`) keeps its needles. Grass and plants that grow on at least 20 map pieces or stand in at least 50 places are frosted too (`AET066`), at half size. The ones that only grow on the ground are nearly as white as the snow. Pictures used fewer than 5 times, or only in places a seed never visits, are left out to keep the pack small. SpeedFog's frosted textures are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
+The leaves of the DLC's trees and bushes (`AET490`) are frosted versions of the game's pictures. The pine that `AEG490_057` belongs to (`AET490_050`) keeps its needles. Grass and plants that grow on at least 20 map pieces or stand in at least 50 places are frosted too (`AET066`), at half size. Grasses are nearly as white as the snow; on cliffs and walls they still grow. Pictures used fewer than 5 times, or only in places a seed never visits, are left out to keep the pack small. SpeedFog's frosted textures are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
 
 A material has no list of the buildings it is on. `tools/Dionysus.AssetMaterials` makes one from an unpacked game: every asset and map piece with its materials. Buildings keep their snow from far away: the distant models use the same materials, except for 16 that are on no building with snow.
 
 After a game update that changes the materials, both files have to be made again, from SpeedFog's new ones and the game's own (`material/allmaterial.matbinbnd.dcx` and `allmaterial_dlc02.matbinbnd.dcx`).
 
-### Grass (`changes/params.csv`)
+### Grass (`changes/params.csv`, `files/asset/aet/aet066`)
 
-The game only draws grass nearby. Dark grass on white ground looks like snow that melts when you walk towards it, so here the grass is thin and white. The `GrassTypeParam` lines do that, and only for the DLC's open world. `GrassTypeParam_Lv1` and `_Lv2` are the same table for higher graphics settings, so a change has to go into all of them that have the row.
+The DLC's open world has no grass. The game only draws grass nearby, so dark grass on white ground looked like snow that melts when you walk towards it.
 
-- `colorShade1_*` is a tint. The game's are dark, like 100 of 255 in Gravesite Plain, and make frosted pictures dark too. They are 255 now.
-- `baseDensity` is how thick the grass is. Every dense kind has 30% of the game's number, and tall grass 50%. Higher numbers bring the grass back.
-- Short grass in Gravesite Plain and Scadu Altus (rows 2000, 2020 and 2220) turns into flat cards (`AEG461_001`) in the distance, with a dark picture of their own. It has no cards now and ends where the tall grass does, with the same settings as the game's row 2021.
-- Rows 2220 and 2221 use the models of 2020 and 2021, which have frosted pictures.
-- Glowing flowers, like the blue ones at Cerulean Coast, and the ghostly gravestones are the game's own.
+- Row 3 of `GrassLodRangeParam`, which the game doesn't use, has a distance of 0 for everything. Every kind of grass there (`GrassTypeParam`, `lodRange`) uses it. `GrassTypeParam_Lv1` and `_Lv2` are the same table for higher graphics settings, so a change has to go into all of them that have the row. To bring one kind back, take its number out of the three lists.
+- `AET066_018`, `_021` and `_076` are invisible: the flat cards that grass turns into in the distance, and the yellow stalks of Scadu Altus. Nothing else uses them.
+- Glowing flowers, like the blue ones at Cerulean Coast, the ghostly gravestones and small stones are still there. So is the grass that is part of cliffs, walls and bushes.
 
 ### Items on the floor (`files/sfx`, `changes/pickup_glow.csv`)
 
@@ -117,4 +115,4 @@ Bonfires. The message at a new one, IGNITE instead of LOST GRACE DISCOVERED, is 
 - The marks effects start from (dummy polygons) are the grace's, plus one: 210, upright and just above the ash. The grace's own (201) lies on its side.
 - Its animations are the grace's. Only the effects they play are different: 961101 instead of 1010, 1150 and 1151 (not found yet, or can't be used right now), 961102 instead of 1011 (found), 961100 instead of 1000 (the moment it is found).
 
-The effects are in `sfxbnd_c0000`. 961112 (found) is the fire on the burning piles of bodies in Castle Morne (800290) with an orange light. The light reaches 9 m and has a strength of 5.4; the game's has 16, made for daylight. 961111 (not found yet) is the same fire dying down: a few small flames in the ash, fewer sparks, half the smoke, and a light of 2.25 that reaches 7 m. 961101 and 961102 only play those two, the way the grace's do. 961100 is the grace's own burst of light in orange.
+The effects are in `sfxbnd_c0000`. 961112 (found) comes from the fire on the burning piles of bodies in Castle Morne (800290), smaller and with an orange light that reaches 8 m and has a strength of 3.8; the game's has 16, made for daylight. 961111 (not found yet) has no flames: small embers that glow and fade in seven places in the ash, a spark now and then, thin smoke, and three orange lights. One reaches 6 m with a strength of 1.5. The other two are 14 cm from the flat sides of the blade and reach 1 m, so the sword glows. 961101 and 961102 only play those two, the way the grace's do. 961100 is the grace's own burst of light in orange.

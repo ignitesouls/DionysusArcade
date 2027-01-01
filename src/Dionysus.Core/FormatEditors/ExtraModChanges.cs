@@ -43,6 +43,13 @@ public static class ExtraModChanges
                 report.AddRange(PickupGlow.Apply(files, changesDir));
             }
             files.WriteAll(targetDir);
+
+            // Shows which version of the list a build used
+            if (File.Exists(paramCsv))
+            {
+                List<string> lines = File.ReadLines(paramCsv).Skip(1).Where(line => line.Trim().Length > 0).ToList();
+                report.Add($"params.csv: {lines.Count} lines, for {string.Join(", ", lines.Select(line => line.Split(',')[0]).Distinct())}");
+            }
         }
 
         string textCsv = Path.Combine(changesDir, "text.csv");

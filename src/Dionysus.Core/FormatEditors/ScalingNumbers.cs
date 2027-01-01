@@ -14,15 +14,18 @@ namespace Dionysus.Core.FormatEditors;
 // "A" and so on. So this adds a table with a row and a text for every number, and points the scaling lines at it.
 // The text fields in three menu files are too narrow for that. Wider ones are in ExtraMods/scaling_numbers.
 //
-// Anyone can turn the numbers off by deleting folders from a seed. The seed's own texts for the new table are only the
-// letters. The ones with numbers are in mods/scaling_numbers, with the menu files. An extra mod that has menu texts of its own
-// wins over those, so each of them gets a second folder with its texts and the numbers, like mods/winter_scaling_numbers.
-//   without the numbers: delete every folder in mods that ends in scaling_numbers
-//   without the winter mod: delete every folder in mods that starts with winter
+// Anyone can turn the numbers off by deleting one folder from a seed. The seed's own texts for the new table are only the
+// letters. The ones with numbers are in mods, in a folder with the menu files:
+//   hfam_scaling_numbers   in a seed with the winter mod. That has menu texts of its own, which win over the seed's. So
+//                          this folder has the winter mod's texts with the numbers, and loads after it
+//   scaling_numbers        in every other seed: the seed's texts with the numbers
+// A player who deletes the winter mod but keeps hfam_scaling_numbers still sees the winter mod's menu texts: IGNITE at a new
+// grace, its loading tips, and its weapon names on the class screen.
 // GrigLog's mod No Scaling Letters (nexusmods.com/eldenring/mods/3770) showed which lines and text fields these are.
 public static class ScalingNumbers
 {
     public const string ModFolder = "scaling_numbers";
+    private const string HfamFolder = "hfam_scaling_numbers";
 
     // The lines with Str, Dex, Int, Fai and Arc scaling: on weapons, then on tools
     private static readonly int[] ScalingLines = { 201, 202, 203, 204, 205, 370, 371, 372, 373, 374 };
@@ -78,33 +81,35 @@ public static class ScalingNumbers
     public static void AddLetters(MenuBndEditorService menuText) =>
         menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Letter(number))));
 
-    // The texts with numbers, for the seed and for each of these extra mods that has menu texts. Returns the folders this adds
-    // to mods, besides scaling_numbers. They have to load after the mod they belong to.
-    public static List<string> AddNumbers(string packageDir, string modsDir, IEnumerable<string> mods)
+    // Adds the texts with numbers to the mod's folder, which has the menu files already. mods: the extra mods in this build.
+    // Returns the folder's final name. It has to load last.
+    public static string AddNumbers(string packageDir, string modsDir, IEnumerable<string> mods)
     {
-        WriteNumbers(packageDir, Path.Combine(modsDir, ModFolder));
-        return mods.Where(mod => mod != ModFolder)
-            .Where(mod => WriteNumbers(Path.Combine(modsDir, mod), Path.Combine(modsDir, WithNumbers(mod))))
-            .Select(WithNumbers).ToList();
-
-        static string WithNumbers(string mod) => $"{mod}_{ModFolder}";
-    }
-
-    // The menu texts of one folder, with the numbers, into another. Returns false if the folder has none
-    private static bool WriteNumbers(string from, string to)
-    {
-        bool any = false;
-        foreach (string gamePath in PackageExporter.MsgLanguages
-            .Select(language => Path.Combine("msg", language, GameFiles.MenuTextArchive))
-            .Where(gamePath => File.Exists(Path.Combine(from, gamePath))))
+        // The menu texts the game would load without this: an extra mod's if one has any, or the seed's
+        string textsFrom = mods.Where(mod => mod != ModFolder).Select(mod => Path.Combine(modsDir, mod))
+            .LastOrDefault(mod => PackageExporter.MsgLanguages.Any(language => File.Exists(MenuText(mod, language)))) ?? packageDir;
+        string name = textsFrom == packageDir ? ModFolder : HfamFolder;
+        string folder = Path.Combine(modsDir, name);
+        if (name != ModFolder)
         {
-            MenuBndEditorService menuText = MenuBndEditorService.ReadFromMenuBndFilePath(Path.Combine(from, gamePath));
-            menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Text(number))));
-            menuText.WriteToMenuBndFilePath(Path.Combine(to, gamePath));
-            any = true;
+            Directory.Move(Path.Combine(modsDir, ModFolder), folder);
         }
-        return any;
+
+        foreach (string language in PackageExporter.MsgLanguages)
+        {
+            string? source = new[] { textsFrom, packageDir }.Select(from => MenuText(from, language)).FirstOrDefault(File.Exists);
+            if (source != null)
+            {
+                MenuBndEditorService menuText = MenuBndEditorService.ReadFromMenuBndFilePath(source);
+                menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Text(number))));
+                menuText.WriteToMenuBndFilePath(MenuText(folder, language));
+            }
+        }
+        return name;
     }
+
+    private static string MenuText(string folder, string language) =>
+        Path.Combine(folder, "msg", language, GameFiles.MenuTextArchive);
 
     private static string Letter(int number) => Letters.First(letter => number >= letter.From).Letter;
     private static string Text(int number) => $"{Letter(number)} ({number})";

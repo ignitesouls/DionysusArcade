@@ -45,18 +45,6 @@ public static class PackagePatcher
             report.AddRange(ApplyTextList(packageDir, vanillaDir, textCsv));
         }
 
-        // An empty list leaves the game's own loading screen tips alone
-        string tipsCsv = Path.Combine(setDir, LoadingTips.ListFile);
-        List<LoadingTipRow> tips = File.Exists(tipsCsv) ? CsvReaderUtils.Read<LoadingTipRow>(tipsCsv) : new List<LoadingTipRow>();
-        if (tips.Count > 0)
-        {
-            foreach (string language in GameLanguages.In(packageDir))
-            {
-                report.Add(LoadingTips.Apply(packageDir, vanillaDir, language,
-                    GameLanguages.Translated<LoadingTipRow>(tipsCsv, language) ?? tips));
-            }
-        }
-
         string eventDir = Path.Combine(setDir, "event");
         if (Directory.Exists(eventDir))
         {

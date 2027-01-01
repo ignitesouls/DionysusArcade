@@ -5,6 +5,11 @@
 // When the configuration has "Randomize Regular Enemies to certain NPC fights" on, it also measures how often each
 // regular enemy lands in each NPC fight (npc_fights.csv).
 //
+// "Seeds in a row" in the summary answers whether seeds numbered one after another, as in a batch, repeat each other more
+// than chance: it compares them with the same seeds in random order. To look at a real batch, give its first seed number
+// and its size (--start 123456 --seeds 20). Up to 200 seeds, repeats.csv lists every boss that an arena got more than once,
+// with the seed numbers.
+//
 // Use absolute paths:
 //   Dionysus.BarStats --resources <repo>\src\Dionysus.App\Resources
 //                     --bar <repo>\dependencies\BossArenaRandomizer\BossArenaRandomizer
@@ -156,12 +161,12 @@ try
         varietySum += allowed <= 1 ? 1 : Math.Exp(entropy) / allowed;
     }
 
-    double overlap = 0;
     SeedResult[] ordered = done.OrderBy(s => s.Seed).ToArray();
-    for (int i = 1; i < ordered.Length; i++)
-    {
-        overlap += Enumerable.Range(0, arenaCount).Count(a => ordered[i].BossAt[a] == ordered[i - 1].BossAt[a]);
-    }
+
+    // Two unrelated seeds have the same boss in an arena this often: the chance that two of its seeds, drawn at random, do
+    double[] repeatChance = Enumerable.Range(0, arenaCount)
+        .Select(a => SameByChance(Enumerable.Range(0, bossCount).Select(b => pairCounts[a, b]))).ToArray();
+    double byChance = repeatChance.Sum();
 
     double[] usage = bossUsed.Select(u => u / (double)done.Length).OrderBy(u => u).ToArray();
     double Average(Func<SeedResult, double> f) => done.Average(f);
@@ -173,7 +178,6 @@ try
         overrides.Count > 0 ? $"Overrides: {string.Join(", ", overrides)}" : "Overrides: none",
         "",
         $"Arena variety: {varietySum / arenaCount:P1} (100% = every allowed boss equally often in every arena)",
-        $"Same boss in the same arena as the previous seed: {(ordered.Length > 1 ? overlap / (ordered.Length - 1) : 0):0.00} arenas per seed",
         $"Boss usage per seed: lowest {usage[0]:P1}, median {usage[usage.Length / 2]:P1}, highest {usage[^1]:P1}; never used: {bossUsed.Count(u => u == 0)}",
         $"Average per seed: majors {Average(s => s.BossAt.Count(b => majorIds.Contains(graph.BossIds[b]))):0.0}, "
             + $"DLC bosses {Average(s => s.BossAt.Count(b => bossById[graph.BossIds[b]].dlc)):0.0}, "
@@ -189,6 +193,13 @@ try
     {
         int[] perSeed = done.Select(s => s.BossAt.Count(b => limit.BossIds.Contains(graph.BossIds[b]))).ToArray();
         summary.Add($"Limit '{limit.Name}': at most {limit.Max} per seed; average {perSeed.Average():0.00}, most {perSeed.Max()}");
+    }
+    summary.Add("");
+    summary.AddRange(SeedsInARow(ordered, fightIds.Select(id => npcFights!.NpcFights[id]).ToArray(), byChance));
+    summary.Add("  Arenas that repeat a boss most, because few are legal there or the rules leave few free:");
+    foreach (int a in Enumerable.Range(0, arenaCount).OrderByDescending(a => repeatChance[a]).Take(6))
+    {
+        summary.Add($"    {repeatChance[a],6:P1} of seed pairs  {graph.ArenaNames[a]} ({graph.BossIndexesByArena[a].Length} legal bosses)");
     }
     summary.Add("");
     summary.Add("Most frequent pairings:");
@@ -258,6 +269,17 @@ try
         File.WriteAllLines(Path.Combine(outDir, "npc_fights.csv"), npcRows.Prepend("Fight,Enemy,EnemyId,Count,Share"));
     }
 
+    if (ordered.Length <= 200)
+    {
+        // Every boss that an arena got more than once, and the same for the NPC fights
+        var placed = ordered.SelectMany(s => s.BossAt.Select((b, a) => (Place: graph.ArenaNames[a], Who: graph.BossNames[b], s.Seed))
+            .Concat(s.NpcEnemyAt.Select((id, f) => (Place: npcFights!.NpcFights[fightIds[f]], Who: npcFights.RegularEnemies[id], s.Seed))));
+        File.WriteAllLines(Path.Combine(outDir, "repeats.csv"), placed.GroupBy(p => (p.Place, p.Who)).Where(g => g.Count() > 1)
+            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Place, StringComparer.Ordinal)
+            .Select(g => $"{Q(g.Key.Place)},{Q(g.Key.Who)},{g.Count()},{string.Join(" ", g.Select(p => p.Seed))}")
+            .Prepend("Arena,Boss,Times,Seeds"));
+    }
+
     summary.ForEach(Console.WriteLine);
     Console.WriteLine($"\nReport written to {outDir}");
     return 0;
@@ -269,6 +291,77 @@ catch (Exception ex)
 {
     Console.Error.WriteLine($"ERROR {ex.Message}");
     return 1;
+}
+
+// The chance that two seeds, drawn at random, got the same thing. counts: how many seeds got each
+static double SameByChance(IEnumerable<int> counts)
+{
+    double total = 0, same = 0;
+    foreach (int count in counts)
+    {
+        total += count;
+        same += count * (count - 1.0);
+    }
+    return total > 1 ? same / (total * (total - 1)) : 0;
+}
+
+// Whether seeds with neighboring numbers are more alike than chance makes them
+static List<string> SeedsInARow(SeedResult[] ordered, string[] fights, double byChance)
+{
+    var lines = new List<string> { "Seeds in a row (as in a batch), compared with chance:" };
+    Dictionary<int, SeedResult> bySeed = ordered.ToDictionary(s => s.Seed);
+    List<(SeedResult First, SeedResult Second)> Apart(int distance) => ordered
+        .Where(s => bySeed.ContainsKey(s.Seed + distance)).Select(s => (s, bySeed[s.Seed + distance])).ToList();
+
+    // Boss arenas: how many have the same boss in two seeds
+    var tooMany = new List<string>();
+    var shares = new List<string>();
+    foreach (int distance in new[] { 1, 2, 3, 5, 10 })
+    {
+        var pairs = Apart(distance);
+        if (pairs.Count == 0)
+        {
+            continue;
+        }
+        double same = pairs.Average(p => p.First.BossAt.Zip(p.Second.BossAt).Count(x => x.First == x.Second));
+        shares.Add($"{same:0.00} ({distance} apart)");
+        if (same > byChance + 3 * Math.Sqrt(byChance / pairs.Count))
+        {
+            tooMany.Add($"{distance} apart");
+        }
+    }
+    lines.Add($"  Arenas with the same boss in two seeds: {string.Join(", ", shares)}; by chance {byChance:0.00}");
+    lines.Add(tooMany.Count == 0
+        ? "  -> No more than chance. The seed numbers don't make bosses repeat."
+        : $"  -> MORE THAN CHANCE for seeds {string.Join(", ", tooMany)}. The seed numbers make bosses repeat.");
+
+    // NPC fights: one enemy each, so look for the distance where a fight repeats most
+    for (int f = 0; f < fights.Length; f++)
+    {
+        double chance = SameByChance(ordered.GroupBy(s => s.NpcEnemyAt[f]).Select(g => g.Count()));
+        var worst = Enumerable.Range(1, 12).Select(Apart).Select((pairs, i) => (Distance: i + 1, pairs.Count,
+                Same: pairs.Count == 0 ? 0 : pairs.Count(p => p.First.NpcEnemyAt[f] == p.Second.NpcEnemyAt[f]) / (double)pairs.Count))
+            .OrderByDescending(x => x.Same).First();
+        bool related = worst.Same > chance + 4 * Math.Sqrt(chance / Math.Max(1, worst.Count)); // the worst of 12, so 4 and not 3
+        lines.Add($"  NPC fight {fights[f]}: at most {worst.Same:P1} the same ({worst.Distance} apart); by chance {chance:P1}"
+            + (related ? "  -> MORE THAN CHANCE" : ""));
+    }
+
+    // What a batch looks like: how often an arena gets a boss it already had in the same batch
+    SeedResult[] mixed = ordered.ToArray();
+    new Random(1).Shuffle(mixed);
+    foreach (int size in new[] { 5, 10, 20, 50 }.Where(size => size <= ordered.Length))
+    {
+        lines.Add($"  A batch of {size}: {Repeats(ordered, size):0.0} times an arena gets a boss it had before; "
+            + $"the same seeds in random order: {Repeats(mixed, size):0.0}");
+    }
+    double shared = Apart(1).Select(p => p.First.BossAt.Intersect(p.Second.BossAt).Count()).DefaultIfEmpty().Average();
+    lines.Add($"  Bosses that two seeds have in common, wherever they are: {shared:0.0} of {ordered[0].BossAt.Length}");
+    return lines;
+
+    static double Repeats(SeedResult[] seeds, int size) => seeds.Chunk(size).Where(batch => batch.Length == size)
+        .Average(batch => Enumerable.Range(0, batch[0].BossAt.Length)
+            .Sum(a => size - batch.Select(s => s.BossAt[a]).Distinct().Count()));
 }
 
 static string? Note(List<string> notes, string prefix) =>

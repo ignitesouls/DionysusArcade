@@ -3,10 +3,10 @@ using SoulsFormats;
 
 namespace Dionysus.Core.FormatEditors;
 
-// One row of a patch set's loading_tips.csv: a loading screen tip. A \n in Text starts a new line.
+// One row of an extra mod's loading_tips.csv: a loading screen tip. A \n in Text starts a new line.
 public sealed record LoadingTipRow(string Title, string Text);
 
-// Replaces every tip on the game's loading screens with the ones in loading_tips.csv, in every language the package has
+// Replaces every tip on the game's loading screens with the ones in loading_tips.csv, in every language the mod has
 // text for (loading_tips.fr.csv is the French version, and languages without one get the English tips). The game
 // picks a tip by its ID, so the new ones are dealt out over the game's own IDs and each fills about as many of them.
 public static class LoadingTips
@@ -17,13 +17,13 @@ public static class LoadingTips
     private const string TitleText = "LoadingTitle"; // LoadingTitle.fmg, LoadingTitle_dlc01.fmg, LoadingTitle_dlc02.fmg
     private const string BodyText = "LoadingText";   // the same for the text under the title
 
-    public static string Apply(string packageDir, string vanillaDir, string language, List<LoadingTipRow> tips)
+    public static string Apply(string modDir, string vanillaDir, string language, List<LoadingTipRow> tips)
     {
-        string packaged = Path.Combine(packageDir, "msg", language, TextArchive);
+        string packaged = Path.Combine(modDir, "msg", language, TextArchive);
         string vanilla = Path.Combine(vanillaDir, "msg", language, TextArchive);
         if (language != GameLanguages.English && !File.Exists(packaged) && !File.Exists(vanilla))
         {
-            return $"{language}: no menu text in the package, so its loading screen tips stay";
+            return $"{language}: no menu text in this build, so its loading screen tips stay";
         }
         BND4 archive = BND4.Read(File.ReadAllBytes(File.Exists(packaged) ? packaged : vanilla));
 

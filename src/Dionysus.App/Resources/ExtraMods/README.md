@@ -5,21 +5,34 @@ Each folder here is a mod that loads next to a seed's package, as its own Mod En
 Nothing depends on these mods. Mod Engine skips a package whose folder is missing, so anyone (the website too) can turn one off by deleting its folder from the seed. If a mod is switched on but its files aren't here, the build leaves it out and says so in the report.
 
 - `<name>/files` is copied as it is.
-- `<name>/changes` is for files a seed has too: `params.csv`, `text.csv` (and `text.fr.csv`), `names.csv` (and `names.fr.csv`), `pickup_glow.csv` and `event/`. Mod Engine loads only one copy of a file, and an extra mod's copy wins over the package's. So the build takes the seed's finished file, makes the changes, and puts the result in the mod. The package keeps its own. See `ExtraModChanges.cs`.
+- `<name>/changes` is for files a seed has too: `params.csv`, `text.csv` (and `text.fr.csv`), `names.csv` (and `names.fr.csv`), `loading_tips.csv` (and `loading_tips.fr.csv`), `pickup_glow.csv` and `event/`. Mod Engine loads only one copy of a file, and an extra mod's copy wins over the package's. So the build takes the seed's finished file, makes the changes, and puts the result in the mod. The package keeps its own. See `ExtraModChanges.cs`.
 
 Two things follow from that. A mod's folder only fits the seed it was built with, so it can't be moved to another one. And since a mod's copy of `regulation.bin` is the one the game uses, a build also records the hashes of everything in `mods` in the overlay's `seed_data.bin` (`SeedDataFile.cs`), so the race overlay can tell when a player changed something there.
 
+## What can be deleted from a seed
+
+Everything a player may want to leave out has one folder in `mods`. Deleting it is all there is to do:
+
+| To leave out | Delete from `mods` | In |
+|---|---|---|
+| the scaling numbers (letters only, as in the game) | `hfam_scaling_numbers` | seeds with the winter look |
+| the same | `scaling_numbers` | every other seed |
+| the winter look | `winter` | HFaM |
+| the boss HP bars with markers | `health_bar_markers` | every mode that has them |
+
+Delete whole folders only, and leave `dionysus.me3` as it is: Mod Engine skips folders that aren't there, and the overlay checks that file.
+
+Every folder has a hash of its own, next to one for the package and one for `dionysus.me3`, so deleting one changes none of the others. The overlay gets them in `seed_data.bin` (`package_sha256`, `profile_sha256`, `mod_sha256`), and a zip has the same three in `bin/hashes.json` for the website. `SeedHashes.cs` says how a folder's hash is made.
+
 ## scaling_numbers
 
-The numbers in "B (101)", the way weapons show their scaling (the option "Scaling as letters and numbers"). `files/menu` has three menu files with wider text fields; the build adds the texts (`ScalingNumbers.cs`). An extra mod with menu texts of its own gets a second folder with those texts and the numbers, so a seed with the winter look has three folders in `mods`:
+The numbers in "B (101)", the way weapons show their scaling (the option "Scaling as letters and numbers"). `files/menu` has three menu files with wider text fields; the build adds the texts (`ScalingNumbers.cs`).
 
-| To leave out | Delete from `mods` |
-|---|---|
-| the scaling numbers (letters only, as in the game) | `scaling_numbers` and `winter_scaling_numbers` |
-| the winter look | `winter` and `winter_scaling_numbers` |
-| both | all three |
+The texts are in the same file as the winter look's menu texts, and the game loads only one copy of it. So a seed with the winter look has the numbers in `hfam_scaling_numbers`, with the winter look's texts in the same file. Without `winter` but with `hfam_scaling_numbers`, three of those stay: the message IGNITE, the loading screen tips, and the new weapon names on the class screen.
 
-`dionysus.me3` stays as it is: Mod Engine skips folders that aren't there, and the overlay checks that file.
+## health_bar_markers
+
+Has no folder here: the file, `menu/01_000_fe.gfx`, comes from a mode's packs. The build moves it from the package to `mods/health_bar_markers`.
 
 ## winter
 
@@ -60,6 +73,10 @@ Tree Sentinel and Funereal Night skins with the Ignite logo (`c8003`, `c8005`) w
 ### Candy Corn Fragment (`changes/params.csv`)
 
 Art by Sparklemouse. `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. Its two pictures are in the main package, in `Packs/Ignite2v2/menu`, because the arrows on the buffed weapons' icons need the same file. Its name, Candy Corn Fragment, is in `changes/text.csv`.
+
+### Loading screen tips (`changes/loading_tips.csv`)
+
+One tip per line, with a title and a text; `\n` starts a new line. They replace every tip of the game. An empty list keeps the game's tips.
 
 ### Names (`changes/names.csv`, `changes/text.csv`)
 

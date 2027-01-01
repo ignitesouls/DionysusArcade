@@ -186,13 +186,25 @@ public static class BuildPipeline
             }
         }
 
-        // The scaling numbers start from the finished texts of the seed and of the other extra mods
-        if (extraCopied.Contains(ScalingNumbers.ModFolder))
+        // The scaling numbers start from the finished texts of the seed or of the winter mod, and load last
+        string modsDir = Path.Combine(me3Dir, ExtraModsFolder);
+        if (extraCopied.Remove(ScalingNumbers.ModFolder))
         {
-            List<string> added = ScalingNumbers.AddNumbers(packageDir, Path.Combine(me3Dir, ExtraModsFolder), extraCopied);
-            extraCopied.AddRange(added);
-            context.Report["Scaling numbers"] = added.Prepend(ScalingNumbers.ModFolder)
-                .Select(folder => $"In {ExtraModsFolder}/{folder}").ToList();
+            string folder = ScalingNumbers.AddNumbers(packageDir, modsDir, extraCopied);
+            extraCopied.Add(folder);
+            context.Report["Scaling numbers"] = new List<string> { $"In {ExtraModsFolder}/{folder}" };
+        }
+
+        // The boss HP bars, out of the package into a folder of their own. Matt's randomizer only knows the package, so in a
+        // build that it finishes they stay there.
+        string hpOverlay = Path.Combine(packageDir, PreferencesModule.HpOverlayFile);
+        if (File.Exists(hpOverlay) && !options.GetBool("randomizer.enabled"))
+        {
+            string target = Path.Combine(modsDir, PreferencesModule.HpOverlayFolder, PreferencesModule.HpOverlayFile);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Move(hpOverlay, target);
+            extraCopied.Add(PreferencesModule.HpOverlayFolder);
+            context.Report["Health bar markers"] = new List<string> { $"In {ExtraModsFolder}/{PreferencesModule.HpOverlayFolder}" };
         }
 
         WriteMe3Profile(me3Dir, natives, extraCopied, options.GetBool(ModEngineModule.OwnSave) ? SaveFileName(context) : null);

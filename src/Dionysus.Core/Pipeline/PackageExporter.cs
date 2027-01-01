@@ -2,6 +2,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Dionysus.Core.Pipeline;
@@ -17,6 +18,7 @@ public static class PackageExporter
     internal static readonly HashSet<string> MsgLanguages = new(StringComparer.OrdinalIgnoreCase) { "engus", "frafr" };
 
     public const string DefaultLauncher = "launch-dionysus.bat";
+    public const string HashesFile = "bin/hashes.json";
 
     // launcher: the launcher's name in the zip (a mode's "launcher"); Dionysus's own copy keeps its name
     public static ExportResult Export(string me3Dir, string zipPath, string launcher = DefaultLauncher)
@@ -31,6 +33,7 @@ public static class PackageExporter
 
         if (File.Exists(zipPath)) File.Delete(zipPath);
         using var packageHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var fileHashes = new Dictionary<string, string>();
         int count = 0;
 
         using (ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
@@ -48,6 +51,7 @@ public static class PackageExporter
                 // The package hash covers each file's path and exact contents
                 string fileHash = Convert.ToHexString(SHA256.HashData(bytes));
                 packageHash.AppendData(Encoding.UTF8.GetBytes(entryName.ToLowerInvariant() + "\n" + fileHash + "\n"));
+                fileHashes[entryName] = fileHash;
 
                 // Game files (.dcx) are compressed already, so only the others (Mod Engine, DLLs, menus) get the strong setting
                 ZipArchiveEntry entry = zip.CreateEntry(entryName, entryName.EndsWith(".dcx", StringComparison.OrdinalIgnoreCase)
@@ -58,6 +62,13 @@ public static class PackageExporter
                 }
                 count++;
             }
+
+            // A hash for the package, the profile and each folder in mods, for the website. Not part of the package hash
+            using (Stream stream = zip.CreateEntry(HashesFile, CompressionLevel.SmallestSize).Open())
+            {
+                JsonSerializer.Serialize(stream, SeedHashes.From(fileHashes).ToJson(), new JsonSerializerOptions { WriteIndented = true });
+            }
+            count++;
 
             string hex = Convert.ToHexString(packageHash.GetHashAndReset());
             string hash = $"{hex[..4]}-{hex[4..8]}-{hex[8..12]}";

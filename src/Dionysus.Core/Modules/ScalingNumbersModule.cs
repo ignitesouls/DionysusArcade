@@ -5,7 +5,7 @@ using Dionysus.Core.Options;
 namespace Dionysus.Core.Modules;
 
 // The scaling of weapons as a letter and a number (ScalingNumbers). The params are changed when the regulation opens, and the
-// numbers go into folders of their own in mods at the end of the build (both in BuildPipeline).
+// numbers go into a folder of their own in mods at the end of the build (both in BuildPipeline).
 public sealed class ScalingNumbersModule : IModule
 {
     public const string Enabled = "menus.scaling_numbers";
@@ -19,7 +19,7 @@ public sealed class ScalingNumbersModule : IModule
         new BoolOption(Enabled, "Scaling as letters and numbers", false,
             "Weapons show their scaling like this: B (101). Only for players with the game in English, or in French if the "
             + "build has French texts. In other languages the scaling has no text. To take the numbers out of a finished seed, "
-            + "delete every folder in mods that ends in scaling_numbers."),
+            + "delete its folder in mods: scaling_numbers, or hfam_scaling_numbers in a seed with the winter look."),
     };
 
     public bool IsActive(OptionSet options) => options.GetBool(Enabled);

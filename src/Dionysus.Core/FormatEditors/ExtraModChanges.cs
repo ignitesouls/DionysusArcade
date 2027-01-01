@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+using Dionysus.Core.Data;
 using Dionysus.Core.Randomization;
 using Dionysus.Core.Workspace;
 
@@ -13,6 +14,7 @@ namespace Dionysus.Core.FormatEditors;
 //   pickup_glow.csv  colors of items on the floor (PickupGlow)
 //   text.csv         text, as in a patch set (text.fr.csv for French)
 //   names.csv        new names for weapons and skills (ItemNames; names.fr.csv for French)
+//   loading_tips.csv loading screen tips (LoadingTips; loading_tips.fr.csv for French)
 //   event/           events to add or replace, as in a patch set
 //
 // The files this makes only fit the seed they were made for, so a mod's folder can't be moved to another seed.
@@ -45,7 +47,10 @@ public static class ExtraModChanges
 
         string textCsv = Path.Combine(changesDir, "text.csv");
         bool names = File.Exists(Path.Combine(changesDir, ItemNames.ListFile));
-        if (File.Exists(textCsv) || names)
+        // An empty list leaves the game's own loading screen tips alone
+        string tipsCsv = Path.Combine(changesDir, LoadingTips.ListFile);
+        List<LoadingTipRow> tips = File.Exists(tipsCsv) ? CsvReaderUtils.Read<LoadingTipRow>(tipsCsv) : new List<LoadingTipRow>();
+        if (File.Exists(textCsv) || names || tips.Count > 0)
         {
             List<string> archives = GameLanguages.In(packageDir)
                 .SelectMany(language => PackagePatcher.TextArchives.Select(name => Path.Combine("msg", language, name)))
@@ -57,6 +62,11 @@ public static class ExtraModChanges
             if (names)
             {
                 report.AddRange(ItemNames.Apply(targetDir, changesDir));
+            }
+            if (tips.Count > 0)
+            {
+                report.AddRange(GameLanguages.In(targetDir).Select(language => LoadingTips.Apply(targetDir, vanillaDir, language,
+                    GameLanguages.Translated<LoadingTipRow>(tipsCsv, language) ?? tips)));
             }
 
             // Archives none of the changes were in

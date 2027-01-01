@@ -15,6 +15,8 @@ namespace Dionysus.Core.Overlay;
 //   - the SHA-256 of every file in the seed's package folder, so the overlay can tell organizers if any were
 //     changed, removed or added;
 //   - the same for every file in its mods folder (mod_files). Players may delete a whole mod there, like mods/winter;
+//   - one hash for the whole package (package_sha256) and one for every folder in mods (mod_sha256, by the folder's
+//     name). SeedHashes.cs says how they are made. A folder from that list that isn't there is fine;
 //   - the SHA-256 of the Mod Engine profile (profile_sha256) and everything it loads (profile_paths), so mods or DLLs
 //     added to it stand out;
 //   - every DLL the seed ships, so a DLL added to the seed folder stands out.
@@ -51,6 +53,7 @@ public static class SeedDataFile
         CheckAgainstChecksList(overlayFolder, shards, oMotherCheckFlag);
 
         SortedDictionary<string, string> packageFiles = HashFolder(playerFiles, "package/");
+        SortedDictionary<string, string> modFiles = HashFolder(playerFiles, "mods/");
         string profile = playerFiles[BuildPipeline.ProfileFile];
         if (packageFiles.Count == 0)
         {
@@ -61,6 +64,9 @@ public static class SeedDataFile
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToList();
 
+        SeedHashes hashes = SeedHashes.From(packageFiles.Select(file => KeyValuePair.Create($"package/{file.Key}", file.Value))
+            .Concat(modFiles.Select(file => KeyValuePair.Create($"mods/{file.Key}", file.Value))));
+
         byte[] plain = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object?>
         {
             ["version"] = 1,
@@ -69,7 +75,9 @@ public static class SeedDataFile
             ["o_mother_check"] = oMotherCheckFlag,
             ["package_files"] = packageFiles,
             ["dll_files"] = dllFiles,
-            ["mod_files"] = HashFolder(playerFiles, "mods/"),
+            ["mod_files"] = modFiles,
+            ["package_sha256"] = hashes.Package,
+            ["mod_sha256"] = hashes.Mods,
             ["profile_sha256"] = Hash(profile),
             ["profile_paths"] = PackageExporter.ProfilePaths(profile),
         });

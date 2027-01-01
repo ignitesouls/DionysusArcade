@@ -21,6 +21,7 @@ public static class ModuleRegistry
         new AbsolootPowersModule(),
         new ModEngineModule(),
         new PackageTrimModule(),
+        new ScalingNumbersModule(),
         new RandomizerSeedModule(),
         new RandomizerModule(),
         new PreferencesModule(),

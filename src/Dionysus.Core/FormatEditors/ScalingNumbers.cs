@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using Andre.Formats;
+using SoulsFormats;
+using System.Globalization;
+
+namespace Dionysus.Core.FormatEditors;
+
+// Shows a weapon's scaling as a letter and a number in the menus: "B (101)" instead of "B".
+//
+// The game has no way to put the two together. A menu line (MenuPropertySpecParam) says in FormatType which table of
+// MenuValueTableParam turns its number into a text; the scaling lines use the one at row 100: from 175 on "S", from 140 on
+// "A" and so on. So this adds a table with a row and a text for every number, and points the scaling lines at it.
+// The text fields in three menu files are too narrow for that. Wider ones are in Packs/ScalingNumbers.
+// GrigLog's mod No Scaling Letters (nexusmods.com/eldenring/mods/3770) showed which lines and text fields these are.
+public static class ScalingNumbers
+{
+    // The lines with Str, Dex, Int, Fai and Arc scaling: on weapons, then on tools
+    private static readonly int[] ScalingLines = { 201, 202, 203, 204, 205, 370, 371, 372, 373, 374 };
+
+    private const int GameTable = 100;
+    private const int NoScalingRow = 106; // the last row of the game's table: "-" for 0
+
+    private const int FirstRow = 500;     // the game's rows end at 412. From here on, one for each number, highest first
+    private const int Highest = 500;      // the highest scaling in the game is 459; anything above shows as this
+    private const int FirstText = 420000; // GR_MenuText has nothing from 406002 to 501998. The text for 101 is 420101
+
+    private static readonly (int From, string Letter)[] Letters =
+        { (175, "S"), (140, "A"), (90, "B"), (60, "C"), (25, "D"), (1, "E") };
+
+    // In a table, the first row that fits counts. CompareType 1 means "this number or more"
+    private const int OrMore = 1;
+
+    public static void AddTable(BND4 regulation, string defsFolder)
+    {
+        (BinderFile tableFile, Param table) = Open(regulation, "MenuValueTableParam", defsFolder, "MenuValueTableSpecParam.xml");
+        Param.Row noScaling = table[NoScalingRow]
+            ?? throw new InvalidDataException($"MenuValueTableParam has no row {NoScalingRow}.");
+        for (int number = Highest; number >= 1; number--)
+        {
+            AddRow(FirstRow + Highest - number, number, FirstText + number, OrMore, Text(number));
+        }
+        AddRow(FirstRow + Highest, Get(table, noScaling, "value"), Get(table, noScaling, "textId"),
+            Get(table, noScaling, "compareType"), "no scaling");
+        tableFile.Bytes = table.Write();
+
+        (BinderFile linesFile, Param lines) = Open(regulation, "MenuPropertySpecParam", defsFolder, "MenuPropertySpecParam.xml");
+        foreach (int id in ScalingLines)
+        {
+            Param.Row line = lines[id] ?? throw new InvalidDataException($"MenuPropertySpecParam has no row {id}.");
+            if (Get(lines, line, "FormatType") != GameTable)
+            {
+                throw new InvalidDataException($"Row {id} of MenuPropertySpecParam isn't a scaling line any more.");
+            }
+            Set(lines, line, "FormatType", FirstRow);
+        }
+        linesFile.Bytes = lines.Write();
+
+        void AddRow(int id, int value, int textId, int compareType, string name)
+        {
+            Param.Row row = ParamPatcher.AddRow(table, id, name);
+            Set(table, row, "value", value);
+            Set(table, row, "textId", textId);
+            Set(table, row, "compareType", compareType);
+        }
+    }
+
+    // The letters are the same in every language
+    public static void AddTexts(MenuBndEditorService menuText) =>
+        menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Text(number))));
+
+    private static string Text(int number) => $"{Letters.First(letter => number >= letter.From).Letter} ({number})";
+
+    private static (BinderFile File, Param Param) Open(BND4 regulation, string name, string defsFolder, string def)
+    {
+        BinderFile file = regulation.Files.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == name)
+            ?? throw new InvalidDataException($"The regulation has no '{name}'.");
+        Param param = Param.Read(file.Bytes);
+        param.ApplyParamdef(PARAMDEF.XmlDeserialize(Path.Combine(defsFolder, def)));
+        return (file, param);
+    }
+
+    private static int Get(Param param, Param.Row row, string field) =>
+        Convert.ToInt32(Column(param, field).GetValue(row), CultureInfo.InvariantCulture);
+
+    private static void Set(Param param, Param.Row row, string field, int value)
+    {
+        Param.Column column = Column(param, field);
+        column.SetValue(row, ParamPatcher.ParseValue(column, value.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    private static Param.Column Column(Param param, string field) =>
+        param[field] ?? throw new InvalidDataException($"{param.ParamType} has no field '{field}'.");
+}

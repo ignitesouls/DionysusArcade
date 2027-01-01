@@ -72,6 +72,9 @@ public static class BuildPipeline
             .ToList();
         var goldenEyesReport = new List<string>();
 
+        // Weapon scaling as a letter and a number: a new table in the menu params
+        bool scalingNumbers = options.GetBool(ScalingNumbersModule.Enabled);
+
         // Native DLLs requested by the active modules
         List<string> natives = active.SelectMany(m => m.Natives(options)).Distinct().ToList();
 
@@ -99,6 +102,10 @@ public static class BuildPipeline
                     weaponBuffReport.AddRange(WeaponBuffs.Apply(regulation, setDir,
                         Path.Combine(resourcesRoot, "GameData", "AllWeapons.csv"), defsFolder));
                 }
+                if (scalingNumbers)
+                {
+                    ScalingNumbers.AddTable(regulation, defsFolder);
+                }
             }),
             Randomizer = new OptimizedReplacementRandomizer(SeedPrefix, seed),
             Options = options,
@@ -106,7 +113,7 @@ public static class BuildPipeline
         };
 
         // Open the regulation now if there are patches, so they reach the package even when no module edits params
-        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0 || goldenEyesLists.Count > 0)
+        if (paramPatches.Count > 0 || weaponBuffSets.Count > 0 || goldenEyesLists.Count > 0 || scalingNumbers)
         {
             _ = context.Params;
         }

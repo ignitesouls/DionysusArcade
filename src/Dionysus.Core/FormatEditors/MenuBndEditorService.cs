@@ -9,7 +9,7 @@ public class MenuBndEditorService
 {
     private readonly BND4 menuBnd;
     private readonly FMG lineHelp;
-    private FMG? menuText; // only opened to change a class's name
+    private FMG? menuText; // only opened for changes
     public static readonly int[] LineHelpClassDescriptionIDs = { 297130, 297131, 297132, 297133, 297134, 297135, 297138, 297136, 297137, 297139, 297140, 297141 };
 
     private MenuBndEditorService(BND4 bnd)
@@ -39,6 +39,16 @@ public class MenuBndEditorService
         menuText ??= FMG.Read(MenuTextFile().Bytes);
         menuText[FirstClassName + i] = name;
         menuText[LineHelpClassDescriptionIDs[i]] = name; // the character creator's names have the same IDs as its lines
+    }
+
+    // Adds or changes texts the menus use, by their ID
+    public void SetMenuTexts(IEnumerable<(int Id, string Text)> texts)
+    {
+        menuText ??= FMG.Read(MenuTextFile().Bytes);
+        foreach (var (id, text) in texts)
+        {
+            menuText[id] = text;
+        }
     }
 
     private BinderFile MenuTextFile() => menuBnd.Files.FirstOrDefault(f => Path.GetFileName(f.Name) == "GR_MenuText.fmg")

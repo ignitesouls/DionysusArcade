@@ -19,6 +19,7 @@ Everything a player may want to leave out has one folder in `mods`. Deleting it 
 | the same | `scaling_numbers` | every other seed |
 | the winter look | `winter` | HFaM |
 | the boss HP bars with markers | `health_bar_markers` | every mode that has them |
+| the event's logo and music on the title screen | `title-screen` | HFaM |
 
 Delete whole folders only, and leave `dionysus.me3` as it is: Mod Engine skips folders that aren't there, and the overlay checks that file.
 
@@ -34,13 +35,23 @@ The texts are in the same file as the winter look's menu texts, and the game loa
 
 Has no folder here: the file, `menu/01_000_fe.gfx`, comes from a mode's packs. The build moves it from the package to `mods/health_bar_markers`.
 
+## title-screen
+
+The event's own logo and music on the title screen. The option is "Title screen" (`me3.title_screen`), on in Ignite 2v2. Until its files are here, builds leave it out. It needs these five, and nothing else:
+
+- `files/menu/hi/02_title.tpf.dcx` and `files/menu/low/02_title.tpf.dcx`: the logo is `MENU_Title_EldenRing_01`, 2532 x 1532, BC7 (DXGI format 98), without mipmaps and without transparency. Both files are the same.
+- `files/menu/05_001_title_logo.gfx`: shows the logo. It's Battleship's, unchanged.
+- `files/sd/wem/48/485927883.wem` and `files/sd/cs_smain.bnk`: the music. `python tools/title_music.py song.wem` makes both. The bank has the song's size, its length and a copy of it, so the `.wem` can't be replaced on its own.
+
+Start from the same files in `Packs/Incursion`, and only from these. The other menu files there are the boss HP bars, which have their own folder, and item icons, which would replace the ones of Ignite 2v2.
+
 ## winter
 
 Everything that only changes how the event looks. The option is "Winter look" (`me3.winter`), on in Ignite 2v2. Without the folder, a seed plays the same and looks like the game.
 
 ### Snow (`files/material`, `files/asset`)
 
-SpeedFog's winter look, made by rbignon, GPL-3.0: https://github.com/rbignon/speedfog
+SpeedFog's winter look, made by Wospins, GPL-3.0: https://github.com/rbignon/speedfog
 
 The game's surfaces are described in two material files, sorted into folders by the map they were made for. Each surface has one of four versions:
 

@@ -25,6 +25,9 @@ public sealed class ModEngineModule : IModule
             "the floor, the Ignite Torrent, candy corn Scadutree Fragments, snowflake Golden Seeds, bonfires and the new names " +
             "of some weapons and skills. It's a separate mod (mods/winter), so deleting that folder brings the game's own look " +
             "back. Its files are in Resources/ExtraMods/winter."),
+        new BoolOption("me3.title_screen", "Title screen", false,
+            "The event's own logo and music on the title screen. It's a separate mod (mods/title-screen), so deleting that " +
+            "folder brings the game's own back. Its files are in Resources/ExtraMods/title-screen."),
         new BoolOption(OwnSave, "Own save file for every seed", false,
             "The first launch of a seed makes a save file for it: a copy of the player's normal one, with their settings, " +
             "key bindings and character presets, but none of their characters. The launcher also offers to delete the " +
@@ -45,5 +48,6 @@ public sealed class ModEngineModule : IModule
     public IEnumerable<string> ExtraMods(OptionSet options)
     {
         if (options.GetBool("me3.winter")) yield return "winter";
+        if (options.GetBool("me3.title_screen")) yield return "title-screen";
     }
 }

@@ -29,6 +29,13 @@ public sealed class FeaturedClassesModule : IModule
     // Shortens the game's two class lists
     public IEnumerable<string> ParamPatches(OptionSet options) => new[] { FeaturedClasses.ParamPatchFile };
 
+    // What the two classes will hold, for the steps before this one. Nothing in a seed without them
+    public static IEnumerable<int> PickedWeapons(BuildContext context) =>
+        context.Options.GetBool("featured_classes.enabled")
+            ? FeaturedClasses.WeaponsOf(context, context.Resource("PatchSets", PatchSet),
+                context.Options.GetChoice("featured_classes.first"), context.Options.GetChoice("featured_classes.second"))
+            : Enumerable.Empty<int>();
+
     public void Apply(BuildContext context) =>
         context.Report["Featured classes"] = FeaturedClasses.Apply(context, context.Resource("PatchSets", PatchSet),
             context.Options.GetChoice("featured_classes.first"), context.Options.GetChoice("featured_classes.second"));

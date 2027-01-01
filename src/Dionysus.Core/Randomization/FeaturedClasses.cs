@@ -113,7 +113,7 @@ public static class FeaturedClasses
     public static List<string> Apply(BuildContext context, string setDir, string first, string second)
     {
         List<Entry> list = ReadList(Path.Combine(setDir, ListFile));
-        Entry[] picked = Pick(list, new[] { first, second }, context.Rng("featured_classes"));
+        Entry[] picked = Picked(context, list, first, second);
         if (ReferenceEquals(picked[0], picked[1]))
         {
             throw new InvalidDataException($"Both featured classes are {picked[0].Name}. Pick two different ones.");
@@ -151,6 +151,24 @@ public static class FeaturedClasses
     // The character the creation screen shows for a class: one row per body type
     internal static IEnumerable<Param.Row> PreviewsOf(Param chara, int classIndex) =>
         new[] { FirstPreview + 2 * classIndex, FirstPreview + 2 * classIndex + 1 }.Select(id => chara[id]).OfType<Param.Row>();
+
+    // The weapons the seed's two featured classes have, by base ID
+    public static List<int> WeaponsOf(BuildContext context, string setDir, string first, string second)
+    {
+        Dictionary<string, int> weaponIds = Names(context, "AllWeapons.csv");
+        return Picked(context, ReadList(Path.Combine(setDir, ListFile)), first, second)
+            .SelectMany(entry => Hands.Select(hand => entry.Cells.GetValueOrDefault(hand, "")))
+            .Select(text => WeaponNamed(WeaponText.Match(text).Groups["name"].Value, weaponIds)?.Id)
+            .OfType<int>().Distinct().ToList();
+    }
+
+    // Decided once per build, because a random pick can't be repeated
+    private static Entry[] Picked(BuildContext context, List<Entry> list, string first, string second)
+    {
+        context.FeaturedClasses ??= Pick(list, new[] { first, second }, context.Rng("featured_classes"))
+            .Select(entry => entry.Name).ToArray();
+        return context.FeaturedClasses.Select(name => Find(list, name)).ToArray();
+    }
 
     // The random picks are the same every time the same seed is built, and never the class that is picked already
     private static Entry[] Pick(List<Entry> list, string[] names, Random random)
@@ -279,15 +297,8 @@ public static class FeaturedClasses
 
             Match match = WeaponText.Match(text);
             string name = match.Groups["name"].Value;
-            int affinity = 0;
-            if (!weaponIds.TryGetValue(name, out int baseId))
-            {
-                affinity = Array.FindIndex(WeaponBuffs.Affinities, a => name.StartsWith(a + " ", StringComparison.OrdinalIgnoreCase));
-                if (affinity < 0 || !weaponIds.TryGetValue(name[(WeaponBuffs.Affinities[affinity].Length + 1)..], out baseId))
-                {
-                    throw Wrong(Hands[hand], $"there is no weapon called '{name}'. The names are in GameData/AllWeapons.csv.");
-                }
-            }
+            var (baseId, affinity) = WeaponNamed(name, weaponIds)
+                ?? throw Wrong(Hands[hand], $"there is no weapon called '{name}'. The names are in GameData/AllWeapons.csv.");
             if (weapons[baseId + affinity * 100] == null)
             {
                 throw Wrong(Hands[hand], $"that weapon can't be {WeaponBuffs.Affinities[affinity]}.");
@@ -394,6 +405,19 @@ public static class FeaturedClasses
     }
 
     private const int TakesAshes = 2; // EquipParamWeapon.gemMountType
+
+    // A weapon by its name in the list, with or without an affinity in front ("Heavy Milady"). Null if there is none
+    private static (int Id, int Affinity)? WeaponNamed(string name, Dictionary<string, int> weaponIds)
+    {
+        if (weaponIds.TryGetValue(name, out int id))
+        {
+            return (id, 0);
+        }
+        int affinity = Array.FindIndex(WeaponBuffs.Affinities, a => name.StartsWith(a + " ", StringComparison.OrdinalIgnoreCase));
+        return affinity >= 0 && weaponIds.TryGetValue(name[(WeaponBuffs.Affinities[affinity].Length + 1)..], out id)
+            ? (id, affinity)
+            : null;
+    }
 
     private static Dictionary<string, int> Names(BuildContext context, string list)
     {

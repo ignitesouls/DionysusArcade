@@ -10,24 +10,19 @@ public sealed record RoundtableItemRow(string Param, int From, int To, string No
 
 // The options file keeps some weapons in the base game, so they never turn up in a DLC race. To the randomizer,
 // Roundtable Hold is base game too, so they can still be sold or found there. This swaps each of those for another
-// weapon at the same upgrade level. The lists are in starting_weapons.csv: in the two shops that are there from the
-// start (RoundtableShops) it becomes a random weapon from "class pool", the buffed weapons, and anywhere else one from
+// weapon at the same upgrade level (WeaponSwaps). The lists are in starting_weapons.csv: in a shop it becomes a random
+// weapon from "class pool", the buffed weapons, that no other shop or starting class has, and anywhere else one from
 // "pool". A custom weapon counts as the weapon it's made from.
 public static class RoundtableWeapons
 {
     public const string ListFile = "roundtable_items.csv";
 
-    public static List<string> Apply(BuildContext context, string setDir, string setName)
+    public static List<string> Apply(BuildContext context, string setDir, WeaponSwaps swaps)
     {
         List<RoundtableItemRow> places = CsvReaderUtils.Read<RoundtableItemRow>(Path.Combine(setDir, ListFile));
         Param weapons = context.Params.EquipWeapon;
         Param customs = context.Params.EquipCustomWeapon;
-        WeaponSwapLists lists = WeaponSwapLists.Load(setDir, weapons);
-
-        // Dealt from shuffled decks, so no replacement comes up twice in those two shops, or among the rest
-        Random rng = context.Rng(setName + "_roundtable_weapons");
-        Queue<int> anywhere = Deck(lists.Pool), firstShops = Deck(lists.ClassPool);
-
+        WeaponSwapLists lists = swaps.Lists;
         var report = new List<string>();
         foreach (RoundtableItemRow place in places)
         {
@@ -42,7 +37,7 @@ public static class RoundtableWeapons
             {
                 foreach (CustomWeapons.Slot slot in shop ? new[] { CustomWeapons.Shop } : CustomWeapons.ItemLot)
                 {
-                    Swap(param, row, slot, place, shop && RoundtableShops.Has(row.ID) ? firstShops : anywhere);
+                    Swap(param, row, slot, place, shop);
                 }
             }
         }
@@ -53,10 +48,7 @@ public static class RoundtableWeapons
         }
         return report;
 
-        Queue<int> Deck(List<int> ids) =>
-            new(WeaponSwapLists.Shuffled(ids.Where(id => !lists.BaseOnly.Contains(id)), rng));
-
-        void Swap(Param param, Param.Row row, CustomWeapons.Slot slot, RoundtableItemRow place, Queue<int> deck)
+        void Swap(Param param, Param.Row row, CustomWeapons.Slot slot, RoundtableItemRow place, bool shop)
         {
             if (CustomWeapons.WeaponIn(param, row, slot, customs) is not { } weapon)
             {
@@ -68,8 +60,7 @@ public static class RoundtableWeapons
                 return;
             }
 
-            int pick = deck.Dequeue();
-            deck.Enqueue(pick);
+            int pick = shop ? swaps.ForShop() : swaps.ForAnythingElse();
             CustomWeapons.PutWeapon(param, row, slot, WeaponSwapLists.AtLevelOf(weapons, weapon, pick));
             report.Add($"{place.Note} ({place.Param} {row.ID}): {lists.Name(baseId)} -> {lists.Name(pick)}");
         }

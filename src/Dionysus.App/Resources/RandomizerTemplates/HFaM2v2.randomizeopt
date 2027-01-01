@@ -516,8 +516,6 @@ ItemPreset: >+
       ID: goods:2904
     - Name: Golden Rune [6]
       ID: goods:2905
-    - Name: Urumi
-      ID: weapon:20070000
     - Name: Stonesword Key
       ID: goods:8000
     - Name: Great Grave Glovewort
@@ -1120,7 +1118,6 @@ ItemPreset: >+
       ID: goods:2910
     - Name: Larval Tear
       ID: goods:8185
-    - Group: tarnished
     - Group: accessories
     - Name: Dragon Heart
       ID: goods:10060
@@ -1252,6 +1249,8 @@ ItemPreset: >+
       ID: weapon:5010000
     - Name: Black Steel Twinblade
       ID: weapon:10510000
+    - Name: Urumi
+      ID: weapon:20070000
     - Name: Lazuli Glintstone Sword
       ID: weapon:2250000
     - Name: Stone-Sheathed Sword

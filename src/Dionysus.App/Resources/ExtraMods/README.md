@@ -27,6 +27,8 @@ What counts as built: SpeedFog gives it one of the snow shaders (`[Snow]`), and 
 
 The frosted textures in `asset` are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
 
+A material has no list of the buildings it is on. `tools/Dionysus.AssetMaterials` makes one from an unpacked game: every asset and map piece with its materials. The open world's buildings have no snow from far away yet, because the DLC uses separate models for the distance (`AEG050` and `AEG052`).
+
 After a game update that changes the materials, both files have to be made again, from SpeedFog's new ones and the game's own (`material/allmaterial.matbinbnd.dcx` and `allmaterial_dlc02.matbinbnd.dcx`).
 
 ### Items on the floor (`files/sfx`, `changes/pickup_glow.csv`)
@@ -57,4 +59,4 @@ Bonfires. The message at a new one, IGNITE instead of LOST GRACE DISCOVERED, is 
 - The marks effects start from (dummy polygons) are the grace's, plus one: 210, upright and just above the ash. The grace's own (201) lies on its side.
 - Its animations are the grace's. Only the effects they play are different: 961101 instead of 1010, 1150 and 1151 (not found yet, or can't be used right now), 961102 instead of 1011 (found), 961100 instead of 1000 (the moment it is found).
 
-The effects are in `sfxbnd_c0000`. 961112 (found) is the fire on the burning piles of bodies in Castle Morne (800290) with an orange light. The light reaches 9 m and has a strength of 6; the game's has 16, made for daylight. 961111 (not found yet) is the same fire dying down: a few small flames in the ash, fewer sparks, half the smoke, and a light of 2.5 that reaches 7 m. 961101 and 961102 only play those two, the way the grace's do. 961100 is the grace's own burst of light in orange.
+The effects are in `sfxbnd_c0000`. 961112 (found) is the fire on the burning piles of bodies in Castle Morne (800290) with an orange light. The light reaches 9 m and has a strength of 5.4; the game's has 16, made for daylight. 961111 (not found yet) is the same fire dying down: a few small flames in the ash, fewer sparks, half the smoke, and a light of 2.25 that reaches 7 m. 961101 and 961102 only play those two, the way the grace's do. 961100 is the grace's own burst of light in orange.

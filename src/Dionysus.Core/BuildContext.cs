@@ -23,6 +23,9 @@ public sealed class BuildContext
     // Where a patch set's special item shuffle put the shards, kept for the overlay's seed data at the end of the build
     public (string Set, SpecialItemResult Result)? SpecialItems { get; set; }
 
+    // The names of the seed's two featured classes, once they are picked (FeaturedClasses)
+    public string[]? FeaturedClasses { get; set; }
+
     // Shortcuts for the most used files. Each opens on first use.
     public ParamsEditor Params => Files.Params;
     public MenuBndEditorService MenuText => Files.MenuText;

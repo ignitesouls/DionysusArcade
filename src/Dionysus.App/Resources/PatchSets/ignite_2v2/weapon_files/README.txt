@@ -27,9 +27,7 @@ ignite_animations/tae
          skill             the blade of light is fired
   a788   Serpent-Hunter's  a788_040000 and 040010: SpEffect 87000200 or 87000201, which sets state 187 for as long as the
          skill             wind lasts. Vanilla's wind hits, sounds and visuals in there need that state, and get it in
-                           Rykard's fight. The visuals are in serpent_hunter/package. The wind's two hits (5900 and
-                           5901) come 3 frames after the spear's: a target only takes the first of the two, and up close
-                           that should be the spear's, with its higher stance damage
+                           Rykard's fight. The visuals are in serpent_hunter/package
   a914   Twin Axes' skill  a914_040010 and 040015 (heavy follow-up): action flag 24 (Lion's Claw's super armor), from the
                            start until 5 frames after the last hit, as Lion's Claw has it
   a777   Rivers of         a777_040000, 040010 and 040020: attacks 3920 to 3925 removed. Patch 1.06 added them for the

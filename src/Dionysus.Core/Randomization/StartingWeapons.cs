@@ -10,10 +10,10 @@ using System.Text.RegularExpressions;
 namespace Dionysus.Core.Randomization;
 
 // One row of a patch set's starting_weapons.csv. Id is the weapon's base ID (no upgrade level or affinity).
-// List "replace": a starting class holding this weapon gets another one instead.
-// List "class pool": what the starting classes get, and what Brother Corhyn and the Twin Maiden Husks sell instead of a
-// "replace" weapon (RoundtableWeapons). Without any, they get "pool" weapons.
-// List "pool": what the rest of Roundtable Hold gets.
+// List "replace": starting classes and Roundtable Hold get another weapon instead of this one.
+// List "class pool": the weapons that starting classes and Roundtable Hold's shops get instead, each once at most
+// (WeaponSwaps). Without any, they get "pool" weapons.
+// List "pool": what everything else in Roundtable Hold gets.
 // List "base only": like "replace", but only for Roundtable Hold; starting classes may have it.
 public sealed record StartingWeaponRow(int Id, string Name, string List);
 
@@ -76,10 +76,10 @@ public sealed record WeaponSwapLists(Dictionary<int, string> Names, HashSet<int>
     }
 }
 
-// Matt's randomizer picks every starting class's weapons. This swaps out the ones the format keeps out of a race's
-// opening (the "replace" list) for random weapons from the "class pool" list, after the randomizer has run. In Ignite 2v2
-// that is the buffed weapons (weapon_buffs.csv). The randomizer gives weapons that come with an ash of war (like Iron
-// Ball) as custom weapons, so those are looked up too.
+// Matt's randomizer picks every starting class's weapons. This swaps out the ones the format keeps out of a race's opening
+// (the "replace" list) for random weapons from the "class pool" list, after the randomizer has run. In Ignite 2v2 that is
+// the buffed weapons (weapon_buffs.csv), and none comes up twice (WeaponSwaps). The randomizer gives weapons that come
+// with an ash of war (like Iron Ball) as custom weapons, so those are looked up too.
 // The upgrade level stays the same, capped at +10 for a somber weapon; the affinity goes back to standard.
 // The character creation screen changes with it: the character it shows holds the new weapon, and the class's line has its
 // name, in every language players get, with how many stat points the class is short of it, worked out the way Dionysus' own
@@ -92,13 +92,12 @@ public static class StartingWeapons
     private const int FirstClass = ParamsEditor.VagabondCharaInitId;
     internal static bool IsStartingClass(int id) => id >= FirstClass && id < FirstClass + ParamsEditor.TotalStartingClasses;
 
-    public static List<string> Apply(BuildContext context, string setDir, string setName)
+    public static List<string> Apply(BuildContext context, WeaponSwaps swaps)
     {
         Param chara = context.Params.CharaInit;
         Param weapons = context.Params.EquipWeapon;
         Param customs = context.Params.EquipCustomWeapon;
-        WeaponSwapLists lists = WeaponSwapLists.Load(setDir, weapons);
-        List<int> deck = WeaponSwapLists.Shuffled(lists.ClassPool, context.Rng(setName + "_starting_weapons"));
+        WeaponSwapLists lists = swaps.Lists;
         var report = new List<string>();
         foreach (Param.Row row in chara.Rows.Where(r => IsStartingClass(r.ID)).ToList())
         {
@@ -116,7 +115,7 @@ public static class StartingWeapons
                     continue;
                 }
 
-                int pick = deck[report.Count % deck.Count];
+                int pick = swaps.ForClass();
                 int upgraded = WeaponSwapLists.AtLevelOf(weapons, weapon, pick);
                 int level = upgraded - pick;
                 CustomWeapons.PutWeapon(chara, row, slot, upgraded);

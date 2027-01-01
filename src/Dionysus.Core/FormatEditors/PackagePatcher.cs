@@ -18,6 +18,12 @@ public sealed record PackageTextReplaceRow(string From, string To);
 // Field "Remove" (Value left empty) deletes the matching entries instead of changing them.
 public sealed record MapPatchRow(string Map, string PartType, string Name, string Field, string Value);
 
+// One row of a patch set's torrent_areas.csv: an area where Torrent can be called and ridden, also where the map's ground
+// forbids it. The place, turn and size are in the same columns as a leash in arena_leash.csv, so they can be copied.
+// EntityId is for events: common.emevd has one that turns on the overlay's Torrent icon in these areas.
+public sealed record TorrentAreaRow(string Area, string Map, uint EntityId, string Shape, float X, float Y, float Z,
+    float RotX, float RotY, float RotZ, float Width, float Depth, float Height);
+
 // Applies a patch set's text, events and map changes to a finished package. ExtraModChanges uses parts of it on a mod's folder.
 public static class PackagePatcher
 {
@@ -106,6 +112,12 @@ public static class PackagePatcher
         if (File.Exists(leashCsv))
         {
             report.AddRange(ApplyLeash(packageDir, vanillaDir, CsvReaderUtils.Read<ArenaLeashRow>(leashCsv)));
+        }
+
+        string torrentCsv = Path.Combine(setDir, "torrent_areas.csv");
+        if (File.Exists(torrentCsv))
+        {
+            report.AddRange(AddTorrentAreas(packageDir, vanillaDir, CsvReaderUtils.Read<TorrentAreaRow>(torrentCsv)));
         }
 
         // Last, so the set's own events and the lines added above are converted too
@@ -271,17 +283,11 @@ public static class PackagePatcher
             MSBE msb = ReadMap(packageDir, vanillaDir, fileName, out string target);
             foreach (ArenaLeashRow row in map)
             {
-                string slug = new string(row.Arena.Where(char.IsLetterOrDigit).ToArray());
-                MSB.Shape shape = row.Shape switch
-                {
-                    "Cylinder" => new MSB.Shape.Cylinder(row.Width, row.Height),
-                    "Box" => new MSB.Shape.Box(row.Width, row.Depth, row.Height),
-                    "Sphere" => new MSB.Shape.Sphere(row.Width),
-                    _ => throw new InvalidDataException($"arena_leash.csv: {row.Arena} has shape '{row.Shape}'."),
-                };
-                AddRegion(msb, fileName, $"DIO_Leash_{slug}", row.LeashId, shape,
+                string slug = Slug(row.Arena);
+                AddRegion(msb, fileName, new MSBE.Region.Other(), $"DIO_Leash_{slug}", row.LeashId,
+                    ShapeOf(row.Shape, row.Width, row.Depth, row.Height, $"arena_leash.csv: {row.Arena}"),
                     new Vector3(row.X, row.Y, row.Z), new Vector3(row.RotX, row.RotY, row.RotZ));
-                AddRegion(msb, fileName, $"DIO_LeashCenter_{slug}", row.CenterId, new MSB.Shape.Point(),
+                AddRegion(msb, fileName, new MSBE.Region.Other(), $"DIO_LeashCenter_{slug}", row.CenterId, new MSB.Shape.Point(),
                     new Vector3(row.CenterX, row.CenterY, row.CenterZ), new Vector3(0, row.CenterRotY, 0));
             }
             WriteMap(msb, target);
@@ -311,8 +317,40 @@ public static class PackagePatcher
         return report;
     }
 
-    // A region of type Other, with the map's usual values for the fields Smithbox doesn't show
-    private static void AddRegion(MSBE msb, string fileName, string name, uint entityId, MSB.Shape shape,
+    // Adds the areas of torrent_areas.csv to their maps
+    private static List<string> AddTorrentAreas(string packageDir, string vanillaDir, List<TorrentAreaRow> rows)
+    {
+        const uint ridingAllowed = 2; // 1 forbids it
+        var report = new List<string>();
+        foreach (var map in rows.GroupBy(r => r.Map, StringComparer.OrdinalIgnoreCase))
+        {
+            string fileName = map.Key + ".msb.dcx";
+            MSBE msb = ReadMap(packageDir, vanillaDir, fileName, out string target);
+            foreach (TorrentAreaRow row in map)
+            {
+                AddRegion(msb, fileName, new MSBE.Region.HorseRideOverride { OverrideType = ridingAllowed },
+                    $"DIO_Torrent_{Slug(row.Area)}", row.EntityId,
+                    ShapeOf(row.Shape, row.Width, row.Depth, row.Height, $"torrent_areas.csv: {row.Area}"),
+                    new Vector3(row.X, row.Y, row.Z), new Vector3(row.RotX, row.RotY, row.RotZ));
+            }
+            WriteMap(msb, target);
+            report.Add($"{fileName}: Torrent can be ridden at {string.Join(", ", map.Select(r => r.Area))}");
+        }
+        return report;
+    }
+
+    private static string Slug(string name) => new(name.Where(char.IsLetterOrDigit).ToArray());
+
+    private static MSB.Shape ShapeOf(string shape, float width, float depth, float height, string where) => shape switch
+    {
+        "Cylinder" => new MSB.Shape.Cylinder(width, height),
+        "Box" => new MSB.Shape.Box(width, depth, height),
+        "Sphere" => new MSB.Shape.Sphere(width),
+        _ => throw new InvalidDataException($"{where} has shape '{shape}'."),
+    };
+
+    // Fills in a new region and adds it, with the map's usual values for the fields Smithbox doesn't show
+    private static void AddRegion(MSBE msb, string fileName, MSBE.Region region, string name, uint entityId, MSB.Shape shape,
         Vector3 position, Vector3 rotation)
     {
         List<MSBE.Region> regions = msb.Regions.GetEntries();
@@ -321,20 +359,18 @@ public static class PackagePatcher
             throw new InvalidDataException($"{fileName} already uses entity ID {entityId}; pick another in Smithbox and export again.");
         }
         MSBE.Region? like = regions.OfType<MSBE.Region.Other>().FirstOrDefault() ?? regions.FirstOrDefault();
-        msb.Regions.Add(new MSBE.Region.Other
-        {
-            Name = name,
-            EntityID = entityId,
-            Shape = shape,
-            Position = position,
-            Rotation = rotation,
-            RegionID = regions.Count == 0 ? 0 : regions.Max(r => r.RegionID) + 1,
-            MapID = like?.MapID ?? -1,
-            Unk40 = like?.Unk40 ?? 0,
-            UnkE08 = like?.UnkE08 ?? 0,
-            UnkS04 = like?.UnkS04 ?? 0,
-            UnkS0C = like?.UnkS0C ?? 0,
-        });
+        region.Name = name;
+        region.EntityID = entityId;
+        region.Shape = shape;
+        region.Position = position;
+        region.Rotation = rotation;
+        region.RegionID = regions.Count == 0 ? 0 : regions.Max(r => r.RegionID) + 1;
+        region.MapID = like?.MapID ?? -1;
+        region.Unk40 = like?.Unk40 ?? 0;
+        region.UnkE08 = like?.UnkE08 ?? 0;
+        region.UnkS04 = like?.UnkS04 ?? 0;
+        region.UnkS0C = like?.UnkS0C ?? 0;
+        msb.Regions.Add(region);
     }
 
     // A text.csv, in every language the package has

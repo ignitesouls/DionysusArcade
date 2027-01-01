@@ -1,5 +1,6 @@
 Weapon,Affinity,Part,Field,Change,Note
-Celebrant's Cleaver,,charged R2,damage,+30%,"Motion values 218 and two-handed 224, from 168 and 172"
+Celebrant's Cleaver,,weapon,damage,+5%,"Attack power, all affinities: Heavy 296 at max level, from 282, and Fire 214 physical and 214 fire, from 204"
+Celebrant's Cleaver,,charged R2,damage,+23.8%,"Motion values 208 and two-handed 213, from 168 and 172. With the attack power, 30% more damage than vanilla"
 Icerind Hatchet,,weapon,swordArtsParamId,=1181,"Its own copy of Hoarfrost Stomp (weapon_effects.csv), for its FP cost and damage"
 Icerind Hatchet,,weapon,residentSpEffectId,=87000060,"Its timing from 1.02: turns on the earlier cancels in the skill's animations (weapon_files, a710)"
 Icerind Hatchet,,skill,FP L2,=22,10 in the game
@@ -39,8 +40,8 @@ Thiollier's Hidden Needle,,weapon,attackBasePhysics,=84,"20% more attack power: 
 Thiollier's Hidden Needle,,weapon,attackBaseMagic,=54,"and magic 132, from 110"
 Thiollier's Hidden Needle,,skill,stance,=20,"From 15. Sleeping enemies take 10% of their HP + 300 on top (weapon_effects.csv: 20001041, 20001045)"
 Thiollier's Hidden Needle,,attack 305;308;315;318,stance,=15,"Paired charged heavy attack, two hits: 30 in all, from 15. As much as with one hand"
-Grafted Dragon,,weapon,correctStrength,=55.6,"Strength 100 (B) at max level (x1.8), from 72 (C)"
-Grafted Dragon,,weapon,correctFaith,=55.6,"Faith 100 (B) at max level, from 54 (D)"
+Grafted Dragon,,weapon,correctStrength,=63.9,"Strength 115 (B) at max level (x1.8), from 72 (C)"
+Grafted Dragon,,weapon,correctFaith,=63.9,"Faith 115 (B) at max level, from 54 (D)"
 Grafted Dragon,,weapon,add effect,20511042,The Oil-Soaked Tear's oil: the enemy takes 20% more fire damage for 30 s or until fire hits it
 Grafted Dragon,,weapon,residentSpEffectId1,=87000330,Lacerating Crossed-Tree: running attacks do 15% more damage. Stacks with the talisman
 Golem Fist,,attack 105;115,stamina cost,=18,"Costs what Star Fist's does (20), as Golem Fist's stamina rate is 1.27 and Star Fist's 1.145"
@@ -70,16 +71,12 @@ Spear of the Impaler,,attack 100;105;300;305,Bullet.thunderDamageDamp,100 > 30,
 Spear of the Impaler,,attack 100;105;300;305,Bullet.darkDamageDamp,100 > 30,
 Spear of the Impaler,,attack 100;105;300;305,Bullet.staminaDamp,100 > 30,
 Spear of the Impaler,,attack 100;105;300;305,Bullet.knockbackDamp,100 > 30,
-Serpent-Hunter,,attack 5900,motion value,=312,"The skill's wind hits, on in Rykard's fight (state 187) and now during the skill (a788). A target takes the wind hit or the normal one (5950), whichever comes first, so they do the same damage"
+Serpent-Hunter,,attack 5900,motion value,=312,"The skill's wind hits, on in Rykard's fight (state 187) and now during the skill (a788). A target takes the wind hit or the normal one (5950), so they do the same damage"
 Serpent-Hunter,,attack 5900,atkPhys,=100,As 5950
 Serpent-Hunter,,attack 5900,stance,=7,"The wind's own, for one thrust. The spear's (5950) stays 49.5"
 Serpent-Hunter,,attack 5901,motion value,=330,"The second thrust, as 5951"
 Serpent-Hunter,,attack 5901,atkPhys,=230,As 5951
 Serpent-Hunter,,attack 5901,stance,=7,The second thrust's wind. The spear's (5951) stays 33
-Serpent-Hunter,,attack 5950,spEffectId1,=1750,"The two effects that mark a hit of the wind, on the spear's hit too: up close, the spear now hits before the wind does (a788), also in Rykard's fight"
-Serpent-Hunter,,attack 5950,spEffectId2,=1931,
-Serpent-Hunter,,attack 5951,spEffectId1,=1751,The second thrust
-Serpent-Hunter,,attack 5951,spEffectId2,=1932,
 Mohgwyn's Sacred Spear,,weapon,attackBaseFire,=65,"Fire 159 at max level, from 152"
 Mohgwyn's Sacred Spear,,weapon,attackBasePhysics,=111,"Physical 272 at max level, from 235. Lion's Claw's super armor and Bloodflame Blade during the skill are in weapon_files (a834)"
 Mohgwyn's Sacred Spear,,weapon,reinforceTypeId,=8700,"2200 with a passive effect per upgrade level (87000100 to 87000110), so Bloodflame Blade can grow with it. See weapon_effects.csv"
@@ -99,7 +96,6 @@ Marais Executioner's Sword,,weapon,residentSpEffectId,=87000075,"Hyperarmor for 
 Marais Executioner's Sword,,skill,stance,+2.43%,"40 in all when every hit lands, from 39"
 Monk's Flamemace,,charged R2,damage,+30%,"Motion values 215 to 228, from 165 to 175"
 Monk's Flamemace,Fire,weapon,correctStrength,=46.2,"Strength 97 (B) at max level, from 71 (C)"
-Monk's Flamemace,Flame Art,weapon,correctFaith,=52,"Faith 120 (B) at max level, from 76 (C)"
 Dryleaf Arts,,normal attacks,damage,+22%,"The first punch's motion value goes from 100 to 122, and so on: Backhand Blade's base damage over this one's. Everything except the skill"
 Dryleaf Arts,,weapon,residentSpEffectId,=87000300,"Blue Dancer Charm at 10%, stacks with the real one"
 Dane's Footwork,,normal attacks,damage,+22%,"The first punch's motion value goes from 100 to 122, and so on: Backhand Blade's base damage over this one's. Everything except the skill"
@@ -155,9 +151,10 @@ Lightning Perfume Bottle,,weapon,correctAgility,=46.7,"Dexterity 70 (C) at max l
 Lightning Perfume Bottle,,weapon,correctFaith,=72.3,"Faith 130 (B) at max level (x1.8), from 72 (C)"
 Deadly Poison Perfume Bottle,,weapon,residentSpEffectId,=87000310,"Perfumer's Talisman, stacks with the real one"
 Deadly Poison Perfume Bottle,,weapon,add effect,87000050,An enemy it hits takes 15% more damage for as long as it's poisoned
-Deadly Poison Perfume Bottle,,weapon,attackBasePhysics,=129,"Physical 316 at max level (x2.45), from 240. It is the only one without an ash of war for damage"
-Deadly Poison Perfume Bottle,,weapon,correctAgility,=77.8,"Dexterity 140 (A) at max level (x1.8), from 72 (C)"
+Deadly Poison Perfume Bottle,,weapon,attackBasePhysics,=135,"Physical 330 at max level (x2.45), from 240. It is the only one without an ash of war for damage"
+Deadly Poison Perfume Bottle,,weapon,correctAgility,=83.4,"Dexterity 150 (A) at max level (x1.8), from 72 (C)"
 Halo Scythe,,weapon,saWeaponDamage,=5.5,A greatsword's stance damage: from 5
+Halo Scythe,,weapon,throwAtkRate,=3,"Critical 103, from 100"
 Halo Scythe,,R2,stance,+20%,"13.2 and two-handed 14.5, from 10 and 11: a greatsword's"
 Halo Scythe,,attack 3900;3910;3920,stance,=25,"The skill's own swings, from 2.75. Their damage and the rings are the game's"
 Obsidian Lamina,,weapon,attackBasePhysics,=155,"Physical 380 at max level, from 294: Rakshasa's Great Katana"
@@ -167,7 +164,7 @@ Sword of Night and Flame,,,,,Rellana's Cameo at 10% (the talisman has 45%): hold
 Cleanrot Knight's Sword,,weapon,damage,+14%,"Physical 304 at max level, from 267: Warped Axe's"
 Cleanrot Knight's Sword,,weapon,scaling,+13%,"At max level: Strength 76 (C), from 68 (C), and Dexterity 51 (D), from 45 (D). Warped Axe's total, still split over both"
 Black Steel Twinblade,,weapon,damage,+27%,"At max level: physical 348, from 274, and holy 103, from 81. Euporia's total"
-Black Steel Twinblade,,weapon,spEffectBehaviorId2,=87000030,Heals 3% + 30 per hit
+Black Steel Twinblade,,weapon,spEffectBehaviorId2,=87000030,Heals 1.5% + 15 per hit
 Black Steel Twinblade,,weapon,residentSpEffectId,=87000070,"Hyperarmor on every attack: turns on 87000071, which the twinblade animations (a24, a121) apply"
 Urumi,,r2,stance,=19,"From 8, two-handed 8.8"
 Urumi,,charged R2,stance,=19.5,"Two hits: 39 in all, from 14"
@@ -188,7 +185,12 @@ Lazuli Glintstone Sword,,weapon,correctStrength,=89,"Strength 160 (A) at max lev
 Lazuli Glintstone Sword,,weapon,correctAgility,=12,"Dexterity 22 (E), from 27 (D)"
 Lazuli Glintstone Sword,,weapon,correctMagic,=89,"Intelligence 160 (A), from 54 (D)"
 Lazuli Glintstone Sword,,weapon,swordArtsParamId,=1017,"Glintstone Dart, Glintstone Kris's skill, with its attacks in weapon_effects.csv (300202900 to 300202912)"
-Stone-Sheathed Sword,,weapon,attackBasePhysics,=105,"Physical 257 at max level, from 218: as a Heavy Lordsworn's Straight Sword. That one's Strength scaling, 118 (B), is what this sword already has"
+Lazuli Glintstone Sword,,attack 3900;3901,stance,=3,"The projectile, charged and not. The Kris's charged one does 5.5"
+Lazuli Glintstone Sword,,attack 3910,stance,=24,"The thrust. It was 50: the Kris's 1000%, with a straight sword's 5 instead of a dagger's 3"
+Stone-Sheathed Sword,,weapon,attackBasePhysics,=101,"Physical 247 at max level, from 218: a Heavy Broadsword's at +25, which is 246"
+Stone-Sheathed Sword,,weapon,correctStrength,=82.3,"Strength 148 (A) at max level (x1.8), from 117 (B): the Broadsword's too"
+Stone-Sheathed Sword,,weapon,correctAgility,=0,"No Dexterity scaling, from 54 (D)"
+Stone-Sheathed Sword,,weapon,correctType_Physics,=1,"The curve that Heavy weapons use, so the damage is the same at every Strength level"
 Smithscript Dagger,,weapon,gemMountType,=0,"No ashes of war and no affinities, as weapons with a skill of their own"
 Smithscript Dagger,,weapon,disableGemAttr,=1,
 Smithscript Dagger,,weapon,swordArtsParamId,=4030,Scattershot Throw

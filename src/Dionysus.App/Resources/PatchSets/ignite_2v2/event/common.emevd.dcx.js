@@ -58,18 +58,21 @@ $Event(11107970, Default, function(checkFlag, itemLotId, lotFlag) {
 // Ignite 2v2: flag 1056458990 is on while the player is where the mod lets Torrent in, for the overlay's icon.
 // Whole maps: Stone Coffin Fissure (m22), Metyr's cathedral (m25).
 // Regions: Scadutree Avatar 2050482990 (DIO_AvatarTorrent), Romina 2044452990 (DIO_Romina_Arena_Override),
-// Bayle's approach 2054392990 and arena 2054392991 (vanilla regions, IDs set in map_patches.csv)
+// Bayle's approach 2054392990 and arena 2054392991 (vanilla regions, IDs set in map_patches.csv),
+// Promised Consort Radahn 20012990 (torrent_areas.csv)
 $Event(11107971, Default, function() {
     SetEventFlagID(1056458990, OFF);
     WaitFor(PlayerInMap(22, 0, 0, 0) || PlayerInMap(25, 0, 0, 0)
         || InArea(10000, 2050482990)
         || InArea(10000, 2044452990)
-        || InArea(10000, 2054392990) || InArea(10000, 2054392991));
+        || InArea(10000, 2054392990) || InArea(10000, 2054392991)
+        || InArea(10000, 20012990));
     SetEventFlagID(1056458990, ON);
     WaitFor(!PlayerInMap(22, 0, 0, 0) && !PlayerInMap(25, 0, 0, 0)
         && !InArea(10000, 2050482990)
         && !InArea(10000, 2044452990)
-        && !InArea(10000, 2054392990) && !InArea(10000, 2054392991));
+        && !InArea(10000, 2054392990) && !InArea(10000, 2054392991)
+        && !InArea(10000, 20012990));
     RestartEvent();
 });
 

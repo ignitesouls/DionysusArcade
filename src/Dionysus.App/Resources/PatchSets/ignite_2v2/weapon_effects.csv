@@ -38,8 +38,8 @@ SpEffectVfxParam,87000023,,enchantStartDmyId_6,20330
 SpEffectVfxParam,87000023,,enchantStartDmyId_7,21330
 SpEffectParam,87000030,[Ignite 2v2] Black Steel Twinblade - Heal on hit,(new row),
 SpEffectParam,87000030,,(copy from),5151200
-SpEffectParam,87000030,,changeHpRate,-3
-SpEffectParam,87000030,,changeHpPoint,-30
+SpEffectParam,87000030,,changeHpRate,-1.5
+SpEffectParam,87000030,,changeHpPoint,-15
 SpEffectParam,87000040,[Ignite 2v2] Idus Sword - Twiggy glow (look only),(new row),
 SpEffectParam,87000040,,(copy from),511019
 SpEffectParam,87000040,,effectEndurance,-1

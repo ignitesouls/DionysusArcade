@@ -19,15 +19,27 @@ GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD1_ran
 GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD1_play,6
 GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD2_range,70
 GrassLodRangeParam,99,not used by the game: near grass with a soft edge,LOD2_play,12
+GrassLodRangeParam,21,not used by the game: grass with a far version,LOD0_range,25
+GrassLodRangeParam,21,not used by the game: grass with a far version,LOD0_play,8
+GrassLodRangeParam,21,not used by the game: grass with a far version,LOD1_range,110
+GrassLodRangeParam,21,not used by the game: grass with a far version,LOD1_play,20
+GrassLodRangeParam,21,not used by the game: grass with a far version,LOD2_range,120
+GrassLodRangeParam,21,not used by the game: grass with a far version,LOD2_play,12
+GrassLodRangeParam,413,not used by the game: grass with a far version,LOD0_range,40
+GrassLodRangeParam,413,not used by the game: grass with a far version,LOD0_play,10
+GrassLodRangeParam,413,not used by the game: grass with a far version,LOD1_range,150
+GrassLodRangeParam,413,not used by the game: grass with a far version,LOD1_play,20
+GrassLodRangeParam,413,not used by the game: grass with a far version,LOD2_range,160
+GrassLodRangeParam,413,not used by the game: grass with a far version,LOD2_play,12
 GrassTypeParam,2017;2024;2027;2031;2036;2037;2041;2042;2054;2071;2072;2078;2088;2107;2108;2120,gone: near,lodRange,3
 GrassTypeParam,2017;2027;2031;2036;2037;2041;2042;2054;2071;2072;2078;2088;2107;2108;2120,gone: in the distance,lod1ClusterType,0
 GrassTypeParam,2031,gone: in the distance,lod2ClusterType,0
 GrassTypeParam,2017;2027;2031;2036;2037;2041;2042;2054;2071;2072;2078;2088;2107;2108;2120,gone: in the distance,model1Name,
 GrassTypeParam,2040,frosted models,model0Name,AEG460_013
 GrassTypeParam,2040,frosted models,model1Name,AEG461_007
-GrassTypeParam,2000;2020;2021;2220;2221,Gravesite Plain and Scadu Altus: no cards in the distance,lodRange,20
-GrassTypeParam,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,lod1ClusterType,0
-GrassTypeParam,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,model1Name,
+GrassTypeParam,2021;2221,tall grass: near with a soft edge,lodRange,20
+GrassTypeParam,2000;2016;2020;2026;2100;2101;2220,farther than in the normal game,lodRange,21
+GrassTypeParam,2000;2020;2220,frosted far version,model1Name,AEG461_007
 GrassTypeParam,2220,the frosted model,model0Name,AEG460_010
 GrassTypeParam,2221,the frosted model,model0Name,AEG460_002
 GrassTypeParam,2000,thinner,baseDensity,0.12
@@ -43,9 +55,9 @@ GrassTypeParam_Lv1,2024;2041,gone: in the distance,lod2ClusterType,0
 GrassTypeParam_Lv1,2041;2042,gone: in the distance,model1Name,
 GrassTypeParam_Lv1,2040,frosted models,model0Name,AEG460_013
 GrassTypeParam_Lv1,2040,frosted models,model1Name,AEG461_007
-GrassTypeParam_Lv1,2000;2020;2021;2220;2221,Gravesite Plain and Scadu Altus: no cards in the distance,lodRange,99
-GrassTypeParam_Lv1,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,lod1ClusterType,0
-GrassTypeParam_Lv1,2000;2020;2220,Gravesite Plain and Scadu Altus: no cards in the distance,model1Name,
+GrassTypeParam_Lv1,2021;2221,tall grass: near with a soft edge,lodRange,99
+GrassTypeParam_Lv1,2000;2020;2220,farther than in the normal game,lodRange,413
+GrassTypeParam_Lv1,2000;2020;2220,frosted far version,model1Name,AEG461_007
 GrassTypeParam_Lv1,2220,the frosted model,model0Name,AEG460_010
 GrassTypeParam_Lv1,2221,the frosted model,model0Name,AEG460_002
 GrassTypeParam_Lv1,2046;2047;2049;2050,thinner,baseDensity,0.3
@@ -55,9 +67,8 @@ GrassTypeParam_Lv1,2040,thinner,baseDensity,0.6
 GrassTypeParam_Lv1,2000;2020;2040;2046;2047;2048;2049;2050;2220,white tint,colorShade1_r,255
 GrassTypeParam_Lv1,2000;2020;2040;2046;2047;2048;2049;2050;2220,white tint,colorShade1_g,255
 GrassTypeParam_Lv1,2000;2020;2040;2046;2047;2048;2049;2050;2220,white tint,colorShade1_b,255
-GrassTypeParam_Lv2,2000,Gravesite Plain and Scadu Altus: no cards in the distance,lodRange,99
-GrassTypeParam_Lv2,2000,Gravesite Plain and Scadu Altus: no cards in the distance,lod1ClusterType,0
-GrassTypeParam_Lv2,2000,Gravesite Plain and Scadu Altus: no cards in the distance,model1Name,
+GrassTypeParam_Lv2,2000,farther than in the normal game,lodRange,413
+GrassTypeParam_Lv2,2000,frosted far version,model1Name,AEG461_007
 GrassTypeParam_Lv2,2000,thinner,baseDensity,0.45
 GrassTypeParam_Lv2,2000,white tint,colorShade1_r,255
 GrassTypeParam_Lv2,2000,white tint,colorShade1_g,255

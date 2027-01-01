@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using Andre.Formats;
+using Dionysus.Core.Pipeline;
+using Dionysus.Core.Workspace;
 using SoulsFormats;
 using System.Globalization;
 
@@ -10,10 +12,18 @@ namespace Dionysus.Core.FormatEditors;
 // The game has no way to put the two together. A menu line (MenuPropertySpecParam) says in FormatType which table of
 // MenuValueTableParam turns its number into a text; the scaling lines use the one at row 100: from 175 on "S", from 140 on
 // "A" and so on. So this adds a table with a row and a text for every number, and points the scaling lines at it.
-// The text fields in three menu files are too narrow for that. Wider ones are in Packs/ScalingNumbers.
+// The text fields in three menu files are too narrow for that. Wider ones are in ExtraMods/scaling_numbers.
+//
+// Anyone can turn the numbers off by deleting folders from a seed. The seed's own texts for the new table are only the
+// letters. The ones with numbers are in mods/scaling_numbers, with the menu files. An extra mod that has menu texts of its own
+// wins over those, so each of them gets a second folder with its texts and the numbers, like mods/winter_scaling_numbers.
+//   without the numbers: delete every folder in mods that ends in scaling_numbers
+//   without the winter mod: delete every folder in mods that starts with winter
 // GrigLog's mod No Scaling Letters (nexusmods.com/eldenring/mods/3770) showed which lines and text fields these are.
 public static class ScalingNumbers
 {
+    public const string ModFolder = "scaling_numbers";
+
     // The lines with Str, Dex, Int, Fai and Arc scaling: on weapons, then on tools
     private static readonly int[] ScalingLines = { 201, 202, 203, 204, 205, 370, 371, 372, 373, 374 };
 
@@ -64,11 +74,40 @@ public static class ScalingNumbers
         }
     }
 
-    // The letters are the same in every language
-    public static void AddTexts(MenuBndEditorService menuText) =>
-        menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Text(number))));
+    // The seed's own texts: the letters, as in the game's table. They are the same in every language
+    public static void AddLetters(MenuBndEditorService menuText) =>
+        menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Letter(number))));
 
-    private static string Text(int number) => $"{Letters.First(letter => number >= letter.From).Letter} ({number})";
+    // The texts with numbers, for the seed and for each of these extra mods that has menu texts. Returns the folders this adds
+    // to mods, besides scaling_numbers. They have to load after the mod they belong to.
+    public static List<string> AddNumbers(string packageDir, string modsDir, IEnumerable<string> mods)
+    {
+        WriteNumbers(packageDir, Path.Combine(modsDir, ModFolder));
+        return mods.Where(mod => mod != ModFolder)
+            .Where(mod => WriteNumbers(Path.Combine(modsDir, mod), Path.Combine(modsDir, WithNumbers(mod))))
+            .Select(WithNumbers).ToList();
+
+        static string WithNumbers(string mod) => $"{mod}_{ModFolder}";
+    }
+
+    // The menu texts of one folder, with the numbers, into another. Returns false if the folder has none
+    private static bool WriteNumbers(string from, string to)
+    {
+        bool any = false;
+        foreach (string gamePath in PackageExporter.MsgLanguages
+            .Select(language => Path.Combine("msg", language, GameFiles.MenuTextArchive))
+            .Where(gamePath => File.Exists(Path.Combine(from, gamePath))))
+        {
+            MenuBndEditorService menuText = MenuBndEditorService.ReadFromMenuBndFilePath(Path.Combine(from, gamePath));
+            menuText.SetMenuTexts(Enumerable.Range(1, Highest).Select(number => (FirstText + number, Text(number))));
+            menuText.WriteToMenuBndFilePath(Path.Combine(to, gamePath));
+            any = true;
+        }
+        return any;
+    }
+
+    private static string Letter(int number) => Letters.First(letter => number >= letter.From).Letter;
+    private static string Text(int number) => $"{Letter(number)} ({number})";
 
     private static (BinderFile File, Param Param) Open(BND4 regulation, string name, string defsFolder, string def)
     {

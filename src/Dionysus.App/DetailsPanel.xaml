@@ -1,8 +1,19 @@
 ﻿<UserControl x:Class="Dionysus.App.DetailsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              Visibility="Collapsed">
     <Expander x:Name="DetailsExpander" IsExpanded="False" Margin="0,0,0,12">
+        <Expander.Header>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="HeaderText" VerticalAlignment="Center"/>
+                <!-- Works while the panel is closed too. A click on it doesn't open the panel -->
+                <ui:Button x:Name="CopyButton" Appearance="Transparent" Padding="6,4" Margin="8,0,0,0"
+                           ToolTip="Copy" Click="CopyButton_Click">
+                    <ui:SymbolIcon x:Name="CopyIcon" Symbol="Copy24" FontSize="16"/>
+                </ui:Button>
+            </StackPanel>
+        </Expander.Header>
         <TextBlock x:Name="DetailsText" TextWrapping="Wrap"/>
     </Expander>
 </UserControl>

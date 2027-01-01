@@ -19,9 +19,9 @@ public static class ModuleRegistry
         new StarlightShopModule(),
         new PackModule(),
         new AbsolootPowersModule(),
+        new ScalingNumbersModule(), // before Mod Engine: extra mods load in this order, and the winter mod goes last
         new ModEngineModule(),
         new PackageTrimModule(),
-        new ScalingNumbersModule(),
         new RandomizerSeedModule(),
         new RandomizerModule(),
         new PreferencesModule(),

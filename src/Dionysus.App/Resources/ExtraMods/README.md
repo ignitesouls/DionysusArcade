@@ -5,9 +5,21 @@ Each folder here is a mod that loads next to a seed's package, as its own Mod En
 Nothing depends on these mods. Mod Engine skips a package whose folder is missing, so anyone (the website too) can turn one off by deleting its folder from the seed. If a mod is switched on but its files aren't here, the build leaves it out and says so in the report.
 
 - `<name>/files` is copied as it is.
-- `<name>/changes` is for files a seed has too: `params.csv`, `text.csv` (and `text.fr.csv`), `pickup_glow.csv` and `event/`. Mod Engine loads only one copy of a file, and an extra mod's copy wins over the package's. So the build takes the seed's finished file, makes the changes, and puts the result in the mod. The package keeps its own. See `ExtraModChanges.cs`.
+- `<name>/changes` is for files a seed has too: `params.csv`, `text.csv` (and `text.fr.csv`), `names.csv` (and `names.fr.csv`), `pickup_glow.csv` and `event/`. Mod Engine loads only one copy of a file, and an extra mod's copy wins over the package's. So the build takes the seed's finished file, makes the changes, and puts the result in the mod. The package keeps its own. See `ExtraModChanges.cs`.
 
 Two things follow from that. A mod's folder only fits the seed it was built with, so it can't be moved to another one. And since a mod's copy of `regulation.bin` is the one the game uses, a build also records the hashes of everything in `mods` in the overlay's `seed_data.bin` (`SeedDataFile.cs`), so the race overlay can tell when a player changed something there.
+
+## scaling_numbers
+
+The numbers in "B (101)", the way weapons show their scaling (the option "Scaling as letters and numbers"). `files/menu` has three menu files with wider text fields; the build adds the texts (`ScalingNumbers.cs`). An extra mod with menu texts of its own gets a second folder with those texts and the numbers, so a seed with the winter look has three folders in `mods`:
+
+| To leave out | Delete from `mods` |
+|---|---|
+| the scaling numbers (letters only, as in the game) | `scaling_numbers` and `winter_scaling_numbers` |
+| the winter look | `winter` and `winter_scaling_numbers` |
+| both | all three |
+
+`dionysus.me3` stays as it is: Mod Engine skips folders that aren't there, and the overlay checks that file.
 
 ## winter
 
@@ -47,7 +59,13 @@ Tree Sentinel and Funereal Night skins with the Ignite logo (`c8003`, `c8005`) w
 
 ### Candy Corn Fragment (`changes/params.csv`)
 
-Art by Sparklemouse. `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. Its two pictures are in the main package, in `Packs/Ignite2v2/menu`, because the arrows on the buffed weapons' icons need the same file. Its name, Candy Corn Fragment, is in the main package's `text.csv`: a mod's own copy of all texts would add 3.5 MB to every seed for two lines.
+Art by Sparklemouse. `params.csv` gives the Scadutree Fragment icon number 60816, which no icon of the game has. Its two pictures are in the main package, in `Packs/Ignite2v2/menu`, because the arrows on the buffed weapons' icons need the same file. Its name, Candy Corn Fragment, is in `changes/text.csv`.
+
+### Names (`changes/names.csv`, `changes/text.csv`)
+
+New names for weapons and skills, by their ID. The build puts them into the weapons' names, with every affinity, and into the lines on the class screen (`ItemNames.cs`). Without the mod, everything has the game's name. French names go into `names.fr.csv`; without that file, the game's French names stay.
+
+Texts a seed needs to be understood are not here but in the main package (`PatchSets/ignite_2v2/text.csv`): the messages about Midra's Manse and Metyr, the dagger's effects, boss names.
 
 ### Snowflake seed (`changes/params.csv`)
 
@@ -55,7 +73,7 @@ The game's Golden Seed picture with snowflakes on it. It works like the candy co
 
 ### Sites of grace (`files/asset/aeg/aeg099`, `files/sfx`)
 
-Bonfires. The message at a new one, IGNITE instead of LOST GRACE DISCOVERED, is in the main package's `text.csv`.
+Bonfires. The message at a new one, IGNITE instead of LOST GRACE DISCOVERED, is in `changes/text.csv`.
 
 `aeg099_060` is the grace of every map. Nothing in it is from another game:
 

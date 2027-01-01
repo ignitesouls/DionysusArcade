@@ -1,21 +1,6 @@
 File,Id,Value
 EventTextForMap.fmg,30200,"Manse Hall Grace Unlocked"
 EventTextForMap.fmg,30201,"Reload Area to access Metyr | Ymir's Bell Bearing: RTH."
-WeaponName_dlc01.fmg,63500000,Smithscript Wins Games
-WeaponName_dlc01.fmg,63500100,Heavy Smithscript Wins Games
-WeaponName_dlc01.fmg,63500200,Keen Smithscript Wins Games
-WeaponName_dlc01.fmg,63500300,Quality Smithscript Wins Games
-WeaponName_dlc01.fmg,63500400,Fire Smithscript Wins Games
-WeaponName_dlc01.fmg,63500500,Flame Art Smithscript Wins Games
-WeaponName_dlc01.fmg,63500600,Lightning Smithscript Wins Games
-WeaponName_dlc01.fmg,63500700,Sacred Smithscript Wins Games
-WeaponName_dlc01.fmg,63500800,Magic Smithscript Wins Games
-WeaponName_dlc01.fmg,63500900,Cold Smithscript Wins Games
-WeaponName_dlc01.fmg,63501000,Poison Smithscript Wins Games
-WeaponName_dlc01.fmg,63501100,Blood Smithscript Wins Games
-WeaponName_dlc01.fmg,63501200,Occult Smithscript Wins Games
 WeaponEffect_dlc01.fmg,6860,Causes blood loss and scarlet rot buildup (45)
 WeaponEffect_dlc01.fmg,6861,Causes frost and madness buildup (45)
 WeaponEffect_dlc01.fmg,6862,Causes deadly poison and eternal sleep buildup (45)
-GR_MenuText.fmg,331311,IGNITE
-GoodsName_dlc01.fmg,2010000,Candy Corn Fragment

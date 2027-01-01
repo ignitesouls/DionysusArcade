@@ -168,8 +168,6 @@ public static class BuildPipeline
             context.Report["Extra mods"] = extraReport;
         }
 
-        WriteMe3Profile(me3Dir, natives, extraCopied, options.GetBool(ModEngineModule.OwnSave) ? SaveFileName(context) : null);
-
         foreach (IModule module in active)
         {
             module.Finish(context);
@@ -187,6 +185,17 @@ public static class BuildPipeline
                 context.Report[$"Extra mod {mod}"] = changes;
             }
         }
+
+        // The scaling numbers start from the finished texts of the seed and of the other extra mods
+        if (extraCopied.Contains(ScalingNumbers.ModFolder))
+        {
+            List<string> added = ScalingNumbers.AddNumbers(packageDir, Path.Combine(me3Dir, ExtraModsFolder), extraCopied);
+            extraCopied.AddRange(added);
+            context.Report["Scaling numbers"] = added.Prepend(ScalingNumbers.ModFolder)
+                .Select(folder => $"In {ExtraModsFolder}/{folder}").ToList();
+        }
+
+        WriteMe3Profile(me3Dir, natives, extraCopied, options.GetBool(ModEngineModule.OwnSave) ? SaveFileName(context) : null);
 
         foreach (IModule module in active)
         {

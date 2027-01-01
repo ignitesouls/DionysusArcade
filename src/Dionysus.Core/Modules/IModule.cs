@@ -47,7 +47,7 @@ public interface IModule
     IEnumerable<string> WeaponBuffSets(OptionSet options) => Array.Empty<string>();
 
 
-    // After the package and the Mod Engine profile are written, before the extra mods copy what they need from the package
+    // After the package is written, before the extra mods copy what they need from it
     void Finish(BuildContext context) { }
 
 

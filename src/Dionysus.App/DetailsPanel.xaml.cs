@@ -5,9 +5,12 @@ using System.Windows.Documents;
 
 namespace Dionysus.App;
 
-// A long text (like everything a build did) behind a header. Only the header shows until it is clicked.
+// A long text (like everything a build did) behind a header. Only the header shows until it is clicked. The icon next to it
+// copies the whole text.
 public partial class DetailsPanel : UserControl
 {
+    private string _plainText = ""; // what the icon copies
+
     public DetailsPanel()
     {
         InitializeComponent();
@@ -16,7 +19,8 @@ public partial class DetailsPanel : UserControl
     // Puts in a new text, closed again
     public void Show(string header, string text)
     {
-        DetailsExpander.Header = header;
+        HeaderText.Text = header;
+        _plainText = text;
         DetailsText.Inlines.Clear();
         if (text.Length > 0)
         {
@@ -30,6 +34,7 @@ public partial class DetailsPanel : UserControl
     public void Show(string header, IEnumerable<KeyValuePair<string, List<string>>> sections)
     {
         Show(header, "");
+        var plain = new List<string> { header };
         bool first = true;
         foreach (var (name, entries) in sections)
         {
@@ -40,6 +45,9 @@ public partial class DetailsPanel : UserControl
             }
             first = false;
             DetailsText.Inlines.Add(new Bold(new Run(name)));
+            plain.Add("");
+            plain.Add(name);
+            plain.AddRange(entries);
             foreach (string entry in entries)
             {
                 DetailsText.Inlines.Add(new LineBreak());
@@ -47,5 +55,22 @@ public partial class DetailsPanel : UserControl
             }
             Visibility = Visibility.Visible;
         }
+        _plainText = string.Join(Environment.NewLine, plain);
+    }
+
+    // The icon turns into a check mark for a moment. It stays as it is if another program is using the clipboard
+    private async void CopyButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(_plainText);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+        CopyIcon.Symbol = Wpf.Ui.Controls.SymbolRegular.Checkmark24;
+        await Task.Delay(1500);
+        CopyIcon.Symbol = Wpf.Ui.Controls.SymbolRegular.Copy24;
     }
 }

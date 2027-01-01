@@ -12,6 +12,7 @@ namespace Dionysus.Core.FormatEditors;
 //   params.csv       param changes, as in Resources/ParamPatches
 //   pickup_glow.csv  colors of items on the floor (PickupGlow)
 //   text.csv         text, as in a patch set (text.fr.csv for French)
+//   names.csv        new names for weapons and skills (ItemNames; names.fr.csv for French)
 //   event/           events to add or replace, as in a patch set
 //
 // The files this makes only fit the seed they were made for, so a mod's folder can't be moved to another seed.
@@ -43,12 +44,20 @@ public static class ExtraModChanges
         }
 
         string textCsv = Path.Combine(changesDir, "text.csv");
-        if (File.Exists(textCsv))
+        bool names = File.Exists(Path.Combine(changesDir, ItemNames.ListFile));
+        if (File.Exists(textCsv) || names)
         {
             List<string> archives = GameLanguages.In(packageDir)
                 .SelectMany(language => PackagePatcher.TextArchives.Select(name => Path.Combine("msg", language, name)))
                 .Where(gamePath => CopyFromPackage(packageDir, targetDir, gamePath)).ToList();
-            report.AddRange(PackagePatcher.ApplyTextList(targetDir, vanillaDir, textCsv));
+            if (File.Exists(textCsv))
+            {
+                report.AddRange(PackagePatcher.ApplyTextList(targetDir, vanillaDir, textCsv, skipMissing: true));
+            }
+            if (names)
+            {
+                report.AddRange(ItemNames.Apply(targetDir, changesDir));
+            }
 
             // Archives none of the changes were in
             foreach (string gamePath in archives)

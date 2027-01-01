@@ -42,17 +42,22 @@ Everything that only changes how the event looks. The option is "Winter look" (`
 
 SpeedFog's winter look, made by rbignon, GPL-3.0: https://github.com/rbignon/speedfog
 
-The game's surfaces are described in two material files, sorted into folders by the map they were made for. Each surface has one of three versions:
+The game's surfaces are described in two material files, sorted into folders by the map they were made for. Each surface has one of four versions:
 
 - **Dungeons and the arenas in them: all of SpeedFog's snow** (except the two materials the bonfire uses, see below). Folders `m10_00`, `m11_00`, `m11_70`, `m12_00`, `m12_04` to `m12_06`, `m13_00`, `m14_00`, `m15_00`, `m16_00`, `m18_00`, `m34_00`, `m35_00`, `m39_10` to `m39_12` (catacombs, caves and tunnels), `m39_20`, and in the DLC `m20_00`, `m21_00`, `m22_00`, `m25_00`, `m41_00`.
-- **Buildings, ruins, forts and other things that were built in the open world: SpeedFog's snow too**, 2,078 materials from `m60_00`, `m60_fort`, `m61_*` and `Map_Preset`. These use the game's own snow shaders, which only cover what faces up: roofs, ledges, steps and floors, not walls. They need no new textures.
-- **Everything else is the game's own**: ground, roads, cliffs, rocks, trees, grass, water, the sky, the low-detail versions for the distance (`Map_LOD` and the `Far` shaders), the colosseums (`m45_*`) and the rest.
+- **Buildings, ruins, forts and other things that were built in the open world: SpeedFog's snow too**, 2,245 materials, most of them from `m60_00`, `m60_fort`, `m61_*` and `Map_Preset`. These use the game's own snow shaders, which only cover what faces up: roofs, ledges, steps and floors, not walls. They need no new textures.
+- **The DLC's ground: a light coat.** The 16 ground materials `m61_00_9xx` blend four ground pictures. SpeedFog turns all of them into snow (`AET000_081`). Ours has snow in the second and the fourth, so bare soil stays between it. Their colors and bumps are the game's. Roads (`m61_00_314`) stay as they are.
+- **Everything else is the game's own**: the base game's ground, roads, cliffs, rocks, trees, grass, water, the sky, the low-detail versions for the distance (`Map_LOD` and the `Far` shaders), the colosseums (`m45_*`) and the rest.
 
-What counts as built: SpeedFog gives it one of the snow shaders (`[Snow]`), and it uses none of the pictures that the open world's ground and cliff shaders use, and none from the rock and plant groups `AET001`, `AET002`, `AET005`, `AET040`, `AET050` and `AET051`. Trees (`AEG80x`), ivy and skin are left out as well.
+What counts as built: SpeedFog gives it one of the snow shaders (`[Snow]`), and it uses none of the pictures that the open world's ground and cliff shaders use, and none from the rock and plant groups `AET001`, `AET002`, `AET005`, `AET040`, `AET050` and `AET051`. Trees (`AEG80x`), ivy and skin are left out as well. In the DLC, 167 more materials have snow since Step 131. They share a picture with the ground or the cliffs, but `tools/Dionysus.AssetMaterials` and the map files show that they are on buildings, ruins and the Finger Ruins: the cloth over Scorched Ruins, for example.
+
+The DLC's cliffs and rocks (112 materials) wait for a list of those that matter for skips. A cliff that has to stay bare while others with the same material get snow needs its own copy of the material, and so a changed model.
+
+SpeedFog leaves some materials alone because the models they are on have too few UV sets for a snow shader, or move with bones: the game wouldn't draw them at all. In the open world these are mostly `m61_05_017` and `m61_05_115`, on pieces of ruins.
 
 The frosted textures in `asset` are those that only the dungeons use. SpeedFog's others (grass, bushes, the plants of Rauh) are left out. So is its Torrent, which is a skin from another mod.
 
-A material has no list of the buildings it is on. `tools/Dionysus.AssetMaterials` makes one from an unpacked game: every asset and map piece with its materials. The open world's buildings have no snow from far away yet, because the DLC uses separate models for the distance (`AEG050` and `AEG052`).
+A material has no list of the buildings it is on. `tools/Dionysus.AssetMaterials` makes one from an unpacked game: every asset and map piece with its materials. Buildings keep their snow from far away: the distant models use the same materials, except for 16 that are on no building with snow.
 
 After a game update that changes the materials, both files have to be made again, from SpeedFog's new ones and the game's own (`material/allmaterial.matbinbnd.dcx` and `allmaterial_dlc02.matbinbnd.dcx`).
 

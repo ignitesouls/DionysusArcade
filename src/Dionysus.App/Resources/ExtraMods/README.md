@@ -37,13 +37,14 @@ Has no folder here: the file, `menu/01_000_fe.gfx`, comes from a mode's packs. T
 
 ## title-screen
 
-The event's own logo and music on the title screen. The option is "Title screen" (`me3.title_screen`), on in Ignite 2v2. Until its files are here, builds leave it out. It needs these five, and nothing else:
+The event's own logo and music on the title screen. The option is "Title screen" (`me3.title_screen`), on in Ignite 2v2. It needs these seven files, and nothing else:
 
 - `files/menu/hi/02_title.tpf.dcx` and `files/menu/low/02_title.tpf.dcx`: the logo is `MENU_Title_EldenRing_01`, 2532 x 1532, BC7 (DXGI format 98), without mipmaps and without transparency. Both files are the same.
 - `files/menu/05_001_title_logo.gfx`: shows the logo. It's Battleship's, unchanged.
+- `files/menu/hi/01_common.sblytbnd.dcx` and `files/menu/low/01_common.sblytbnd.dcx`: the game's lists of where each icon is. They are the seed's own, from `Packs/Ignite2v2/menu`, without the line of `MENU_Title_EldenRing_01` in `SB_Title_01`, because the game takes a picture from a list first. Don't use Battleship's: they win over the seed's, and the arrows on the buffed weapons disappear. When the seed's lists change, make these two again. The build report says that these two are in the package too, which is right.
 - `files/sd/wem/48/485927883.wem` and `files/sd/cs_smain.bnk`: the music. `python tools/title_music.py song.wem` makes both. The bank has the song's size, its length and a copy of it, so the `.wem` can't be replaced on its own.
 
-Start from the same files in `Packs/Incursion`, and only from these. The other menu files there are the boss HP bars, which have their own folder, and item icons, which would replace the ones of Ignite 2v2.
+The rest starts from the same files in `Packs/Incursion`. The one other menu file there, the boss HP bars, has its own folder.
 
 ## winter
 

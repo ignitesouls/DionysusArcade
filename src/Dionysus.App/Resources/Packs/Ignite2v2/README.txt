@@ -22,7 +22,8 @@ menu/hi and menu/low    A green arrow on the icons of the buffed weapons, and th
                             no line. Nothing else is different from the game's own list.
 
   The arrow is go-up.svg from the Tango icon theme, which is in the public domain.
-  To add or remove a weapon: add its picture and take its line out of both lists, or the other way round.
+  To add or remove a weapon: add its picture and take its line out of both lists, or the other way round. Then do the
+  same in the two lists in ExtraMods/title-screen: that folder wins over this one.
   After a game update that adds icons, both lists have to be made again from the game's new ones, or icons get mixed up.
 
 The Ignite Torrent is in ExtraMods/winter, with everything else that only changes how the event looks.
